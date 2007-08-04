@@ -25,7 +25,7 @@ OBJS1 = armor.$(O) artifact.$(O) chase.$(O) command.$(O) daemon.$(O) \
 OBJS2 = options.$(O) pack.$(O) passages.$(O) player.$(O) potions.$(O) \
         rings.$(O) rip.$(O) rogue.$(O) rooms.$(O) save.$(O) scrolls.$(O) \
         state.$(O) sticks.$(O) things.$(O) trader.$(O) tunable.$(O) \
-        usgv4.$(O) vers.$(O) weapons.$(O) wizard.$(O) xcrypt.$(O)
+        vers.$(O) weapons.$(O) wizard.$(O) xcrypt.$(O)
 OBJS  = $(OBJS1) $(OBJS2)
 CFILES= \
       vers.c armor.c artifact.c chase.c command.c daemon.c \
@@ -35,7 +35,7 @@ CFILES= \
       options.c pack.c passages.c player.c potions.c \
       rings.c rip.c rogue.c rooms.c save.c scrolls.c \
       state.c sticks.c things.c trader.c tunable.c \
-      usgv4.c weapons.c wizard.c xcrypt.c
+      weapons.c wizard.c xcrypt.c
 
 MISC=	Makefile LICENSE.TXT urogue102.sln urogue102.vcproj
 DOCS=
@@ -168,16 +168,6 @@ dist.win32:
 	-del $(DISTNAME)-win32.zip
 	zip $(DISTNAME)-win32.zip $(PROGRAM).exe LICENSE.TXT $(DOCS)
 
-
-
-OBJS1 = armor.$(O) artifact.$(O) chase.$(O) command.$(O) daemon.$(O) \
-        daemons.$(O) encumb.$(O) fight.$(O) get_play.$(O) init.$(O) \
-        io.$(O) list.$(O) main.$(O) maze.$(O) mdport.$(O)\
-        misc.$(O) monsdata.$(O) monsters.$(O) move.$(O) new_level.$(O)
-OBJS2 = options.$(O) pack.$(O) passages.$(O) player.$(O) potions.$(O) \
-        rings.$(O) rip.$(O) rogue.$(O) rooms.$(O) save.$(O) scrolls.$(O) \
-        state.$(O) sticks.$(O) things.$(O) trader.$(O) tunable.$(O) \
-        usgv4.$(O) vers.$(O) weapons.$(O) wizard.$(O) xcrypt.$(O)
 vers.$(O): vers.c rogue.h
 armor.$(O): armor.c rogue.h
 artifact.$(O): artifact.c rogue.h
@@ -215,7 +205,6 @@ sticks.$(O): sticks.c rogue.h
 things.$(O): things.c rogue.h
 trader.$(O): trader.c rogue.h
 tunable.$(O): util.c rogue.h
-usgv4.$(O): usgv4.c rogue.h
 weapons.$(O): weapons.c rogue.h
 wizard.$(O): wizard.c rogue.h
 xcrypt.$(O): xcrypt.c

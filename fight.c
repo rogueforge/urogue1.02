@@ -3,6 +3,8 @@
  *
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -28,7 +30,8 @@ struct matrix att_mat[5] = {
 {   7,		25,		2,		0,		2 }
 };
 
-do_fight(y, x, tothedeath)
+void
+do_fight(int y, int x, int tothedeath)
 {
     if (!tothedeath)
 	if (pstats.s_hpt < max_stats.s_hpt/3) {
@@ -51,12 +54,8 @@ do_fight(y, x, tothedeath)
  * fight:
  *	The player attacks the monster.
  */
-
-fight(mp, mn, weap, thrown)
-register coord *mp;
-char mn;
-struct object *weap;
-bool thrown;
+int
+fight(coord *mp, struct object *weap, bool thrown)
 {
     register struct thing *tp;
     register struct linked_list *item;
@@ -67,7 +66,7 @@ bool thrown;
      */
     if ((item = find_mons(mp->y, mp->x)) == NULL) {
 	debug("Fight what @ %d,%d", mp->y, mp->x);
-	return;
+	return 0;
     }
     tp = (struct thing *) ldata(item);
     /*
@@ -160,7 +159,7 @@ bool thrown;
 		    && cur_armor->o_which == CRYSTAL_ARMOR) {
 
 		    register struct linked_list *item;
-		    register struct object *obj;
+		    register struct object *obj = NULL;
 
 		    for (item = pack; item != NULL; item = next(item)) {
 			obj = (struct object *) ldata(item);
@@ -194,7 +193,7 @@ bool thrown;
 	        msg("The %s summons help!", mname);
 	        helpname = monsters[tp->t_index].m_typesum;
 	        for (which=1; which<NUMMONST; which++) {
-		     if (strcmp(helpname, monsters[which].m_name) == NULL)
+		     if (strcmp(helpname, monsters[which].m_name) == 0)
 		         break;
 	        }
 	        if (which >= NUMMONST)
@@ -212,7 +211,7 @@ bool thrown;
 		}
 		else
 	             for (i=0; i<monsters[tp->t_index].m_numsum; i++)
-			creat_mons(&player, which, FALSE);
+			creat_mons(&player, (short) which, FALSE);
 	    }
 
 	    /* Can the player confuse? */
@@ -269,11 +268,8 @@ bool thrown;
  * attack:
  *	The monster attacks the player
  */
-
-attack(mp, weapon, thrown)
-register struct thing *mp;
-register struct object *weapon;
-bool thrown;
+int
+attack(struct thing *mp, struct object *weapon, bool thrown)
 {
     register char *mname;
     register bool did_hit = FALSE;
@@ -347,7 +343,7 @@ bool thrown;
 		if (rnd(mp->t_stats.s_str) > 20) {
 
 		    register struct linked_list *item;
-		    register struct object *obj;
+		    register struct object *obj = NULL;
 
 		    for (item = pack; item != NULL; item = next(item)) {
 			obj = (struct object *) ldata(item);
@@ -549,7 +545,7 @@ bool thrown;
 		    if (!save(VS_PETRIFICATION) && rnd(100) < 3) {
 		        msg("Your body begins to solidify.");
 		        msg("You are turned to stone !!! --More--");
-		        wait_for(' ');
+		        wait_for(msgw,' ');
 			death(D_PETRIFY);
 			return TRUE;
 		    }
@@ -604,7 +600,7 @@ bool thrown;
 			|| ISWEARING(R_SUSABILITY))
 		    msg("You smell an unpleasant odor.");
 		else {
-		    short odor_str = -(rnd(6)+1);
+		    short odor_str = (short) -(rnd(6)+1);
 
 		    if (on(player, CANSCENT)) {
 			msg("You pass out from a foul odor.");
@@ -679,7 +675,8 @@ bool thrown;
 			obj->o_type = GOLD;
 			obj->o_count = lastpurse - purse;
 			obj->o_hplus = obj->o_dplus = 0;
-			obj->o_damage = obj->o_hurldmg = "0d0";
+			strcpy(obj->o_damage, "0d0");
+			strcpy(obj->o_hurldmg, "0d0");
 			obj->o_ac = 11;
 			obj->o_group = 0;
 			obj->o_flags = 0;
@@ -783,7 +780,7 @@ bool thrown;
 	    miss(mname, NULL);
     }
     if (fight_flush)
-	flushout();
+	flushinp();
     count = 0;
     status(FALSE);
     return(did_hit);
@@ -793,10 +790,8 @@ bool thrown;
  * swing:
  *	returns true if the swing hits
  */
-
-swing(class, at_lvl, op_arm, wplus)
-short class;
-int at_lvl, op_arm, wplus;
+int
+swing(short class, int at_lvl, int op_arm, int wplus)
 {
     register int res = rnd(20)+1;
     register int need;
@@ -815,12 +810,12 @@ int at_lvl, op_arm, wplus;
  * check_level:
  *	Check to see if the guy has gone up a level.
  */
-
-check_level()
+void
+check_level(void)
 {
     register int i, j, add = 0;
     register unsigned long exp;
-    int nsides;
+    int nsides = 0;
 
     i = 0;
     exp = e_levels[player.t_ctype];
@@ -854,19 +849,14 @@ check_level()
  * roll_em:
  *	Roll several attacks
  */
-
-roll_em(att_er, def_er, weap, hurl, cur_weapon)
-struct thing *att_er, *def_er;
-struct object *weap;
-bool hurl;
-struct object *cur_weapon;
+int
+roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, bool hurl, struct object *cur_weapon)
 {
     register struct stats *att, *def;
-    register char *cp;
+    register char *cp, *pcp;
     register int ndice, nsides, nplus, def_arm;
     register bool did_hit = FALSE;
     register int prop_hplus, prop_dplus;
-    char *strchr();	/* strchr was index */
 
     /* Get statistics */
     att = &att_er->t_stats;
@@ -894,7 +884,7 @@ struct object *cur_weapon;
 	if (weap->o_type == STICK && weap->o_which == WS_HIT
 	    && weap->o_charges == 0)
 		{
-		    weap->o_damage = "0d0";
+		    strcpy(weap->o_damage, "0d0");
 		    weap->o_hplus = weap->o_dplus = 0;
 		}
     }
@@ -918,7 +908,10 @@ struct object *cur_weapon;
 	if ((cp = strchr(cp, 'd')) == NULL)	/* strchr was index */
 	    break;
 	nsides = atoi(++cp);
-	if ((cp = strchr(cp, '+')) != NULL) nplus = atoi(++cp);
+	if ((pcp = strchr(cp, '+')) != NULL) { 
+		cp = pcp;
+		nplus = atoi(++cp);
+	}
 	else nplus = 0;
 
 	if (def == &pstats)
@@ -990,9 +983,7 @@ struct object *cur_weapon;
  */
 
 char *
-prname(who, upper)
-register char *who;
-bool upper;
+prname(char *who, bool upper)
 {
     static char tbuf[LINELEN];
 
@@ -1007,7 +998,7 @@ bool upper;
 	strcat(tbuf, who);
     }
     if (upper)
-	*tbuf = toupper(*tbuf);
+	*tbuf = (char) toupper(*tbuf);
     return tbuf;
 }
 
@@ -1015,11 +1006,10 @@ bool upper;
  * hit:
  *	Print a message to indicate a succesful hit
  */
-
-hit(er, ee)
-register char *er, *ee;
+void
+hit(char *er, char *ee)
 {
-    register char *s;
+    register char *s = "";
 
     if (fighting)
 	return;
@@ -1045,11 +1035,10 @@ register char *er, *ee;
  * miss:
  *	Print a message to indicate a poor swing
  */
-
-miss(er, ee)
-register char *er, *ee;
+void
+miss(char *er, char *ee)
 {
-    register char *s;
+    register char *s = "";
 
     if (fighting)
 	return;
@@ -1072,9 +1061,8 @@ register char *er, *ee;
  * save_throw:
  *	See if a creature save against something
  */
-save_throw(which, tp)
-int which;
-struct thing *tp;
+int
+save_throw(int which, struct thing *tp)
 {
     register int need;
 
@@ -1085,9 +1073,8 @@ struct thing *tp;
  * save:
  *	See if he saves against various nasty things
  */
-
-save(which)
-int which;
+int
+save(int which)
 {
     return save_throw(which, &player);
 }
@@ -1096,9 +1083,8 @@ int which;
  * dext_plus:
  *	compute to-hit bonus for dexterity
  */
-
-dext_plus(dexterity)
-register int dexterity;
+int
+dext_plus(int dexterity)
 {
     return ((dexterity-10)/3);
 }
@@ -1108,9 +1094,8 @@ register int dexterity;
  * dext_prot:
  *	compute armor class bonus for dexterity
  */
-
-dext_prot(dexterity)
-register int dexterity;
+int
+dext_prot(int dexterity)
 {
     return ((dexterity-9)/2);
 }
@@ -1118,9 +1103,8 @@ register int dexterity;
  * str_plus:
  *	compute bonus/penalties for strength on the "to hit" roll
  */
-
-str_plus(str)
-register short str;
+int
+str_plus(short str)
 {
     return((str-10)/3);
 }
@@ -1129,9 +1113,8 @@ register short str;
  * add_dam:
  *	compute additional damage done for exceptionally high or low strength
  */
-
-add_dam(str)
-register short str;
+int
+add_dam(short str)
 {
     return((str-9)/2);
 }
@@ -1140,9 +1123,10 @@ register short str;
  * hung_dam:
  *	Calculate damage depending on players hungry state
  */
-hung_dam()
+int
+hung_dam(void)
 {
-	reg int howmuch;
+	reg int howmuch = 0;
 
 	switch(hungry_state) {
 		case F_OK:
@@ -1157,10 +1141,10 @@ hung_dam()
  * raise_level:
  *	The guy just magically went up a level.
  */
-
-raise_level()
+void
+raise_level(void)
 {
-    if (pstats.s_exp < e_levels[player.t_ctype]/2)
+    if (pstats.s_exp < (unsigned long) e_levels[player.t_ctype]/2)
 	pstats.s_exp = e_levels[player.t_ctype];
     else pstats.s_exp *= 2;
     check_level();
@@ -1170,10 +1154,8 @@ raise_level()
  * thunk:
  *	A missile hits a monster
  */
-
-thunk(weap, mname)
-register struct object *weap;
-register char *mname;
+void
+thunk(struct object *weap, char *mname)
 {
     if (fighting)
 	return;
@@ -1187,10 +1169,8 @@ register char *mname;
  * mthunk:
  *	 A missile from a monster hits the player
  */
-
-m_thunk(weap, mname)
-register struct object *weap;
-register char *mname;
+void
+m_thunk(struct object *weap, char *mname)
 {
     if (fighting)
 	return;
@@ -1204,10 +1184,8 @@ register char *mname;
  * bounce:
  *	A missile misses a monster
  */
-
-bounce(weap, mname)
-register struct object *weap;
-register char *mname;
+void
+bounce(struct object *weap, char *mname)
 {
     if (fighting)
 	return;
@@ -1221,10 +1199,8 @@ register char *mname;
  * m_bounce:
 	  A missile from a monster misses the player
  */
-
-m_bounce(weap, mname)
-register struct object *weap;
-register char *mname;
+void
+m_bounce(struct object *weap, char *mname)
 {
     if (fighting)
 	return;
@@ -1237,9 +1213,8 @@ register char *mname;
 /*
  * remove a monster from the screen
  */
-remove(mp, item)
-register coord *mp;
-register struct linked_list *item;
+void
+remove_monster(coord *mp, struct linked_list *item)
 {
     mvwaddch(mw, mp->y, mp->x, ' ');
     mvwaddch(cw, mp->y, mp->x, ((struct thing *) ldata(item))->t_oldch);
@@ -1251,9 +1226,8 @@ register struct linked_list *item;
  * is_magic:
  *	Returns true if an object radiates magic
  */
-
-is_magic(obj)
-register struct object *obj;
+int
+is_magic(struct object *obj)
 {
     switch (obj->o_type)
     {
@@ -1275,10 +1249,8 @@ register struct object *obj;
  * killed:
  *	Called to put a monster to death
  */
-
-killed(item, pr, points)
-register struct linked_list *item;
-bool pr, points;
+void
+killed(struct linked_list *item, bool pr, bool points)
 {
     register struct thing *tp;
     register struct linked_list *pitem, *nexti;
@@ -1318,7 +1290,7 @@ bool pr, points;
     /*
      * Get rid of the monster.
      */
-    remove(&tp->t_pos, item);
+    remove_monster(&tp->t_pos, item);
     while (pitem != NULL)
     {
 	register struct object *obj;
@@ -1341,12 +1313,13 @@ bool pr, points;
  */
 
 struct object *
-wield_weap(weapon, mp)
-struct object *weapon;
-struct thing *mp;
+wield_weap(struct object *weapon, struct thing *mp)
 {
     int look_for;
     register struct linked_list *pitem;
+
+	if (weapon == NULL)
+		return(NULL);
 
     switch (weapon->o_which) {
 	case BOLT:	/* Find the crossbow */

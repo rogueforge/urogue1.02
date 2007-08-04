@@ -3,24 +3,24 @@
  *
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
 
 
-static char *rainbow[] = {
-	"Red",		"Blue",		"Green",	"Yellow",
-	"Black",	"Brown",	"Orange",	"Pink",
-	"Purple",	"Grey",		"White",	"Silver",
-	"Gold",		"Violet",	"Clear",	"Vermilion",
-	"Ecru",		"Turquoise",	"Magenta",	"Amber",
-	"Topaz",	"Plaid",	"Tan",		"Tangerine",
-	"Aquamarine",	"Scarlet",	"Khaki",	"Crimson",
-	"Indigo",	"Beige",	"Lavender",	"Saffron",
+char *rainbow[NCOLORS] = {
+	"red",		"blue",		"green",	"yellow",
+	"black",	"brown",	"orange",	"pink",
+	"purple",	"grey",		"white",	"silver",
+	"gold",		"violet",	"clear",	"vermilion",
+	"ecru",		"turquoise",	"magenta",	"amber",
+	"topaz",	"plaid",	"tan",		"tangerine",
+	"aquamarine",	"scarlet",	"khaki",	"crimson",
+	"indigo",	"beige",	"lavender",	"saffron",
 } ;
-#define NCOLORS (sizeof rainbow / sizeof (char *))
 
-static char *sylls[] = {
+char *sylls[NSYLLS] = {
     "a", "ab", "ag", "aks", "ala", "an", "ankh", "app", "arg", "arze",
     "ash", "ban", "bar", "bat", "bek", "bie", "bin", "bit", "bjor",
     "blu", "bot", "bu", "byt", "comp", "con", "cos", "cre", "dalf",
@@ -40,50 +40,45 @@ static char *sylls[] = {
     "zant", "zap", "zeb", "zim", "zok", "zon", "zum",
 } ;
 
-static char *stones[] = {
-	"Agate",		"Alexandrite",		"Amethyst",
-	"Azurite",		"Carnelian",		"Chrysoberyl",
-	"Chrysoprase",		"Citrine",		"Diamond",
-	"Emerald",		"Garnet",		"Hematite",
-	"Jacinth",		"Jade",			"Kryptonite",
-	"Lapus lazuli",		"Malachite",		"Moonstone",
-	"Obsidian",		"Olivine",		"Onyx",
-	"Opal",			"Pearl",		"Peridot",
-	"Quartz",		"Rhodochrosite",	"Ruby",
-	"Sapphire",		"Sardonyx",		"Serpentine",
-	"Spinel",		"Tiger eye",		"Topaz",
-	"Tourmaline",		"Turquoise",
+char *stones[NSTONES] = {
+	"agate",		"alexandrite",		"amethyst",
+	"azurite",		"carnelian",		"chrysoberyl",
+	"chrysoprase",		"citrine",		"diamond",
+	"emerald",		"garnet",		"hematite",
+	"jacinth",		"jade",			"kryptonite",
+	"lapus lazuli",		"malachite",		"moonstone",
+	"obsidian",		"olivine",		"onyx",
+	"opal",			"pearl",		"peridot",
+	"quartz",		"rhodochrosite",	"ruby",
+	"sapphire",		"sardonyx",		"serpentine",
+	"spinel",		"tiger eye",		"topaz",
+	"tourmaline",		"turquoise",
 } ;
-#define NSTONES (sizeof stones / sizeof (char *))
 
-static char *wood[] = {
-	"Avocado wood",	"Balsa",	"Banyan",	"Birch",
-	"Cedar",	"Cherry",	"Cinnibar",	"Dogwood",
-	"Driftwood",	"Ebony",	"Eucalyptus",	"Hemlock",
-	"Ironwood",	"Mahogany",	"Manzanita",	"Maple",
-	"Oak",		"Pine",		"Redwood",	"Rosewood",
-	"Teak",		"Walnut",	"Zebra wood", 	"Persimmon wood",
+char *wood[NWOOD] = {
+	"avocado wood",	"balsa",	"banyan",	"birch",
+	"cedar",	"cherry",	"cinnibar",	"dogwood",
+	"driftwood",	"ebony",	"eucalyptus",	"hemlock",
+	"ironwood",	"mahogany",	"manzanita",	"maple",
+	"oak",		"pine",		"redwood",	"rosewood",
+	"teak",		"walnut",	"zebra wood", 	"persimmon wood",
 } ;
-#define NWOOD (sizeof wood / sizeof (char *))
 
-static char *metal[] = {
-	"Aluminium",	"Bone",		"Brass",	"Bronze",
-	"Copper",	"Chromium",	"Iron",		"Lead",
-	"Magnesium",	"Pewter",	"Platinum",	"Steel",
-	"Tin",		"Titanium",	"Zinc",
+char *metal[NMETAL] = {
+	"aluminium",	"bone",		"brass",	"bronze",
+	"copper",	"chromium",	"iron",		"lead",
+	"magnesium",	"pewter",	"platinum",	"steel",
+	"tin",		"titanium",	"zinc",
 } ;
-#define NMETAL (sizeof metal / sizeof (char *))
-
-
 
 /*
  * init_player:
  *	roll up the rogue
  */
-
-init_player()
+void
+init_player(void)
 {
-    bool special = rnd(10) ;
+    bool special = (bool) rnd(10) ;
 
     pstats.s_lvl = 1 ;
     pstats.s_exp = 0L ;
@@ -103,30 +98,30 @@ init_player()
 	}
 	char_type-- ;
     }
-    player.t_ctype = char_type ;
+    player.t_ctype = (short) char_type ;
     player.t_quiet = 0;
     max_stats.s_hpt = pstats.s_hpt = 15 + rnd(5);
-    pstats.s_str = 8 + rnd(5) ;
-    pstats.s_intel = 8 + rnd(5) ;
-    pstats.s_wisdom = 8 + rnd(5) ;
-    pstats.s_dext = 8 + rnd(5) ;
-    pstats.s_const = 10 + rnd(8) ;
-    pstats.s_charisma = 8 + rnd(4) ;
-    pstats.s_dmg = "1d4" ;
+    pstats.s_str = 8 + (short) rnd(5) ;
+    pstats.s_intel = 8 + (short) rnd(5) ;
+    pstats.s_wisdom = 8 + (short) rnd(5) ;
+    pstats.s_dext = 8 + (short) rnd(5) ;
+    pstats.s_const = 10 + (short) rnd(8) ;
+    pstats.s_charisma = 8 + (short) rnd(4) ;
+    strcpy(pstats.s_dmg,"1d4");
     pstats.s_arm = 10 ;
 
     /* Now for the special ability */
     switch (char_type) {
 	when C_FIGHTER:
 	    pstats.s_str = (special == 4) ? 18 : 16 ;
-	    pstats.s_const += rnd(4);
-	    pstats.s_dmg = "2d4" ;
+	    pstats.s_const = pstats.s_const + (short) rnd(4);
+	    strcpy(pstats.s_dmg,"2d4") ;
 	    pstats.s_arm = 8;
 	when C_MAGICIAN:
 	    pstats.s_intel = (special == 4) ? 18 : 16 ;
 	when C_CLERIC:
 	    pstats.s_wisdom = (special == 4) ? 18 : 16 ;
-	    pstats.s_str += rnd(4);
+	    pstats.s_str = pstats.s_str + (short) rnd(4);
 	when C_THIEF:
 	    pstats.s_dext = (special == 4) ? 18 : 16 ;
     }
@@ -147,7 +142,8 @@ init_player()
  * init_things
  *	Initialize the probabilities for types of things
  */
-init_things()
+void
+init_things(void)
 {
     register struct magic_item *mp ;
 
@@ -160,7 +156,8 @@ init_things()
  * init_fd
  *	Initialize the probabilities for types of food
  */
-init_fd()
+void
+init_fd(void)
 {
     register struct magic_item *mp ;
 
@@ -174,18 +171,22 @@ init_fd()
  *	Initialize the potion color scheme for this time
  */
 
-init_colors()
+void
+init_colors(void)
 {
-    register int i ;
-    register char *str ;
+    register int i,j ;
+	int used[NCOLORS];
+
+	for (i = 0; i < NCOLORS; i++)
+		used[i] = FALSE;
 
     for (i = 0 ; i < MAXPOTIONS ; i++)
     {
 	do
-	    str = rainbow[rnd(NCOLORS)] ;
-	until (isupper(*str)) ;
-	*str = tolower(*str) ;
-	p_colors[i] = str ;
+	    j = rnd(NCOLORS);
+	until (!used[j]) ;
+	used[j] = TRUE;
+	p_colors[i] = rainbow[j];
 	p_know[i] = FALSE ;
 	p_guess[i] = NULL ;
 	if (i > 0)
@@ -198,8 +199,8 @@ init_colors()
  * init_names:
  *	Generate the names of the various scrolls
  */
-
-init_names()
+void
+init_names(void)
 {
     register int nsyl ;
     register char *cp, *sp ;
@@ -221,7 +222,7 @@ init_names()
 	    *cp++ = ' ' ;
 	}
 	*--cp = '\0' ;
-	s_names[i] = (char *) new(strlen(prbuf)+1) ;
+	s_names[i] = (char *) new((int)strlen(prbuf)+1) ;
 	s_know[i] = FALSE ;
 	s_guess[i] = NULL ;
 	strcpy(s_names[i], prbuf) ;
@@ -235,19 +236,22 @@ init_names()
  * init_stones:
  *	Initialize the ring stone setting scheme for this time
  */
-
-init_stones()
+void
+init_stones(void)
 {
-    register int i ;
-    register char *str ;
+    register int i,j ;
+    int used[NSTONES];
 
-    for (i = 0 ; i < MAXRINGS ; i++)
+	for (i = 0; i < NSTONES; i++)
+		used[i] = FALSE;
+
+	for (i = 0 ; i < MAXRINGS ; i++)
     {
 	do
-	    str = stones[rnd(NSTONES)] ;
-	until (isupper(*str)) ;
-	*str = tolower(*str) ;
-	r_stones[i] = str ;
+	    j = rnd(NSTONES) ;
+	until (!used[j]) ;
+	used[j] = TRUE;
+	r_stones[i] = stones[j];
 	r_know[i] = FALSE ;
 	r_guess[i] = NULL ;
 	if (i > 0)
@@ -260,29 +264,45 @@ init_stones()
  * init_materials:
  *	Initialize the construction materials for wands and staffs
  */
-
-init_materials()
+void
+init_materials(void)
 {
-    register int i ;
-    register char *str ;
+    register int i,j ;
+	register char *str;
+    int metused[NMETAL], woodused[NWOOD];
+
+	for(i = 0; i < NWOOD; i++)
+		woodused[i] = FALSE;
+
+	for(i = 0; i < NMETAL; i++)
+		metused[i] = FALSE;
 
     for (i = 0 ; i < MAXSTICKS ; i++)
     {
-	do
+	for(;;)
 	    if (rnd(100) > 50)
 	    {
-		str = metal[rnd(NMETAL)] ;
-		if (isupper(*str))
+		j = rnd(NMETAL) ;
+		if (!metused[j])
+		{
 			ws_type[i] = "wand" ;
+			str = metal[j];
+			metused[j] = TRUE;
+			break;
+		}
 	    }
 	    else
 	    {
-		str = wood[rnd(NWOOD)] ;
-		if (isupper(*str))
+		j = rnd(NWOOD) ;
+		if (!woodused[j]) 
+		{
 			ws_type[i] = "staff" ;
+			str = wood[j];
+			woodused[j] = TRUE;
+			break;
+		}
 	    }
-	until (isupper(*str)) ;
-	*str = tolower(*str) ;
+	
 	ws_made[i] = str ;
 	ws_know[i] = FALSE ;
 	ws_guess[i] = NULL ;
@@ -292,10 +312,8 @@ init_materials()
     badcheck("sticks", ws_magic, MAXSTICKS) ;
 }
 
-badcheck(name, magic, bound)
-char *name ;
-register struct magic_item *magic ;
-register int bound ;
+void
+badcheck(char *name, struct magic_item *magic, int bound)
 {
     register struct magic_item *end ;
 

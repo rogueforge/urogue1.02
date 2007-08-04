@@ -2,7 +2,8 @@
  * File with various monster functions in it
  *
  */
-
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include "rogue.h"
 #include <ctype.h>
@@ -14,8 +15,8 @@
  *	the meaner the monster.
  */
 
-int randmonster(wander, no_unique)
-register bool wander, no_unique;
+int 
+randmonster(bool wander, bool no_unique)
 {
     register int d, cur_level, range, i; 
 
@@ -53,19 +54,14 @@ register bool wander, no_unique;
  * new_monster:
  *	Pick a new monster and add it to the list
  */
-
-new_monster(item, type, cp, max_monster)
-struct linked_list *item;
-short type;
-bool max_monster;
-coord *cp;
+void
+new_monster(struct linked_list *item, short type, coord *cp, bool max_monster)
 {
     register struct thing *tp;
     register struct monster *mp;
     register char *ip, *hitp;
     register short i, min_intel, max_intel;
     register short num_dice, num_sides=8, num_extra=0;
-    char *strchr();
 
     attach(mlist, item);
     tp = THINGPTR(item);
@@ -75,19 +71,19 @@ coord *cp;
     tp->t_ctype = C_MONSTER;
     tp->t_no_move = 0;
     tp->t_doorgoal = -1;
-    bcopy (cp, &tp->t_oldpos, sizeof (coord));
+    memmove(&tp->t_oldpos, cp, sizeof (coord));
     tp->t_pos = tp->t_oldpos;  
-    tp->t_oldch = mvwinch(cw, cp->y, cp->x);
+    tp->t_oldch = CCHAR( mvwinch(cw, cp->y, cp->x) );
     mvwaddch(mw, cp->y, cp->x, tp->t_type);
     mp = &monsters[tp->t_index];
 
     /* Figure out monster's hit points */
     hitp = mp->m_stats.s_hpt;
-    num_dice = atoi(hitp);
+    num_dice = (short) atoi(hitp);
     if ((hitp = strchr(hitp, 'd')) != NULL) {	/* strchr was index */
-	num_sides = atoi(++hitp);
+	num_sides = (short) atoi(++hitp);
 	if ((hitp = strchr(hitp, '+')) != NULL)
-	    num_extra = atoi(++hitp);
+	    num_extra = (short) atoi(++hitp);
     }
 
     if (max_monster)
@@ -96,7 +92,7 @@ coord *cp;
 	tp->t_stats.s_hpt = roll(num_dice, num_sides) + num_extra;
     tp->t_stats.s_lvl = mp->m_stats.s_lvl;
     tp->t_stats.s_arm = mp->m_stats.s_arm;
-    tp->t_stats.s_dmg = mp->m_stats.s_dmg;
+    strcpy(tp->t_stats.s_dmg, mp->m_stats.s_dmg);
     tp->t_stats.s_exp = mp->m_stats.s_exp + mp->m_add_exp*tp->t_stats.s_hpt;
     tp->t_stats.s_str = mp->m_stats.s_str;
 
@@ -104,17 +100,17 @@ coord *cp;
 	tp->t_stats.s_hpt += roll(4,(level-60)*2);
 	tp->t_stats.s_lvl += roll(4,(level-60)/8);
 	tp->t_stats.s_arm -= roll(2,(level-60)/8);
-	tp->t_stats.s_str += roll(2,(level-60)/8);
+	tp->t_stats.s_str = tp->t_stats.s_str + (short) roll(2,(level-60)/8);
     }
 
     /*
      * just initailize others values to something reasonable for now
      * maybe someday will *really* put these in monster table
      */
-    tp->t_stats.s_wisdom = 8 + rnd(4);
-    tp->t_stats.s_dext = 8 + rnd(4);
-    tp->t_stats.s_const = 8 + rnd(4);
-    tp->t_stats.s_charisma = 8 + rnd(4);
+    tp->t_stats.s_wisdom = 8 + (short) rnd(4);
+    tp->t_stats.s_dext = 8 + (short) rnd(4);
+    tp->t_stats.s_const = 8 + (short) rnd(4);
+    tp->t_stats.s_charisma = 8 + (short) rnd(4);
 
     /* Set the initial flags */
     for (i=0; i<4; i++) tp->t_flags[i] = 0;
@@ -135,15 +131,15 @@ coord *cp;
     if (on(*tp, ISFLEE) && (rnd(4) == 0)) turn_off(*tp, ISFLEE);
 
     /* Figure intelligence */
-    min_intel = atoi(mp->m_intel);
+    min_intel = (short) atoi(mp->m_intel);
     if ((ip = (char *) strchr(mp->m_intel, '-')) == NULL)
 	tp->t_stats.s_intel = min_intel;
     else {
-	max_intel = atoi(++ip);
+	max_intel = (short) atoi(++ip);
 	if (max_monster)
 	    tp->t_stats.s_intel = max_intel;
 	else
-	    tp->t_stats.s_intel = min_intel + rnd(max_intel - min_intel);
+	    tp->t_stats.s_intel = min_intel + (short) rnd(max_intel - min_intel);
     }
     tp->maxstats = tp->t_stats;
 
@@ -164,8 +160,10 @@ coord *cp;
 				    : (rnd(3) + 1) * ((rnd(3) < 2) ? 1 : -1);
 	cur1->o_dplus = (rnd(4) < 3) ? 0
 				    : (rnd(3) + 1) * ((rnd(3) < 2) ? 1 : -1);
-	cur->o_damage = cur->o_hurldmg =
-		cur1->o_damage = cur1->o_hurldmg = "0d0";
+	strcpy(cur->o_damage, "0d0");
+	strcpy(cur->o_hurldmg, "0d0");
+	strcpy(cur1->o_damage, "0d0");
+	strcpy(cur1->o_hurldmg, "0d0");
 	cur->o_ac = cur1->o_ac = 11;
 	cur->o_count = cur1->o_count = 1;
 	cur->o_group = cur1->o_group = 0;
@@ -177,7 +175,7 @@ coord *cp;
 	cur->o_mark[0] = cur1->o_mark[0] = '\0';
 
 	/* The monster may use a crossbow, sling, footbow, or an arrow */
-	i = rnd(100);
+	i = (short) rnd(100);
 	if (i < 9) {
 	    cur->o_which = CROSSBOW;
 	    cur1->o_which = BOLT;
@@ -218,10 +216,10 @@ coord *cp;
 	runto(cp, &hero);
     if (on(*tp, ISDISGUISE))
     {
-	char mch;
+	char mch = 0;
 
 	if (tp->t_pack != NULL)
-	    mch = (OBJPTR(tp->t_pack))->o_type;
+	    mch = (char) (OBJPTR(tp->t_pack))->o_type;
 	else
 	    switch (rnd(level > arts[0].ar_level ? 10 : 9))
 	    {
@@ -244,8 +242,8 @@ coord *cp;
  * wanderer:
  *	A wandering monster has awakened and is headed for the player
  */
-
-wanderer()
+void
+wanderer(void)
 {
     register int i;
     register struct room *hr = roomin(&hero);
@@ -264,14 +262,14 @@ wanderer()
 
     /* Create a new wandering monster */
     item = new_item(sizeof *tp);
-    new_monster(item, randmonster(TRUE, FALSE), &cp, FALSE);
+    new_monster(item, (short) randmonster(TRUE, FALSE), &cp, FALSE);
     tp = THINGPTR(item);
     turn_on(*tp, ISRUN);
     turn_off(*tp, ISDISGUISE);
     tp->t_dest = &hero;
 
     /*  Assign the position to the monster  */
-    bcopy (&cp, &tp->t_pos, sizeof cp);
+    memmove(&tp->t_pos, &cp, sizeof cp);
 
     i = DISTANCE(cp.x, cp.y, hero.x, hero.y);
 
@@ -294,8 +292,7 @@ wanderer()
  * what to do when the hero steps next to a monster
  */
 struct linked_list *
-wake_monster(y, x)
-int y, x;
+wake_monster(int y, int x)
 {
     register struct thing *tp;
     register struct linked_list *it;
@@ -423,7 +420,7 @@ int y, x;
 		if (!save(VS_PETRIFICATION) && rnd(100) < 3) {
 		    msg("The gaze of the %s petrifies you.", mname);
 		    msg("You are turned to stone !!! --More--");
-		    wait_for(' ');
+		    wait_for(msgw, ' ');
 		    death(D_PETRIFY);
 		    return it;
 		}
@@ -442,7 +439,7 @@ int y, x;
 	off(player, CANSEE)) ||
 	on(*tp, ISINWALL) ||
 	on(*tp, CANSURPRISE))
-	ch = mvwinch(stdscr, y, x);
+	ch = CCHAR( mvwinch(stdscr, y, x) );
 
     /*
      * hero might be able to hear or smell monster if he can't see it
@@ -457,7 +454,8 @@ int y, x;
     return it;
 }
 
-genocide()
+void
+genocide(void)
 {
     register struct linked_list *ip;
     register struct thing *mp;
@@ -469,7 +467,7 @@ genocide()
 
     /* Print out the monsters */
     while (num_monst > 0) {
-	register left_limit;
+	register int left_limit;
 
 	if (num_monst < num_lines) left_limit = (num_monst+1)/2;
 	else left_limit = num_lines/2;
@@ -498,7 +496,7 @@ genocide()
 	if ((num_monst -= num_lines) > 0) {
 	    mvwaddstr(hw, LINES-1, 0, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw, ' ');
 	}
 
 	else {
@@ -511,7 +509,7 @@ genocide()
 
 get_monst:
     get_str(monst_name, hw);
-    which_monst = atoi(monst_name);
+    which_monst = (short) atoi(monst_name);
     if ((which_monst < 1 || which_monst > NUMMONST-1)) {
 	mvwaddstr(hw, 0, 0, "Please enter a number in the displayed range -- ");
 	draw(hw);
@@ -528,7 +526,7 @@ get_monst:
 	nip = next(ip);
 	if (mp->t_index == which_monst) {
 	    check_residue(mp);	/* Check for special features before removing */
-	    remove(&mp->t_pos, ip);
+	    remove_monster(&mp->t_pos, ip);
 	}
     }
 
@@ -545,17 +543,16 @@ get_monst:
  */
 
 short
-id_monst(monster)
-register char monster;
+id_monst(char monster)
 {
     register short result;
 
-    result = NLEVMONS*level;
+    result = NLEVMONS*(short)level;
     if (result > NUMMONST) result = NUMMONST;
 
     for(; result>0; result--)
 	if (monsters[result].m_appear == monster) return(result);
-    for (result=(NLEVMONS*level)+1; result <= NUMMONST; result++)
+    for (result=(NLEVMONS*(short)level)+1; result <= NUMMONST; result++)
 	if (monsters[result].m_appear == monster) return(result);
     return(0);
 }
@@ -564,8 +561,8 @@ register char monster;
 /*
  * Check_residue takes care of any effect of the monster 
  */
-check_residue(tp)
-register struct thing *tp;
+void
+check_residue(struct thing *tp)
 {
     /*
      * Take care of special abilities
@@ -596,12 +593,11 @@ register struct thing *tp;
 /* Sell displays a menu of goods from which the player may choose
  * to purchase something.
  */
-
-sell(tp)
-register struct thing *tp;
+void
+sell(struct thing *tp)
 {
     register struct linked_list *item;
-    register int i, j, min_worth, nitems, goods, chance, which_item, w;
+    register int i, j, min_worth, nitems, goods = 0, chance, which_item, w;
     register struct object *obj;
     char buffer[LINELEN];
     struct {
@@ -788,7 +784,7 @@ register struct thing *tp;
 
     /* Display the goods */
     msg("The %s shows you his wares.--More--", monsters[NUMMONST].m_name);
-    wait_for(' ');
+    wait_for(msgw,' ');
     msg("");
     clearok(cw, TRUE);
     touchwin(cw);

@@ -13,10 +13,9 @@
  */
 
 char *
-tr_name(ch)
-char ch;
+tr_name(char ch)
 {
-    register char *s;
+    register char *s = "";
 
     switch (ch)
     {
@@ -52,9 +51,8 @@ char ch;
  * Look:
  *	A quick glance all around the player
  */
-
-look(wakeup)
-bool wakeup;
+void
+look(bool wakeup)
 {
     register int x, y;
     register char ch, och;
@@ -92,14 +90,14 @@ bool wakeup;
 		do_light = TRUE;	/* Just came to a turn */
 	}
 
-    inpass = ((rp = roomin(&hero)) == NULL); /* Are we in a passage? */
+    inpass = (bool)((rp = roomin(&hero)) == NULL); /* Are we in a passage? */
 
     /* Are we coming out of a wall into a corridor in a maze? */
     och = show(player.t_oldpos.y, player.t_oldpos.x);
     ch = show(hero.y, hero.x);
   if (levtype == MAZELEV && (och == '|' || och == '-' || och == SECRETDOOR) &&
 	(ch != '|' && ch != '-' && ch != SECRETDOOR))
-	do_light = off(player, ISBLIND); /* Light it up if not blind */
+	do_light = (bool)off(player, ISBLIND); /* Light it up if not blind */
 
     /* Look around the player */
     ey = hero.y + 1;
@@ -121,7 +119,7 @@ bool wakeup;
 		if (it == NULL) 
 		    continue;
 		tp = (struct thing *) ldata(it);
-		tp->t_oldch = mvinch(y, x);
+		tp->t_oldch = CCHAR( mvinch(y, x) );
 		if (isatrap(tp->t_oldch)) {
 		    register struct trap *trp = trap_at(y, x);
 
@@ -137,7 +135,7 @@ bool wakeup;
 	     * Secret doors show as walls
 	     */
 	    if ((ch = show(y, x)) == SECRETDOOR)
-		ch = secretdoor(y, x);
+		ch = (char) secretdoor(y, x);
 	    /*
 	     * Don't show room walls if he is in a passage and
 	     * check for maze turns
@@ -236,9 +234,8 @@ bool wakeup;
  * secret_door:
  *	Figure out what a secret door looks like.
  */
-
-secretdoor(y, x)
-register int y, x;
+int
+secretdoor(int y, int x)
 {
     register int i;
     register struct room *rp;
@@ -264,9 +261,7 @@ register int y, x;
  */
 
 struct linked_list *
-find_obj(y, x)
-register int y;
-int x;
+find_obj(int y, int x)
 {
     register struct linked_list *obj;
     register struct object *op;
@@ -284,8 +279,8 @@ int x;
  * eat:
  *	He wants to eat something, so let him try
  */
-
-eat()
+void
+eat(void)
 {
     register struct linked_list *item;
     register struct object *obj;
@@ -345,10 +340,8 @@ eat()
  * Used to modify the player's strength
  * it keeps track of the highest it has been, just in case
  */
-
-chg_str(amt, both, lost)
-register int amt;
-bool both, lost;
+void
+chg_str(int amt, bool both, bool lost)
 {
     register int ring_str;		/* ring strengths */
     register struct stats *ptr;		/* for speed */
@@ -356,8 +349,8 @@ bool both, lost;
     ptr = &pstats;
     ring_str = ring_value(R_ADDSTR) + (on(player, POWERSTR) ? 10 : 0) +
 			(on(player, SUPERHERO) ? 10 : 0);
-    ptr->s_str -= ring_str;
-    ptr->s_str += amt;
+    ptr->s_str = ptr->s_str - (short) ring_str;
+    ptr->s_str = ptr->s_str + (short) amt;
 
     if (ptr->s_str < 3) {
 	ptr->s_str = 3;
@@ -371,7 +364,7 @@ bool both, lost;
     if (lost)
 	lost_str -= amt;
 
-    ptr->s_str += ring_str;
+    ptr->s_str = ptr->s_str + (short) ring_str;
     if (ptr->s_str < 0)
 	ptr->s_str = 0;
 
@@ -382,10 +375,8 @@ bool both, lost;
  * Used to modify the player's dexterity
  * it keeps track of the highest it has been, just in case
  */
-
-chg_dext(amt, both, lost)
-register int amt;
-bool both, lost;
+void
+chg_dext(int amt, bool both, bool lost)
 {
     register int ring_dext;		/* ring strengths */
     register struct stats *ptr;		/* for speed */
@@ -393,8 +384,8 @@ bool both, lost;
     ptr = &pstats;
     ring_dext = ring_value(R_ADDHIT) + (on(player, POWERDEXT) ? 10 : 0) +
 			(on(player, SUPERHERO) ? 5 : 0);
-    ptr->s_dext -= ring_dext;
-    ptr->s_dext += amt;
+    ptr->s_dext = ptr->s_dext - (short) ring_dext;
+    ptr->s_dext = ptr->s_dext + (short) amt;
 
     if (ptr->s_dext < 3) {
 	ptr->s_dext = 3;
@@ -408,7 +399,7 @@ bool both, lost;
     if (lost)
 	lost_dext -= amt;
 
-    ptr->s_dext += ring_dext;
+    ptr->s_dext = ptr->s_dext + (short) ring_dext;
     if (ptr->s_dext < 0)
 	ptr->s_dext = 0;
 }
@@ -417,9 +408,8 @@ bool both, lost;
  * add_haste:
  *	add a haste to the player
  */
-
-add_haste(blessed)
-bool blessed;
+void
+add_haste(bool blessed)
 {
     short hasttime;
 
@@ -449,8 +439,8 @@ bool blessed;
  * aggravate:
  *	aggravate all the monsters on this level
  */
-
-aggravate()
+void
+aggravate(void)
 {
     register struct linked_list *mi;
 
@@ -462,8 +452,7 @@ aggravate()
  * for printfs: if string starts with a vowel, return "n" for an "an"
  */
 char *
-vowelstr(str)
-register char *str;
+vowelstr(char *str)
 {
     switch (*str)
     {
@@ -481,8 +470,8 @@ register char *str;
 /* 
  * see if the object is one of the currently used items
  */
-is_current(obj)
-register struct object *obj;
+int
+is_current(struct object *obj)
 {
     if (obj == NULL)
 	return FALSE;
@@ -500,7 +489,8 @@ register struct object *obj;
 /*
  * set up the direction co_ordinate for use in varios "prefix" commands
  */
-get_dir()
+int
+get_dir(void)
 {
     register char *prompt;
     register bool gotit;
@@ -550,10 +540,9 @@ get_dir()
  */
 
 bool
-maze_view(y, x)
-int y, x;
+maze_view(int y, int x)
 {
-    register int start, goal, delta, ycheck, xcheck, absy, absx;
+    register int start, goal, delta, ycheck = 0, xcheck = 0, absy, absx;
     register bool row;
 
     /* Get the absolute value of y and x differences */
@@ -599,14 +588,15 @@ int y, x;
 /*
  * listen: listen for monsters less than 5 units away
  */
-listen()
+void
+listenfor(void)
 {
     register struct linked_list *item;
     register struct thing *tp;
     register int thief_bonus = -50;
     register int mcount = 0;
 
-    if (player.t_ctype = C_THIEF)
+    if (player.t_ctype == C_THIEF)
 	thief_bonus = 10;
 
     for (item = mlist; item != NULL; item = next(item)) {

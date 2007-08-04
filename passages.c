@@ -3,7 +3,8 @@
   *
   * @(#)passages.c	3.4 (Berkeley) 6/15/81
   */
- 
+
+#include <stdlib.h>
 #include "curses.h"
 #include "rogue.h"
  
@@ -11,10 +12,10 @@
   * do_passages:
   *	Draw all the passages on a level.
   */
- 
- do_passages()
+ void
+ do_passages(void)
  {
-     register struct rdes *r1, *r2;
+     register struct rdes *r1, *r2 = NULL;
      register int i, j;
      register int roomcount;
      static struct rdes
@@ -77,8 +78,8 @@
  	else
  	{
  	    r2->ingraph = TRUE;
- 	    i = r1 - rdes;
- 	    j = r2 - rdes;
+ 	    i = (int)(r1 - rdes);
+ 	    j = (int)(r2 - rdes);
  	    conn(i, j);
  	    r1->isconn[j] = TRUE;
  	    r2->isconn[i] = TRUE;
@@ -106,8 +107,8 @@
  	 */
  	if (j != 0)
  	{
- 	    i = r1 - rdes;
- 	    j = r2 - rdes;
+ 	    i = (int)(r1 - rdes);
+ 	    j = (int)(r2 - rdes);
  	    conn(i, j);
  	    r1->isconn[j] = TRUE;
  	    r2->isconn[i] = TRUE;
@@ -119,16 +120,15 @@
   * conn:
   *	Draw a corridor from a room in a certain direction.
   */
- 
- conn(r1, r2)
- int r1, r2;
+ void
+ conn(int r1, int r2)
  {
-     register struct room *rpf, *rpt;
+     register struct room *rpf, *rpt = NULL;
      register char rmt;
-     register int distance, turn_spot, turn_distance;
+     register int distance = 0, turn_spot = 0, turn_distance = 0;
      register int rm;
      register char direc;
-     coord delta, curr, turn_delta, spos, epos;
+	 coord delta = {0,0}, curr, turn_delta = {0,0}, spos = {0,0}, epos = {0,0};
  
      if (r1 < r2)
      {
@@ -153,7 +153,7 @@
       */
      if (direc == 'd')
      {
- 	rmt = rm + 3;				/* room # of dest */
+ 	rmt = (char) rm + 3;				/* room # of dest */
  	rpt = &rooms[rmt];			/* room pointer of dest */
  	delta.x = 0;				/* direction of move */
  	delta.y = 1;
@@ -176,7 +176,7 @@
      }
      else if (direc == 'r')			/* setup for moving right */
      {
- 	rmt = rm + 1;
+ 	rmt = (char)rm + 1;
  	rpt = &rooms[rmt];
  	delta.x = 1;
  	delta.y = 0;
@@ -255,10 +255,8 @@
   * Add a door or possibly a secret door
   * also enters the door in the exits array of the room.
   */
- 
- door(rm, cp)
- register struct room *rm;
- register coord *cp;
+ void
+ door(struct room *rm, coord *cp)
  {
      cmov(*cp);
      addch(rnd(10) < level - 1 && rnd(100) < 20 ? SECRETDOOR : DOOR);

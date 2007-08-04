@@ -1,7 +1,7 @@
 /*
     state.c - Portable Rogue Save State Code
 
-    Copyright (C) 1999, 2000, 2005 Nicholas J. Kisseberth
+    Copyright (C) 1999, 2000, 2005, 2007 Nicholas J. Kisseberth
     All rights reserved.
 
     Redistribution and use in source and binary forms, with or without
@@ -57,6 +57,7 @@
 #define RSID_CTYPES       0XABCD0016
 #define RSID_COORDLIST    0XABCD0017
 #define RSID_ROOMS        0XABCD0018
+#define RSID_ARTIFACT     0xABCD0019
 
 #include <curses.h>
 #include <stdlib.h>
@@ -76,7 +77,7 @@ static int endian = 1;
 static unsigned char *little_endian = (unsigned char *) &endian;
 
 int
-rs_write(FILE *savef, void *ptr, int size)
+rs_write(FILE *savef, void *ptr, size_t size)
 {
     if (write_error)
         return(WRITESTAT);
@@ -771,6 +772,23 @@ rs_write_coord(FILE *savef, coord c)
 }
 
 int
+rs_write_coords(FILE *savef, coord *c, int count)
+{
+	int n = 0;
+
+    if (write_error)
+        return(WRITESTAT);
+
+    rs_write_int(savef, count);
+
+	for(n = 0; n < count; n++)
+		if (rs_write_coord(savef, c[n]) != 0)
+			break;
+    
+    return(WRITESTAT);
+}
+
+int
 rs_read_coord(FILE *inf, coord *c)
 {
     coord in;
@@ -786,6 +804,23 @@ rs_read_coord(FILE *inf, coord *c)
         c->x = in.x;
         c->y = in.y;
     }
+
+    return(READSTAT);
+}
+
+int
+rs_read_coords(FILE *inf, coord *c, int count)
+{
+	int n = 0, value = 0;
+
+    if (read_error || format_error)
+        return(READSTAT);
+
+	rs_read_int(inf, &value);
+
+	for(n = 0; n < count; n++)
+		if (rs_read_coord(inf, &c[n]) != 0)
+			break;
 
     return(READSTAT);
 }
@@ -902,7 +937,7 @@ rs_write_levtype(FILE *savef, LEVTYPE c)
         case NORMLEV: lt = 1; break;
         case POSTLEV: lt = 2; break;
         case MAZELEV: lt = 3; break;
-        case OUTSIDE: lt = 4; break;
+        case THRONE: lt = 4; break;
         default: lt = -1; break;
     }
     
@@ -923,7 +958,7 @@ rs_read_levtype(FILE *inf, LEVTYPE *l)
         case 1: *l = NORMLEV; break;
         case 2: *l = POSTLEV; break;
         case 3: *l = MAZELEV; break;
-        case 4: *l = OUTSIDE; break;
+        case 4: *l = THRONE; break;
         default: *l = NORMLEV; break;
     }
     
@@ -937,12 +972,12 @@ rs_write_stats(FILE *savef, struct stats *s)
         return(WRITESTAT);
 
     rs_write_marker(savef, RSID_STATS);
-    rs_write_int(savef, s->s_str);
-    rs_write_int(savef, s->s_intel);
-    rs_write_int(savef, s->s_wisdom);
-    rs_write_int(savef, s->s_dext);
-    rs_write_int(savef, s->s_const);
-    rs_write_int(savef, s->s_charisma);
+    rs_write_short(savef, s->s_str);
+    rs_write_short(savef, s->s_intel);
+    rs_write_short(savef, s->s_wisdom);
+    rs_write_short(savef, s->s_dext);
+    rs_write_short(savef, s->s_const);
+    rs_write_short(savef, s->s_charisma);
     rs_write_uint(savef, s->s_exp);
     rs_write_int(savef, s->s_lvl);
     rs_write_int(savef, s->s_arm);
@@ -961,12 +996,12 @@ rs_read_stats(FILE *inf, struct stats *s)
         return(READSTAT);
 
     rs_read_marker(inf, RSID_STATS);
-    rs_read_int(inf,&s->s_str);
-    rs_read_int(inf,&s->s_intel);
-    rs_read_int(inf,&s->s_wisdom);
-    rs_read_int(inf,&s->s_dext);
-    rs_read_int(inf,&s->s_const);
-    rs_read_int(inf,&s->s_charisma);
+    rs_read_short(inf,&s->s_str);
+    rs_read_short(inf,&s->s_intel);
+    rs_read_short(inf,&s->s_wisdom);
+    rs_read_short(inf,&s->s_dext);
+    rs_read_short(inf,&s->s_const);
+    rs_read_short(inf,&s->s_charisma);
     rs_read_uint(inf,&s->s_exp);
     rs_read_int(inf,&s->s_lvl);
     rs_read_int(inf,&s->s_arm);
@@ -1212,15 +1247,15 @@ rs_write_daemons(FILE *savef, struct delayed_action *d_list, int count)
             func = 4;
         else if ( d_list[i].d_func == swander)
             func = 5;
-        else if ( d_list[i].d_func == trap_look)
+        else if ( d_list[i].d_func == unscent)
             func = 6;
-        else if ( d_list[i].d_func == ring_search)
+        else if ( d_list[i].d_func == unelectrify)
             func = 7;
-        else if ( d_list[i].d_func == ring_teleport)
+        else if ( d_list[i].d_func == unshero)
             func = 8;
-        else if ( d_list[i].d_func == strangle)
+        else if ( d_list[i].d_func == unbhero)
             func = 9;
-        else if ( d_list[i].d_func == fumble)
+        else if ( d_list[i].d_func == unxray)
             func = 10;
         else if ( d_list[i].d_func == wghtchk)
             func = 11;
@@ -1236,17 +1271,17 @@ rs_write_daemons(FILE *savef, struct delayed_action *d_list, int count)
             func = 16;
         else if ( d_list[i].d_func == suffocate)
             func = 17;
-        else if ( d_list[i].d_func == undance)
+        else if ( d_list[i].d_func == undisguise)
             func = 18;
-        else if ( d_list[i].d_func == alchemy)
+        else if ( d_list[i].d_func == shero)
             func = 19;
-        else if ( d_list[i].d_func == dust_appear)
+        else if ( d_list[i].d_func == hear)
             func = 20;
-        else if ( d_list[i].d_func == unchoke)
+        else if ( d_list[i].d_func == unhear)
             func = 21;
         else if ( d_list[i].d_func == sight)
             func = 22;
-        else if ( d_list[i].d_func == noslow)
+        else if ( d_list[i].d_func == scent)
             func = 23;
         else if ( d_list[i].d_func == nohaste)
             func = 24;
@@ -1256,20 +1291,6 @@ rs_write_daemons(FILE *savef, struct delayed_action *d_list, int count)
             func = 26;
         else if ( d_list[i].d_func == unphase)
             func = 27;
-        else if ( d_list[i].d_func == land)
-            func = 28;
-        else if ( d_list[i].d_func == appear)
-            func = 29;
-        else if ( d_list[i].d_func == starvation)
-            func = 30;
-        else if ( d_list[i].d_func == hangover)
-            func = 31;
-        else if ( d_list[i].d_func == unpunish)
-            func = 32;
-        else if ( d_list[i].d_func == noholdweapon)
-            func = 33;
-        else if ( d_list[i].d_func == spinach_str)
-            func = 34;
         else if (d_list[i].d_func == NULL)
             func = 0;
         else
@@ -1353,15 +1374,15 @@ rs_read_daemons(FILE *inf, struct delayed_action *d_list, int count)
                      break;
             case  5: d_list[i].d_func = swander;
                      break;
-            case  6: d_list[i].d_func = trap_look;
+            case  6: d_list[i].d_func = unscent;
                      break;
-            case  7: d_list[i].d_func = ring_search;
+            case  7: d_list[i].d_func = unelectrify;
                      break;
-            case  8: d_list[i].d_func = ring_teleport;
+            case  8: d_list[i].d_func = unshero;
                      break;
-            case  9: d_list[i].d_func = strangle;
+            case  9: d_list[i].d_func = unbhero;
                      break;
-            case 10: d_list[i].d_func = fumble;
+            case 10: d_list[i].d_func = unxray;
                      break;
             case 11: d_list[i].d_func = wghtchk;
                      break;
@@ -1377,17 +1398,17 @@ rs_read_daemons(FILE *inf, struct delayed_action *d_list, int count)
                      break;
             case 17: d_list[i].d_func = suffocate;
                      break;
-            case 18: d_list[i].d_func = undance;
+            case 18: d_list[i].d_func = undisguise;
                      break;
-            case 19: d_list[i].d_func = alchemy;
+            case 19: d_list[i].d_func = shero;
                      break;
-            case 20: d_list[i].d_func = dust_appear;
+            case 20: d_list[i].d_func = hear;
                      break;
-            case 21: d_list[i].d_func = unchoke;
+            case 21: d_list[i].d_func = unhear;
                      break;
             case 22: d_list[i].d_func = sight;
                      break;
-            case 23: d_list[i].d_func = noslow;
+            case 23: d_list[i].d_func = scent;
                      break;
             case 24: d_list[i].d_func = nohaste;
                      break;
@@ -1397,21 +1418,7 @@ rs_read_daemons(FILE *inf, struct delayed_action *d_list, int count)
                      break;
             case 27: d_list[i].d_func = unphase;
                      break;
-            case 28: d_list[i].d_func = land;
-                     break;
-            case 29: d_list[i].d_func = appear;
-                     break;
-            case 30: d_list[i].d_func = starvation;
-                     break;
-            case 31: d_list[i].d_func = hangover;
-                     break;
-            case 32: d_list[i].d_func = unpunish;
-                     break;
-            case 33: d_list[i].d_func = noholdweapon;
-                     break;
-            case 34: d_list[i].d_func = spinach_str;
-                     break;
-	    case  0:
+			case  0:
             case -1:
             default: d_list[i].d_func = NULL;
                      break;
@@ -1453,77 +1460,29 @@ rs_read_daemons(FILE *inf, struct delayed_action *d_list, int count)
 int
 rs_write_room(FILE *savef, struct room *r)
 {
-    struct linked_list *l;
-    int i;
-
     if (write_error)
         return(WRITESTAT);
 
     rs_write_coord(savef, r->r_pos);
     rs_write_coord(savef, r->r_max);
-    rs_write_uint(savef, r->r_flags[0]);
-    rs_write_uint(savef, r->r_flags[1]);
-    rs_write_uint(savef, r->r_flags[2]);
-    rs_write_uint(savef, r->r_flags[3]);
-
-    l = r->r_fires;
-    i = list_size(l);
-        
-    rs_write_int(savef, i);
-
-    if (i >0)
-	while (l != NULL)
-        {
-	    i = find_list_ptr(mlist, l->l_data);
-            rs_write_int(savef,i);
-            l = l->l_next;
-        }
-    
-    rs_write_coord_list(savef, r->r_exit);
+    rs_write_uint(savef, r->r_flags);
+    rs_write_short(savef, r->r_fires); 
+    rs_write_coords(savef, r->r_exit, MAXDOORS);
 
     return(WRITESTAT);
 }
 
 int
 rs_read_room(FILE *inf, struct room *r)
-{
-    int i = 0, index = 0;
-    struct linked_list *fires=NULL, *item = NULL;
-    
+{  
     if (read_error || format_error)
         return(READSTAT);
 
     rs_read_coord(inf,&r->r_pos);
     rs_read_coord(inf,&r->r_max);
-    rs_read_uint(inf,&r->r_flags[0]);
-    rs_read_uint(inf,&r->r_flags[1]);
-    rs_read_uint(inf,&r->r_flags[2]);
-    rs_read_uint(inf,&r->r_flags[3]);
-
-    rs_read_int(inf, &i);
-    fires = NULL;
-
-    while (i>0)
-    {
-	rs_read_int(inf,&index);
-                        
-        if (index >= 0)
-        {
-	    void *data;
-            data = get_list_item(mlist,index);
-            item = creat_item();
-            item->l_data = data;
-            if (fires == NULL)
-		fires = item;
-            else
-		attach(fires,item);
-        }
-        i--;
-    }
-
-    r->r_fires=fires; 
-
-    rs_read_coord_list(inf, &r->r_exit);
+    rs_read_uint(inf,&r->r_flags);
+    rs_read_short(inf, &r->r_fires);
+    rs_read_coords(inf, r->r_exit, MAXDOORS);
 
     return(READSTAT);
 }
@@ -1596,51 +1555,6 @@ rs_read_room_reference(FILE *inf, struct room **rp)
 }
 
 int
-rs_write_door_reference(FILE *savef, coord *exit)
-{
-    int i, idx = 0;
-
-    for (i = 0; i < MAXROOMS; i++)
-    {
-	idx = find_list_ptr(rooms[i].r_exit, exit);
-
-	if (idx != -1)
-	    break;
-    }
-
-    if (i >= MAXROOMS) 
-    {
-        rs_write_int(savef,-1);
-	rs_write_int(savef,-1);
-	if (exit != NULL)
-	    abort();
-    }
-    else
-    {
-	rs_write_int(savef,i);
-	rs_write_int(savef,idx);
-    }
-
-    return(WRITESTAT);
-}
-
-int
-rs_read_door_reference(FILE *inf, coord **exit)
-{
-    int i, idx;
-
-    rs_read_int(inf, &i);
-    rs_read_int(inf, &idx);
-
-    if ( (i == -1) || (idx == -1) )
-	*exit = NULL;
-    else
-	*exit = get_list_item(rooms[i].r_exit, idx);
-
-    return(READSTAT);
-}
-
-int
 rs_write_traps(FILE *savef, struct trap *trap,int count)
 {
     int n;
@@ -1675,7 +1589,7 @@ rs_read_traps(FILE *inf, struct trap *trap, int count)
     {
 	for(n=0;n<value;n++)
         {   
-	    rs_read_int(inf,&trap[n].tr_type);
+	    rs_read_char(inf,&trap[n].tr_type);
             rs_read_char(inf,&trap[n].tr_show);
             rs_read_coord(inf,&trap[n].tr_pos);
             rs_read_uint(inf,&trap[n].tr_flags);
@@ -1732,6 +1646,59 @@ rs_read_monsters(FILE *inf, struct monster *m, int count)
 }
 
 int
+rs_write_artifact(FILE *savef, struct artifact *a)
+{
+    if (write_error)
+        return(WRITESTAT);
+
+    rs_write_marker(savef, RSID_ARTIFACT);
+
+	if (a == NULL)
+    {
+        rs_write_int(savef, 0);
+        return(WRITESTAT);
+    }
+
+	rs_write_int(savef, 1);
+	rs_write_uint(savef, a->ar_flags);
+	rs_write_uint(savef, a->ar_rings);
+	rs_write_uint(savef, a->ar_potions);
+	rs_write_uint(savef, a->ar_scrolls);
+	rs_write_uint(savef, a->ar_wands);
+	rs_write_object_list(savef, a->t_art);
+
+	return(WRITESTAT);
+}
+
+int
+rs_read_artifact(FILE *inf, struct artifact *a)
+{
+    int index = -1;
+
+    if (a == NULL)
+        read_error = 1;
+
+    if (read_error || format_error)
+        return(READSTAT);
+
+    rs_read_marker(inf, RSID_ARTIFACT);
+
+    rs_read_int(inf, &index);
+
+    if (index == 0)
+        return(READSTAT);
+
+	rs_read_uint(inf, &a->ar_flags);
+	rs_read_uint(inf, &a->ar_rings);
+	rs_read_uint(inf, &a->ar_potions);
+	rs_read_uint(inf, &a->ar_scrolls);
+	rs_read_uint(inf, &a->ar_wands);
+	rs_read_object_list(inf, &a->t_art);
+
+	return(READSTAT);
+}
+
+int
 rs_write_object(FILE *savef, struct object *o)
 {
     if (write_error)
@@ -1740,10 +1707,10 @@ rs_write_object(FILE *savef, struct object *o)
     rs_write_marker(savef, RSID_OBJECT);
     rs_write_int(savef, o->o_type);
     rs_write_coord(savef, o->o_pos);
+	rs_write_string(savef, o->o_text);
     rs_write_char(savef, o->o_launch);
     rs_write(savef, o->o_damage, sizeof(o->o_damage));
     rs_write(savef, o->o_hurldmg, sizeof(o->o_hurldmg));
-    rs_write_object_list(savef, o->contents);
     rs_write_int(savef, o->o_count);
     rs_write_int(savef, o->o_which);
     rs_write_int(savef, o->o_hplus);
@@ -1753,8 +1720,8 @@ rs_write_object(FILE *savef, struct object *o)
     rs_write_int(savef, o->o_group);
     rs_write_int(savef, o->o_weight);
     rs_write(savef, o->o_mark, MARKLEN);
-       
-    
+	rs_write_artifact(savef, &o->art_stats);
+           
     return(WRITESTAT);
 }
 
@@ -1767,10 +1734,10 @@ rs_read_object(FILE *inf, struct object *o)
     rs_read_marker(inf, RSID_OBJECT);
     rs_read_int(inf, &o->o_type);
     rs_read_coord(inf, &o->o_pos);
+	rs_read_new_string(inf, &o->o_text);
     rs_read_char(inf, &o->o_launch);
     rs_read(inf, o->o_damage, sizeof(o->o_damage));
     rs_read(inf, o->o_hurldmg, sizeof(o->o_hurldmg));
-    rs_read_object_list(inf,&o->contents);
     rs_read_int(inf, &o->o_count);
     rs_read_int(inf, &o->o_which);
     rs_read_int(inf, &o->o_hplus);
@@ -1935,7 +1902,7 @@ rs_write_thing(FILE *savef, struct thing *t)
     rs_write_short(savef, t->t_no_move);
     rs_write_short(savef, t->t_quiet);
 
-    rs_write_door_reference(savef, t->t_doorgoal);
+    rs_write_short(savef, t->t_doorgoal);
  
     rs_write_coord(savef, t->t_pos);
     rs_write_coord(savef, t->t_oldpos);
@@ -1958,16 +1925,6 @@ rs_write_thing(FILE *savef, struct thing *t)
     {
         rs_write_int(savef,0);
         rs_write_int(savef,1);
-    }
-    else if (t->t_dest == &shop_door)
-    {
-        rs_write_int(savef,0);
-	rs_write_int(savef,2);
-    }
-    else if (t->t_dest == &shk_pos)
-    {
-        rs_write_int(savef,0);
-	rs_write_int(savef,3);
     }
     else if (t->t_dest != NULL)
     {
@@ -2000,7 +1957,7 @@ rs_write_thing(FILE *savef, struct thing *t)
         rs_write_int(savef,0);
     }
     
-    rs_write_uints(savef, t->t_flags, 16);
+    rs_write_uints(savef, t->t_flags, 4);
     rs_write_object_list(savef, t->t_pack);
     rs_write_stats(savef, &t->t_stats);
     rs_write_stats(savef, &t->maxstats);
@@ -2029,13 +1986,13 @@ rs_read_thing(FILE *inf, struct thing *t)
     rs_read_boolean(inf, &t->t_turn);
     rs_read_boolean(inf, &t->t_wasshot);
     rs_read_char(inf, &t->t_type);
-    rs_read_int(inf, &t->t_disguise);
-    rs_read_int(inf, &t->t_oldch);
-    rs_read_int(inf, &t->t_ctype);
-    rs_read_int(inf, &t->t_index);
+    rs_read_char(inf, &t->t_disguise);
+    rs_read_char(inf, &t->t_oldch);
+    rs_read_short(inf, &t->t_ctype);
+    rs_read_short(inf, &t->t_index);
     rs_read_short(inf, &t->t_no_move);
     rs_read_short(inf, &t->t_quiet);
-    rs_read_door_reference(inf,&t->t_doorgoal);
+    rs_read_short(inf, &t->t_doorgoal);
     rs_read_coord(inf, &t->t_pos);
     rs_read_coord(inf, &t->t_oldpos);
 
@@ -2061,11 +2018,7 @@ rs_read_thing(FILE *inf, struct thing *t)
     {
 	if (index == 1)
 	    t->t_dest = &hero;
-	else if (index == 2)
-	    t->t_dest = &shop_door;
-	else if (index == 3)
-	    t->t_dest = &shk_pos;
-        else
+    else
 	    t->t_dest = NULL;
     }
     else if (listid == 1) /* monster/thing */
@@ -2087,7 +2040,7 @@ rs_read_thing(FILE *inf, struct thing *t)
     else
 	t->t_dest = NULL;
 
-    rs_read_uints(inf, t->t_flags, 16);
+    rs_read_uints(inf, t->t_flags, 4);
     rs_read_object_list(inf, &t->t_pack);
     rs_read_stats(inf, &t->t_stats);
     rs_read_stats(inf, &t->maxstats);
@@ -2223,10 +2176,9 @@ rs_save_file(FILE *savef)
 
     rs_write_object_list(savef, lvl_obj);
     rs_write_thing(savef, &player);
-    rs_write_thing(savef, shk);                 /* 5.8s addition */
     rs_write_thing_list(savef, mlist);
     rs_write_thing_list(savef, tlist);
-    rs_write_thing_list(savef, monst_dead);
+    rs_write_thing_list(savef, dlist);
     
     rs_write_traps(savef, traps, MAXTRAPS);             
     rs_write_rooms(savef, rooms, MAXROOMS);
@@ -2234,18 +2186,10 @@ rs_save_file(FILE *savef)
 
     rs_write_object_reference(savef, player.t_pack, cur_armor);
 
-    for(i = 0; i < NUM_FINGERS; i++)
+    for(i = 0; i < 8; i++)
         rs_write_object_reference(savef, player.t_pack, cur_ring[i]);
 
-    for(i = 0; i < NUM_MM; i++)
-        rs_write_object_reference(savef, player.t_pack, cur_misc[i]);
-
-    rs_write_ints(savef, cur_relic, MAXRELIC);
-    
     rs_write_object_reference(savef, player.t_pack, cur_weapon); 
-    rs_write_object_reference(savef, player.t_pack, cur_gloves);  /* 5.8s addition */
-    rs_write_object_reference(savef, player.t_pack, cur_helmet);  /* 5.8s addition */
-    rs_write_object_reference(savef, player.t_pack, cur_shield);  /* 5.8s addition */
 
     rs_write_int(savef, char_type);
     rs_write_int(savef, foodlev);
@@ -2253,38 +2197,19 @@ rs_save_file(FILE *savef)
     rs_write_int(savef, trader);
     rs_write_int(savef, curprice);
     rs_write_int(savef, no_move);
-    rs_write_int(savef, minus_enc);             /* 5.8s addition */
-    rs_write_int(savef, punish_dext);           /* 5.8s addition */
-    rs_write_ints(savef, mon_know, NUMMONST+1); /* 5.8s addition */
-    rs_write_int(savef, spinach_strength);      /* 5.8s addition */
-    rs_write_int(savef, punish_str);            /* 5.8s addition */
-    rs_write_int(savef, punished);              /* 5.8s addition */
-    rs_write_int(savef, noholdweap);            /* 5.8s addition */
     rs_write_int(savef, seed);
     rs_write_int(savef, dnum);
     rs_write_int(savef, max_level);
-    rs_write_int(savef, cur_max);
     rs_write_int(savef, lost_dext);
     rs_write_int(savef, no_command);
     rs_write_int(savef, level);
     rs_write_int(savef, purse);
     rs_write_int(savef, inpack);
     rs_write_int(savef, total);
-    rs_write_int(savef, not_seen);              /* 5.8s addition */
     rs_write_int(savef, no_food);
-    rs_write_int(savef, foods_this_level);
     rs_write_int(savef, count);
     rs_write_int(savef, food_left);
     rs_write_int(savef, group);
-    rs_write(savef, shkname, 32);               /* 5.8s addition */
-    rs_write(savef, shtype, 32);                /* 5.8s addition */
-    rs_write_boolean(savef, in_shop);           /* 5.8s addition */
-    rs_write_boolean(savef, disturbed);         /* 5.8s addition */
-    rs_write_boolean(savef, first_time);        /* 5.8s addition */
-    rs_write_boolean(savef, not_paid);          /* 5.8s addition */
-    rs_write_coord(savef, shop_door);           /* 5.8s addition */
-    rs_write_coord(savef, shk_pos);             /* 5.8s addition */
-    rs_write_coord(savef, heavy_ball);          /* 5.8s addition */
     rs_write_int(savef, hungry_state);
     rs_write_int(savef, infest_dam);
     rs_write_int(savef, lost_str);
@@ -2293,13 +2218,10 @@ rs_save_file(FILE *savef)
     rs_write_int(savef, trap_tries);
     rs_write_int(savef, pray_time);
     rs_write_int(savef, spell_power);
-    rs_write_int(savef, turns);
-    rs_write_int(savef, quest_item);
-    rs_write_int(savef, nfloors);
     rs_write(savef, curpurch, 15);
     rs_write_char(savef, PLAYER);
     rs_write_int(savef, take);
-    rs_write(savef, prbuf, LINELEN);
+    rs_write(savef, prbuf, 2*LINELEN);
     rs_write_int(savef, runch);
     rs_write(savef, whoami, LINELEN);
     rs_write(savef, fruit, LINELEN);
@@ -2307,8 +2229,6 @@ rs_save_file(FILE *savef)
     rs_write_potions(savef);
     rs_write_rings(savef);
     rs_write_sticks(savef);
-    for(i = 0; i < MAXMM; i++)
-        rs_write_string(savef, m_guess[i]);
     rs_write_window(savef, cw);
     rs_write_window(savef, mw);
     rs_write_window(savef, stdscr);
@@ -2316,21 +2236,18 @@ rs_save_file(FILE *savef)
     rs_write_boolean(savef, inwhgt);
     rs_write_boolean(savef, after);
     rs_write_boolean(savef, waswizard);
-    rs_write_booleans(savef, m_know, MAXMM);
     rs_write_boolean(savef, playing);
     rs_write_boolean(savef, running);
     rs_write_boolean(savef, wizard);
     rs_write_boolean(savef, notify);
-    rs_write_int(savef, fight_flush);
-    rs_write_int(savef, terse);
-    rs_write_int(savef, auto_pickup);
+    rs_write_boolean(savef, fight_flush);
+    rs_write_boolean(savef, terse);
     rs_write_boolean(savef, door_stop);
-    rs_write_int(savef, jump);
-    rs_write_int(savef, slow_invent);
+    rs_write_boolean(savef, jump);
+    rs_write_boolean(savef, slow_invent);
     rs_write_boolean(savef, firstmove);
-    rs_write_int(savef, askme);
+    rs_write_boolean(savef, askme);
     rs_write_boolean(savef, in_shell);
-    rs_write_boolean(savef, daytime);
     rs_write_coord(savef, delta);
     rs_write_levtype(savef, levtype);
 
@@ -2341,14 +2258,10 @@ rs_save_file(FILE *savef)
     rs_write_magic_items(savef, p_magic, MAXPOTIONS);
     rs_write_magic_items(savef, r_magic, MAXRINGS);
     rs_write_magic_items(savef, ws_magic, MAXSTICKS);
-    rs_write_magic_items(savef, m_magic, MAXMM);
-
 
     rs_write_coord(savef, ch_ret);
     rs_write_int(savef, demoncnt);
-    rs_write_int(savef, fusecnt);
     rs_write_daemons(savef, d_list, MAXDAEMONS);
-    rs_write_daemons(savef, f_list, MAXFUSES);
     rs_write_int(savef, between);
 
     fflush(savef);
@@ -2366,16 +2279,14 @@ rs_restore_file(FILE *inf)
     
     rs_read_object_list(inf, &lvl_obj);
     rs_read_thing(inf, &player);
-    rs_read_new_thing(inf, &shk);               /* 5.8s addition */
     rs_read_thing_list(inf, &mlist);
     rs_read_thing_list(inf, &tlist);
-    rs_read_thing_list(inf, &monst_dead);
+    rs_read_thing_list(inf, &dlist);
 
-    rs_fix_thing(shk);                          /* 5.8s addition */
     rs_fix_thing(&player);
     rs_fix_thing_list(mlist);
     rs_fix_thing_list(tlist);
-    rs_fix_thing_list(monst_dead);
+    rs_fix_thing_list(dlist);
 
     rs_read_traps(inf, traps, MAXTRAPS);             
     rs_read_rooms(inf, rooms, MAXROOMS);
@@ -2383,18 +2294,10 @@ rs_restore_file(FILE *inf)
 
     rs_read_object_reference(inf, player.t_pack, &cur_armor);
 
-    for(i = 0; i < NUM_FINGERS; i++)
+    for(i = 0; i < 8; i++)
         rs_read_object_reference(inf, player.t_pack, &cur_ring[i]);
 
-    for(i = 0; i < NUM_MM; i++)
-        rs_read_object_reference(inf, player.t_pack, &cur_misc[i]);
-
-    rs_read_ints(inf, cur_relic, MAXRELIC);
-
     rs_read_object_reference(inf, player.t_pack, &cur_weapon);
-    rs_read_object_reference(inf, player.t_pack, &cur_gloves); /* 5.8s addition */
-    rs_read_object_reference(inf, player.t_pack, &cur_helmet); /* 5.8s addition */
-    rs_read_object_reference(inf, player.t_pack, &cur_shield); /* 5.8s addition */
 
     rs_read_int(inf, &char_type);
     rs_read_int(inf, &foodlev);
@@ -2402,38 +2305,19 @@ rs_restore_file(FILE *inf)
     rs_read_int(inf, &trader);
     rs_read_int(inf, &curprice);
     rs_read_int(inf, &no_move);
-    rs_read_int(inf, &minus_enc);               /* 5.8s addition */
-    rs_read_int(inf, &punish_dext);             /* 5.8s addition */
-    rs_read_ints(inf, mon_know, NUMMONST+1);    /* 5.8s addition */
-    rs_read_int(inf, &spinach_strength);        /* 5.8s addition */
-    rs_read_int(inf, &punish_str);              /* 5.8s addition */
-    rs_read_int(inf, &punished);                /* 5.8s addition */
-    rs_read_int(inf, &noholdweap);              /* 5.8s addition */
     rs_read_int(inf, &seed);
     rs_read_int(inf, &dnum);
     rs_read_int(inf, &max_level);
-    rs_read_int(inf, &cur_max);
     rs_read_int(inf, &lost_dext);
     rs_read_int(inf, &no_command);
     rs_read_int(inf, &level);
     rs_read_int(inf, &purse);
     rs_read_int(inf, &inpack);
     rs_read_int(inf, &total);
-    rs_read_int(inf, &not_seen);                /* 5.8s addition */
     rs_read_int(inf, &no_food);
-    rs_read_int(inf, &foods_this_level);
     rs_read_int(inf, &count);
     rs_read_int(inf, &food_left);
     rs_read_int(inf, &group);
-    rs_read(inf, shkname, 32);                /* 5.8s addition */
-    rs_read(inf, shtype, 32);                 /* 5.8s addition */
-    rs_read_boolean(inf, &in_shop);           /* 5.8s addition */
-    rs_read_boolean(inf, &disturbed);         /* 5.8s addition */
-    rs_read_boolean(inf, &first_time);        /* 5.8s addition */
-    rs_read_boolean(inf, &not_paid);          /* 5.8s addition */
-    rs_read_coord(inf, &shop_door);           /* 5.8s addition */
-    rs_read_coord(inf, &shk_pos);             /* 5.8s addition */
-    rs_read_coord(inf, &heavy_ball);          /* 5.8s addition */
     rs_read_int(inf, &hungry_state);
     rs_read_int(inf, &infest_dam);
     rs_read_int(inf, &lost_str);
@@ -2442,22 +2326,17 @@ rs_restore_file(FILE *inf)
     rs_read_int(inf, &trap_tries);
     rs_read_int(inf, &pray_time);
     rs_read_int(inf, &spell_power);
-    rs_read_int(inf, &turns);
-    rs_read_int(inf, &quest_item);
-    rs_read_int(inf, &nfloors);
     rs_read(inf, &curpurch, 15);
     rs_read_char(inf, &PLAYER);
-    rs_read_int(inf, &take);
-    rs_read(inf, &prbuf, LINELEN);
-    rs_read_int(inf, &runch);
+    rs_read_char(inf, &take);
+    rs_read_chars(inf, prbuf, 2*LINELEN);
+    rs_read_char(inf, &runch);
     rs_read(inf, &whoami, LINELEN);
     rs_read(inf, &fruit, LINELEN);
     rs_read_scrolls(inf);
     rs_read_potions(inf);
     rs_read_rings(inf);
     rs_read_sticks(inf);
-    for(i = 0; i < MAXMM; i++)
-        rs_read_new_string(inf, &m_guess[i]);
     rs_read_window(inf, cw);
     rs_read_window(inf, mw);
     rs_read_window(inf, stdscr);
@@ -2465,21 +2344,18 @@ rs_restore_file(FILE *inf)
     rs_read_boolean(inf, &inwhgt);
     rs_read_boolean(inf, &after);
     rs_read_boolean(inf, &waswizard);
-    rs_read_booleans(inf, m_know, MAXMM);
     rs_read_boolean(inf, &playing);
     rs_read_boolean(inf, &running);
     rs_read_boolean(inf, &wizard);
     rs_read_boolean(inf, &notify);
-    rs_read_int(inf, &fight_flush);
-    rs_read_int(inf, &terse);
-    rs_read_int(inf, &auto_pickup);
+    rs_read_boolean(inf, &fight_flush);
+    rs_read_boolean(inf, &terse);
     rs_read_boolean(inf, &door_stop);
-    rs_read_int(inf, &jump);
-    rs_read_int(inf, &slow_invent);
+    rs_read_boolean(inf, &jump);
+    rs_read_boolean(inf, &slow_invent);
     rs_read_boolean(inf, &firstmove);
-    rs_read_int(inf, &askme);
+    rs_read_boolean(inf, &askme);
     rs_read_boolean(inf, &in_shell);
-    rs_read_boolean(inf, &daytime);
     rs_read_coord(inf, &delta);
     rs_read_levtype(inf, &levtype);
 
@@ -2490,13 +2366,10 @@ rs_restore_file(FILE *inf)
     rs_read_magic_items(inf, p_magic, MAXPOTIONS);
     rs_read_magic_items(inf, r_magic, MAXRINGS);
     rs_read_magic_items(inf, ws_magic, MAXSTICKS);
-    rs_read_magic_items(inf, m_magic, MAXMM);
 
     rs_read_coord(inf, &ch_ret);
     rs_read_int(inf, &demoncnt);
-    rs_read_int(inf, &fusecnt);
     rs_read_daemons(inf, d_list, MAXDAEMONS);
-    rs_read_daemons(inf, f_list, MAXFUSES);
     rs_read_int(inf, &between);
 
     return(READSTAT);

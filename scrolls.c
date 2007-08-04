@@ -5,15 +5,16 @@
  */
 
 #include "curses.h"
+#include <stdlib.h>
+#include <string.h>
 #include <ctype.h>
 #include "rogue.h"
 
-read_scroll(which, blessed)
-register int which;
-bool blessed;
+void
+read_scroll(int which, bool blessed)
 {
     register struct object *obj, *nobj;
-    register struct linked_list *item, *nitem;
+    register struct linked_list *item = NULL, *nitem;
     register int i,j;
     register char ch, nch;
     bool cursed, is_scroll;
@@ -41,8 +42,8 @@ bool blessed;
 	/*
 	 * Calculate the effect it has on the poor guy.
 	 */
-	cursed = obj->o_flags & ISCURSED;
-	blessed = obj->o_flags & ISBLESSED;
+	cursed = (bool)(obj->o_flags & ISCURSED) != 0;
+	blessed = (bool)(obj->o_flags & ISBLESSED) != 0;
 
 	which = obj->o_which;
 	is_scroll = TRUE;
@@ -228,7 +229,7 @@ bool blessed;
 	    for (i = 0; i < LINES; i++)
 		for (j = 0; j < COLS; j++)
 		{
-		    switch (nch = ch = mvwinch(hw, i, j))
+		    switch (nch = ch = CCHAR( mvwinch(hw, i, j) ))
 		    {
 			case SECRETDOOR:
 			    mvaddch(i, j, nch = DOOR);
@@ -385,7 +386,7 @@ bool blessed;
 		}
 	    }
 	when S_PETRIFY:
-	    switch (mvinch(hero.y, hero.x)) {
+	    switch (CCHAR( mvinch(hero.y, hero.x) )) {
 		case TRAPDOOR:
 		case DARTTRAP:
 		case TELTRAP:
@@ -451,7 +452,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	    }
 	when S_GENOCIDE:
 	    msg("You have been granted the boon of genocide!--More--");
-	    wait_for(' ');
+	    wait_for(cw, ' ');
 	    msg("");
 	    genocide();
 	    if (is_scroll) s_know[S_GENOCIDE] = TRUE;
@@ -541,13 +542,13 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 			else if (is_r_on(lb)) {
 			    switch(lb->o_which) {
 				when R_ADDSTR:
-				    pstats.s_str += howmuch;
+				    pstats.s_str = pstats.s_str + (short) howmuch;
 				when R_ADDHIT:
-				    pstats.s_dext += howmuch;
+				    pstats.s_dext = pstats.s_dext + (short) howmuch;
 				when R_ADDINTEL:
-				    pstats.s_intel += howmuch;
+				    pstats.s_intel = pstats.s_intel + (short) howmuch;
 				when R_ADDWISDOM:
-				    pstats.s_wisdom += howmuch;
+				    pstats.s_wisdom = pstats.s_wisdom + (short) howmuch;
 				default:
 				    ;
 			     }
@@ -754,7 +755,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
     status(FALSE);
     if (is_scroll && s_know[which] && s_guess[which])
     {
-	cfree(s_guess[which]);
+	free(s_guess[which]);
 	s_guess[which] = NULL;
     }
     else if (is_scroll && 
@@ -764,7 +765,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, cw) == NORM)
 	{
-	    s_guess[which] = new(strlen(buf) + 1);
+	    s_guess[which] = new((int)strlen(buf) + 1);
 	    strcpy(s_guess[which], buf);
 	}
     }
@@ -777,10 +778,8 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
  */
 
 bool
-creat_mons(person, monster, report)
-struct thing *person;	/* Where to create next to */
-short monster;
-bool report;
+creat_mons(struct thing *person, short monster, bool report)
+/* person = Where to create next to */
 {
     register int x, y;
     register bool appear = 0;
@@ -819,7 +818,7 @@ bool report;
 	struct linked_list *nitem;
 
 	nitem = new_item(sizeof (struct thing));
-	new_monster(nitem, monster == 0 ? randmonster(FALSE, FALSE)
+	new_monster(nitem, monster == 0 ? (short) randmonster(FALSE, FALSE)
 					: monster, &mp, TRUE);
 	runto(&mp, &hero);
 	light(&hero);
@@ -832,8 +831,8 @@ bool report;
  *	This subroutine determines if an object that is a ring is
  *      being worn by the hero  by Bruce Dautrich 4/3/84
  */
-is_r_on(obj)
-register struct object *obj;
+int
+is_r_on(struct object *obj)
 {
 	if(obj==cur_ring[LEFT_1]||obj==cur_ring[LEFT_2]||
 	   obj==cur_ring[LEFT_3]||obj==cur_ring[LEFT_4]||

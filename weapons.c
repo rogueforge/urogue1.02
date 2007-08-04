@@ -3,21 +3,17 @@
  *
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
-
-
 
 /*
  * missile:
  *	Fire a missile in a given direction
  */
-
-missile(ydelta, xdelta, item, tp)
-	int ydelta, xdelta ;
-	register struct linked_list *item ;
-	register struct thing *tp ;
+void
+missile(int ydelta, int xdelta, struct linked_list *item, struct thing *tp)
 {
 	register struct object *obj ;
 	register struct linked_list *nitem ;
@@ -91,10 +87,8 @@ missile(ydelta, xdelta, item, tp)
  * do the actual motion on the screen done by an object traveling
  * across the room
  */
-do_motion(obj, ydelta, xdelta, tp)
-	register struct object *obj ;
-	register int ydelta, xdelta ;
-	register struct thing *tp ;
+void
+do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp)
 {
 
 	/*
@@ -136,10 +130,8 @@ do_motion(obj, ydelta, xdelta, tp)
  * fall:
  *	Drop an item someplace around here.
  */
-
-fall(item, pr)
-	register struct linked_list *item ;
-	bool pr ;
+void
+fall(struct linked_list *item, bool pr)
 {
 	register struct object *obj ;
 	register struct room *rp ;
@@ -189,16 +181,14 @@ fall(item, pr)
  * init_weapon:
  *	Set up the initial goodies for a weapon
  */
-
-init_weapon(weap, type)
-	register struct object *weap ;
-	char type ;
+void
+init_weapon(struct object *weap, char type)
 {
 	register struct init_weps *iwp ;
 
 	iwp = &weaps[type] ;
-	weap->o_damage = iwp->w_dam ;
-	weap->o_hurldmg = iwp->w_hrl ;
+	strcpy(weap->o_damage,iwp->w_dam);
+	strcpy(weap->o_hurldmg,iwp->w_hrl) ;
 	weap->o_launch = iwp->w_launch ;
 	weap->o_flags = iwp->w_flags ;
 	weap->o_weight = iwp->w_wght;
@@ -213,11 +203,8 @@ init_weapon(weap, type)
 /*
  * Does the missile hit the monster
  */
-
-hit_monster(y, x, obj, tp)
-	register int y, x ;
-	struct object *obj ;
-	register struct thing *tp ;
+int
+hit_monster(int y, int x, struct object *obj, struct thing *tp)
 {
 	static coord mp ;
 
@@ -228,7 +215,7 @@ hit_monster(y, x, obj, tp)
 		if (!isalpha(mvwinch(mw, y, x))) {
 			return(FALSE) ;
 		}
-		return(fight(&mp, winat(y, x), obj, TRUE)) ;
+		return(fight(&mp, obj, TRUE)) ;
 	} else {
 		if (!ce(mp, hero)) {
 			return(FALSE) ;
@@ -242,8 +229,7 @@ hit_monster(y, x, obj, tp)
  *	Figure out the plus number for armor/weapons
  */
 
-char *num(n1, n2)
-	register int n1, n2 ;
+char *num(int n1, int n2)
 {
 	static char numbuf[LINELEN] ;
 
@@ -262,8 +248,8 @@ char *num(n1, n2)
  * wield:
  *	Pull out a certain weapon
  */
-
-wield()
+void
+wield(void)
 {
 	register struct linked_list *item ;
 	register struct object *obj, *oweapon ;
@@ -299,9 +285,8 @@ wield()
 /*
  * pick a random position around the give (y, x) coordinates
  */
-fallpos(pos, newpos, passages)
-	register coord *pos, *newpos ;
-	register bool passages ;
+int
+fallpos(coord *pos, coord *newpos, bool passages)
 {
 	register int y, x, cnt, ch ;
 

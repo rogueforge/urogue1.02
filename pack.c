@@ -10,12 +10,10 @@
   * use it as the linked_list pointer instead of gettting it off the ground.
   */
  bool
- add_pack(item, silent)
- register struct linked_list *item;
- bool silent;
+ add_pack(struct linked_list *item, bool silent)
  {
-     register struct linked_list *ip, *lp;
-     register struct object *obj, *op;
+     register struct linked_list *ip, *lp = NULL;
+     register struct object *obj, *op = NULL;
      register bool exact, from_floor;
  
      if (item == NULL)
@@ -254,9 +252,8 @@
   * inventory:
   *	list what is in the pack
   */
- inventory(list, type)
- register struct linked_list *list;
- register int type;
+ int
+ inventory(struct linked_list *list, int type)
  {
      register struct object *obj;
      register char ch;
@@ -326,7 +323,7 @@
      {
  	mvwaddstr(hw, LINES-1, 0, spacemsg);
  	draw(hw);
- 	wait_for(' ');
+ 	wait_for(hw, ' ');
  	clearok(cw, TRUE);
  	touchwin(cw);
      }
@@ -337,8 +334,8 @@
   * pick_up:
   *	Add something to characters pack.
   */
- pick_up(ch)
- char ch;
+ void
+ pick_up(char ch)
  {
      switch(ch)
      {
@@ -362,7 +359,8 @@
   * picky_inven:
   *	Allow player to inventory a single item
   */
- picky_inven()
+ void
+ picky_inven(void)
  {
      register struct linked_list *item;
      register char ch, mch;
@@ -396,11 +394,9 @@
   *	pick something out of a pack for a purpose
   */
  struct linked_list *
- get_item(purpose, type)
- char *purpose;
- int type;
+ get_item(char *purpose, int type)
  {
-     reg struct linked_list *obj, *pit, *savepit;
+     reg struct linked_list *obj, *pit, *savepit = NULL;
      struct object *pob;
      reg char ch, och, anr;
      int cnt;
@@ -433,7 +429,7 @@
  		    msg("%s what (* for the item)?",purpose);
  		    och = readchar();
  		    if (isupper(och))
- 			och = tolower(och);
+ 			och = (char) tolower(och);
  		    if (och == '*') {
  	    		if (type == STICK && opb->o_type == WEAPON) {
  				msg("You seem to have nothing to %s.",purpose);
@@ -494,7 +490,7 @@
  		do {
  		    ch = readchar();
  		    if (isupper(ch))
- 			ch = tolower(ch);
+ 			ch = (char) tolower(ch);
  		    if (isalpha(ch) || ch == ESCAPE)
  			anr = TRUE; 
  		} while(!anr);		/* do till we got it right */
@@ -533,8 +529,8 @@
      return NULL;
  }
  
- pack_char(obj)
- register struct object *obj;
+ int
+ pack_char(struct object *obj)
  {
      register struct linked_list *item;
      register char c;
@@ -546,14 +542,15 @@
  	else
  	    c++;
      msg("Help!  Item in pack not in pack!");
+	 return(0);
  }
  
  /* 
   * del_pack:
   *	Take something out of the hero's pack
   */
- del_pack(what)
- reg struct linked_list *what;
+ void
+ del_pack(struct linked_list *what)
  {
  	reg struct object *op;
  
@@ -575,8 +572,8 @@
   * cur_null:
   *	This updates cur_weapon etc for dropping things
   */
- cur_null(op)
- reg struct object *op;
+ void
+ cur_null(struct object *op)
  {
  	if (op == cur_weapon)
  	    cur_weapon = NULL;
@@ -604,7 +601,8 @@
   * idenpack:
   *	Identify all the items in the pack
   */
- idenpack()
+ void
+ idenpack(void)
  {
  	reg struct linked_list *pc;
  
@@ -622,8 +620,8 @@
  static char *pack_end	= pack_letters + SIZE(pack_letters) - 1;
 #endif !SORTED
  
- getletter(item)
- 	struct linked_list *item;
+ void
+ getletter(struct linked_list *item)
  {
 #ifdef	notdef
  	int indx;
@@ -659,8 +657,8 @@
 #endif !notdef
  }
  
- freeletter(item)
- 	struct linked_list *item;
+ int
+ freeletter(struct linked_list *item)
  {
 #ifdef notdef
  	int indx;
@@ -694,7 +692,8 @@
  /*
   * Print out the item on the floor.  Used by the move command.
   */
- show_floor()
+ void
+ show_floor(void)
  {
  	register struct linked_list *item;
  	register struct object *obj;

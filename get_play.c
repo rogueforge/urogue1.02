@@ -4,6 +4,7 @@
  * New addition to version 1.3 by S. A. Hester  11/8/83
  */
 
+#include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <stdio.h>
@@ -11,15 +12,14 @@
 #include <ctype.h>
 #include "rogue.h"
 
-
-geta_player()
+int
+geta_player(void)
 {
 
 	register struct linked_list *item;
 	register struct object *obj;
-	register char char_file[LINELEN];	/* Where the file should be! */
-	struct	stat	stbuf, st2buf;
-	int	fd;
+	char char_file[LINELEN];	/* Where the file should be! */
+	FILE *fd;
 	int	arm,wpt,hpadd,dmadd;
 	char	pbuf[LINELEN];
 	short    cnt,i;
@@ -27,31 +27,16 @@ geta_player()
 	strcpy(char_file,home);
 	strcat(char_file, ".rog_defs");
 
-	if ((fd = open(char_file, 0)) < 0)
+	if ((fd = fopen(char_file, "r")) == NULL)
 	{
 	    return(FALSE);
-	}
-
-	fstat(fd, &stbuf);
-	read(fd, (char *)&(st2buf.st_ino), sizeof(st2buf.st_ino));
-	read(fd, (char *)&(st2buf.st_nlink), sizeof(st2buf.st_nlink));
-	read(fd, (char *)&(st2buf.st_ctime), sizeof(st2buf.st_ctime));
-	read(fd, (char *)&(st2buf.st_dev), sizeof(st2buf.st_dev));
-	/*
-	 * Now check to see if the player tried to alter it.
-	 */
-	if( stbuf.st_ino != st2buf.st_ino ||
-	    stbuf.st_dev != st2buf.st_dev ||
-	    stbuf.st_nlink != 1 ||
-	    ((stbuf.st_ctime - st2buf.st_ctime) > 25 )) {
-		return(FALSE);
 	}
 
 	/*
 	 * It's OK.  Get the info!
 	 */
 	encread((char *)def_array, sizeof(def_array), fd);
-	close(fd);
+	fclose(fd);
  
 	wclear(hw);
 	touchwin(hw);
@@ -65,7 +50,7 @@ geta_player()
 		mvwaddstr(hw,5,5,"You have no pre-rolled characters!");
 		mvwaddstr(hw, LINES - 1, 0, spacemsg);
 		draw(hw);
-		wait_for(' ');
+		wait_for(hw, ' ');
 		return(FALSE);
 	}
 
@@ -113,13 +98,13 @@ again:
 	mvwaddstr(hw,0,0,"Enter the number of a pre-defined character:");
 	wclrtoeol(hw);
 	draw(hw);
-	i = ((getchar() & 0177) - '0') - 1;
+	i = ((short)(getchar() & 0177) - '0') - 1;
 	while(i < 0 || i > MAXPDEF-1) {
 	    mvwaddstr(hw,0,0,"Use the range 1 to");
 	    wprintw(hw," %d!",MAXPDEF);
 	    wclrtoeol(hw);
 	    draw(hw);
-	    i = ((getchar() & 0177) - '0') - 1;
+	    i = ((short)(getchar() & 0177) - '0') - 1;
 	}
 	if(def_array[i][I_STR] == 0) {
 	    mvwaddstr(hw,0,0,"Please enter the number of a known character:");
@@ -128,7 +113,7 @@ again:
 	    mvwaddstr(hw, LINES - 1, 0, spacemsg);
 	    wstandend(hw);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw, ' ');
 	    goto again;
 	}
 
@@ -141,16 +126,16 @@ again:
 	/* And some global ones too! */
 	pstats.s_lvl = 1;
 	pstats.s_exp = 0L;
-	pstats.s_str = def_array[i][I_STR];
-	pstats.s_intel = def_array[i][I_INTEL];
-	pstats.s_wisdom = def_array[i][I_WIS];
-	pstats.s_dext = def_array[i][I_DEX];
-	pstats.s_const = def_array[i][I_WELL];
-	pstats.s_charisma = def_array[i][I_APPEAL];
+	pstats.s_str = (short) def_array[i][I_STR];
+	pstats.s_intel = (short) def_array[i][I_INTEL];
+	pstats.s_wisdom = (short) def_array[i][I_WIS];
+	pstats.s_dext = (short) def_array[i][I_DEX];
+	pstats.s_const = (short) def_array[i][I_WELL];
+	pstats.s_charisma = (short) def_array[i][I_APPEAL];
 	max_stats.s_hpt = pstats.s_hpt = def_array[i][I_HITS];
-	player.t_ctype = def_array[i][I_CHAR];
+	player.t_ctype = (short) def_array[i][I_CHAR];
 	player.t_quiet = 0;
-	pstats.s_dmg = "1d4" ;
+	strcpy(pstats.s_dmg, "1d4");
 	pstats.s_arm = 10 ;
 	max_stats = pstats ;
 	pack = NULL;
@@ -174,18 +159,15 @@ again:
 	return(TRUE);
 }
 
-
-puta_player(arm, wpt, hpadd, dmadd)
-int	arm, wpt, hpadd, dmadd;
+int
+puta_player(int arm, int wpt, int hpadd, int dmadd)
 {
 
-	register char char_file[LINELEN];	/* Where the file should be! */
+	char char_file[LINELEN];	/* Where the file should be! */
 	register FILE	*fp;
-	register int	fd;
-	struct	stat	stbuf;
 	char	pbuf[LINELEN];
 	char	*class;
-	short    cnt,i;
+	short    i;
 	bool	no_write;
 
 	strcpy(char_file,home);
@@ -282,13 +264,13 @@ int	arm, wpt, hpadd, dmadd;
 	}
 	mvwaddstr(hw,0,0,"Enter a number which this character is to be saved as:");
 	draw(hw);
-	i = ((getchar() & 0177) - '0') - 1;
+	i = ((short)(getchar() & 0177) - '0') - 1;
 	while(i < 0 || i > MAXPDEF-1) {
 	    mvwaddstr(hw,0,0,"Use the range 1 to");
 	    wprintw(hw," %d!",MAXPDEF);
 	    wclrtoeol(hw);
 	    draw(hw);
-	    i = ((getchar() & 0177) - '0') - 1;
+	    i = ((short)(getchar() & 0177) - '0') - 1;
 	}
 	/* Preserve some local variables */
 	def_array[i][I_WEAPENCH] = (hpadd *10) + dmadd;
@@ -314,15 +296,9 @@ int	arm, wpt, hpadd, dmadd;
 	    mvwaddstr(hw,6,5,"However I'll let you play it anyway!");
 	    mvwaddstr(hw, LINES - 1, 0, spacemsg);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw,' ');
 	    return(TRUE);
 	}
-	fd = fileno(fp);
-	fstat(fd, &stbuf);
-	write(fd, (char *)&(stbuf.st_ino), sizeof(stbuf.st_ino));
-	write(fd, (char *)&(stbuf.st_nlink), sizeof(stbuf.st_nlink));
-	write(fd, (char *)&(stbuf.st_ctime), sizeof(stbuf.st_ctime));
-	write(fd, (char *)&(stbuf.st_dev), sizeof(stbuf.st_dev));
 	encwrite((char *)def_array, sizeof(def_array), fp);
 	fclose(fp);
 	return(TRUE);

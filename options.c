@@ -5,6 +5,8 @@
   *
   */
  
+#include <string.h>
+#include <stdio.h>
 #include "mach_dep.h"
 #include "curses.h"
 #include <ctype.h>
@@ -19,42 +21,41 @@
  struct optstruct {
      char	*o_name;	/* option name */
      char	*o_prompt;	/* prompt for interactive entry */
-     int		*o_opt;		/* pointer to thing to set */
-     int		(*o_putfunc)();	/* function to print value */
-     int		(*o_getfunc)();	/* function to get value interactively */
+     void		*o_opt;		/* pointer to thing to set */
+     void		(*o_putfunc)(void *vp, WINDOW *win);	/* function to print value */
+     int		(*o_getfunc)(void *vp, WINDOW *win);	/* function to get value interactively */
  };
  
  typedef struct optstruct	OPTION;
  
- int	put_bool(), get_bool(), put_str(), get_str(), put_abil(), get_abil();
- 
  OPTION	optlist[] = {
      {"terse",	 "Terse output (terse): ",
- 		 (int *) &terse,	put_bool,	get_bool	},
+ 		 &terse,	put_bool,	get_bool	},
      {"flush",	 "Flush typeahead during battle (flush): ",
- 		 (int *) &fight_flush,	put_bool,	get_bool	},
+ 		 &fight_flush,	put_bool,	get_bool	},
      {"jump",	 "Show position only at end of run (jump): ",
- 		 (int *) &jump,		put_bool,	get_bool	},
+ 		 &jump,		put_bool,	get_bool	},
      {"step",	"Do inventories one line at a time (step): ",
- 		(int *) &slow_invent,	put_bool,	get_bool	},
+ 		&slow_invent,	put_bool,	get_bool	},
      {"askme",	"Ask me about unidentified things (askme): ",
- 		(int *) &askme,		put_bool,	get_bool	},
+ 		&askme,		put_bool,	get_bool	},
      {"name",	 "Name (name): ",
- 		(int *) whoami,		put_str,	get_str		},
+ 		whoami,		put_str,	get_str		},
      {"fruit",	 "Fruit (fruit): ",
- 		(int *) fruit,		put_str,	get_str		},
+ 		fruit,		put_str,	get_str		},
      {"file",	 "Save file (file): ",
- 		(int *) file_name,	put_str,	get_str		},
+ 		file_name,	put_str,	get_str		},
      {"score",	 "Score file (score): ",
- 		(int *) score_file,	put_str,	get_str		},
+ 		score_file,	put_str,	get_str		},
      {"class",	"Character class (class): ",
- 		(int *) &char_type,	put_abil,	get_abil	}
+ 		&char_type,	put_abil,	get_abil	}
  };
  
  /*
   * print and then set options from the terminal
   */
- option()
+ void
+ option(void)
  {
      register OPTION	*op;
      register int	retval;
@@ -77,11 +78,12 @@
      for (op = optlist; op < &optlist[NUM_OPTS]; op++)
      {
  	waddstr(hw, op->o_prompt);
- 	if ((retval = (*op->o_getfunc)(op->o_opt, hw)))
+ 	retval = (*op->o_getfunc)(op->o_opt, hw);
+ 	if (retval)
  	    if (retval == QUIT)
  		break;
  	    else if (op > optlist) {	/* MINUS */
- 		wmove(hw, (op - optlist) - 1, 0);
+ 		wmove(hw, (int)(op - optlist) - 1, 0);
  		op -= 2;
  	    }
  	    else	/* trying to back up beyond the top */
@@ -96,7 +98,7 @@
       */
      mvwaddstr(hw, LINES-1, 0, spacemsg);
      draw(hw);
-     wait_for(' ');
+     wait_for(hw, ' ');
      clearok(cw, TRUE);
      touchwin(cw);
      after = FALSE;
@@ -105,33 +107,30 @@
  /*
   * put out a boolean
   */
- put_bool(b, win)
- bool	*b;
- WINDOW *win;
+ void
+ put_bool(void *b, WINDOW *win)
  {
-     waddstr(win, *b ? "True" : "False");
+     waddstr(win, *(int *)b ? "True" : "False");
  }
  
  /*
   * put out a string
   */
- put_str(str, win)
- char *str;
- WINDOW *win;
+ void
+ put_str(void *str, WINDOW *win)
  {
-     waddstr(win, str);
+     waddstr(win, (char *)str);
  }
  
  /*
   * print the character type
   */
- put_abil(ability, win)
- int *ability;
- WINDOW *win;
+ void
+ put_abil(void *ability, WINDOW *win)
  {
      char *abil;
  
-     switch (*ability) {
+     switch (*(int *)ability) {
  	case C_FIGHTER:
  	    abil = "Fighter";
  	    break;
@@ -154,11 +153,10 @@
  /*
   * allow changing a boolean option and print it out
   */
- 
- get_bool(bp, win)
- bool *bp;
- WINDOW *win;
+ int
+ get_bool(void *vp, WINDOW *win)
  {
+	 bool *bp = (bool *) vp;
      register int oy, ox;
      register bool op_bad;
  
@@ -204,9 +202,8 @@
  /*
   * set a string option
   */
- get_str(opt, win)
- register char *opt;
- WINDOW *win;
+ int
+ get_str(char *opt, WINDOW *win)
  {
      register char *sp;
      register int c, oy, ox;
@@ -227,27 +224,19 @@
      {
  	if (c == -1)
  	    continue;
-#ifndef USGV4
- 	else if (c == _tty.c_cc[VERASE]) /* process erase character */
-#else
- 	else if (c == _tty.sg_erase) /* process erase character */
-#endif
+ 	else if (c == md_erasechar()) /* process erase character */
  	{
  	    if (sp > buf)
  	    {
  		register int i;
  
  		sp--;
- 		for (i = strlen(unctrl(*sp)); i; i--)
+ 		for (i = (int) strlen(unctrl(*sp)); i; i--)
  		    waddch(win, '\b');
  	    }
  	    continue;
  	}
-#ifndef USGV4
- 	else if (c == _tty.c_cc[VKILL])  /* process kill character */
-#else
- 	else if (c == _tty.sg_kill)  /* process kill character */
-#endif
+ 	else if (c == md_killchar())  /* process kill character */
  	{
  	    sp = buf;
  	    wmove(win, oy, ox);
@@ -263,7 +252,7 @@
  		sp += strlen(home);
  		continue;
  	    }
- 	*sp++ = c;
+ 	*sp++ = (char) c;
  	waddstr(win, unctrl(c));
      }
      *sp = '\0';
@@ -274,7 +263,7 @@
      waddch(win, '\n');
      draw(win);
      if (win == cw)
- 	mpos += sp - buf;
+ 	mpos += (int)(sp - buf);
      if (c == '-')
  	return MINUS;
      else if (c == '\033' || c == '\007')
@@ -286,10 +275,10 @@
  /*
   * The ability field is read-only
   */
- get_abil(abil, win)
- int *abil;
- WINDOW *win;
+ int
+ get_abil(void *vp, WINDOW *win)
  {
+	 int *abil = (int *) vp;
      register int oy, ox, ny, nx;
      register bool op_bad;
  
@@ -331,9 +320,8 @@
   * being "name=....", with the string being defined up to a comma
   * or the end of the entire option string.
   */
- 
- parse_opts(str)
- register char *str;
+ void
+ parse_opts(char *str)
  {
      register char *sp;
      register OPTION *op;
@@ -346,7 +334,7 @@
  	 */
  	for (sp = str; isalpha(*sp); sp++)
  	    continue;
- 	len = sp - str;
+ 	len = (int)(sp - str);
  	/*
  	 * Look it up and deal with it
  	 */
@@ -385,18 +373,18 @@
  		    if (op->o_putfunc != put_abil) 
  			strcpy(op->o_opt, value);
  
- 		    else if (*op->o_opt == -1) { /* Only init ability once */
- 			register int len = strlen(value);
+ 		    else if (*(int *)op->o_opt == -1) { /* Only init ability once */
+ 			register int len = (int) strlen(value);
  
- 			if (isupper(value[0])) value[0] = tolower(value[0]);
+ 			if (isupper(value[0])) value[0] = (char) tolower(value[0]);
  			if (EQSTR(value, "fighter", len))
- 				*op->o_opt = C_FIGHTER;
+ 				*(int *)op->o_opt = C_FIGHTER;
  			else if (EQSTR(value, "magic", min(len, 5)))
- 				*op->o_opt = C_MAGICIAN;
+ 				*(int *)op->o_opt = C_MAGICIAN;
  			else if (EQSTR(value, "cleric", len))
- 				*op->o_opt = C_CLERIC;
+ 				*(int *)op->o_opt = C_CLERIC;
  			else if (EQSTR(value, "thief", len))
- 				*op->o_opt = C_THIEF;
+ 				*(int *)op->o_opt = C_THIEF;
  		    }
  		}
  		break;
@@ -423,9 +411,8 @@
  /*
   * copy string using unctrl for things
   */
- strucpy(s1, s2, len)
- register char *s1, *s2;
- register int len;
+ void
+ strucpy(char *s1, char *s2, size_t len)
  {
      register char *sp;
  

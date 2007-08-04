@@ -4,6 +4,7 @@
  * @(#)list.c	8.0	(Bell Labs)	12/16/82
  */
 
+#include <stdlib.h>
 #include "curses.h"
 #include "rogue.h"
 
@@ -12,8 +13,8 @@
  *	Takes an item out of whatever linked list it might be in
  */
 
-_detach(list, item)
-register struct linked_list **list, *item;
+void
+_detach(struct linked_list **list, struct linked_list *item)
 {
     if (*list == item)
 	*list = next(item);
@@ -28,8 +29,8 @@ register struct linked_list **list, *item;
  *	add an item to the head of a list
  */
 
-_attach(list, item)
-register struct linked_list **list, *item;
+void
+_attach(struct linked_list **list, struct linked_list *item)
 {
     if (*list != NULL)
     {
@@ -50,9 +51,8 @@ register struct linked_list **list, *item;
  * _free_list:
  *	Throw the whole blamed thing away
  */
-
-_free_list(ptr)
-register struct linked_list **ptr;
+void
+_free_list(struct linked_list **ptr)
 {
     register struct linked_list *item;
 
@@ -68,9 +68,8 @@ register struct linked_list **ptr;
  * discard:
  *	free up an item
  */
-
-discard(item)
-register struct linked_list *item;
+void
+discard(struct linked_list *item)
 {
     total -= 2;
     FREE(item->l_data);
@@ -83,8 +82,7 @@ register struct linked_list *item;
  */
 
 struct linked_list *
-new_item(size)
-int size;
+new_item(int size)
 {
     register struct linked_list *item;
 
@@ -96,16 +94,31 @@ int size;
     return item;
 }
 
+/*
+ * creat_item:
+ *      Create just an item structure -- don't make any contents
+ */
+
+struct linked_list *
+creat_item(void)
+{
+    register struct linked_list *item;
+
+    if ((item = (struct linked_list *) new(sizeof *item)) == NULL)
+        msg("Ran out of memory for header after %d items", total);
+    item->l_next = item->l_prev = NULL;
+    return item;
+}
+
 char *
-new(size)
-int size;
+new(int size)
 {
     register char *space = ALLOC(size);
-    static errbuf[LINELEN];
+    static char errbuf[LINELEN];
 
     if (space == NULL) {
-	sprintf(errbuf,"Rogue ran out of memory (used = %d, wanted = %d).",
-		sbrk(0), size);
+	sprintf(errbuf,"Rogue ran out of memory (used = %ld, wanted = %d).",
+		md_memused(), size);
 	fatal(errbuf);
     }
     total++;

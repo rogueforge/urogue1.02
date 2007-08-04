@@ -3,6 +3,8 @@
  *
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include <signal.h>
@@ -12,10 +14,10 @@
  * command:
  *	Process the user commands
  */
-
-command()
+void
+command(void)
 {
-    register char ch;
+    register char ch = 0;
     register int ntimes = 1;			/* Number of player moves */
     static char countch, direction, newcount = FALSE;
     bool an_after = FALSE;
@@ -125,8 +127,8 @@ command()
 		    case 'q': case 'r': case 's': case 'm':
 		    case 't': case 'C': case 'I': case '.':
 		    case 'z': case 'p':
-		    case CTRL(K): case CTRL(L): case CTRL(H): case CTRL(J): 
-		    case CTRL(Y): case CTRL(U): case CTRL(B): case CTRL(N):
+		    case CTRL('K'): case CTRL('L'): case CTRL('H'): case CTRL('J'): 
+		    case CTRL('Y'): case CTRL('U'): case CTRL('B'): case CTRL('N'):
 			break;
 		    default:
 			count = 0;
@@ -142,14 +144,14 @@ command()
 		    break;
 		case 'H': case 'J': case 'K': case 'L':
 		case 'Y': case 'U': case 'B': case 'N':
-		    runch = tolower(ch);
+		    runch = (char) tolower(ch);
 		    break;
-		case CTRL(H): case CTRL(J): case CTRL(K): case CTRL(L):
-	        case CTRL(Y): case CTRL(U): case CTRL(B): case CTRL(N):
+		case CTRL('H'): case CTRL('J'): case CTRL('K'): case CTRL('L'):
+	        case CTRL('Y'): case CTRL('U'): case CTRL('B'): case CTRL('N'):
 #define UNCTRL(x)	((x) + 'A' - 1)
 		    ch = UNCTRL(ch);
 #undef	UNCTRL
-		    runch = tolower(ch);
+		    runch = (char) tolower(ch);
 		    if (!on(player, ISBLIND))
 		    {
 			door_stop = TRUE;
@@ -207,15 +209,15 @@ command()
 			after = FALSE;
 		    else
 			missile(delta.y, delta.x,
-				get_item("throw", NULL), &player);
-		when 'Q' : after = FALSE; quit();
+				get_item("throw", 0), &player);
+		when 'Q' : after = FALSE; quit(0);
 		when 'i' : after = FALSE; inventory(pack, 0);
 		when 'I' : after = FALSE; picky_inven();
 		when 'd' : drop(NULL);
 		when 'q' : quaff(-1, FALSE);
 		when 'r' : read_scroll(-1, FALSE);
 		when 'e' : eat();
-		when '=' : listen();
+		when '=' : listenfor();
 		when 'A' : apply();
 		when 'w' : wield();
 		when 'W' : wear();
@@ -229,7 +231,7 @@ command()
 		when '<' : after = FALSE; u_level();
 		when '?' : after = FALSE; help();
 		when '/' : after = FALSE; identify();
-		when CTRL(T) :
+		when CTRL('T') :
 		    if (get_dir()) steal();
 		    else after = FALSE;
 		when 'D' : dip_it();
@@ -238,7 +240,7 @@ command()
 		when 's' : search(FALSE);
 		when 'z' :
 		    if (get_dir())
-			do_zap(TRUE, NULL, FALSE);
+			do_zap(TRUE, 0, FALSE);
 		    else
 			after = FALSE;
 		when 'p' : pray();
@@ -250,9 +252,9 @@ command()
 		when 'v' : after = FALSE;
 			   msg("UltraRogue Version %s.",
 				release);
-		when CTRL(R) : after = FALSE; clearok(curscr, TRUE);
+		when CTRL('R') : after = FALSE; clearok(curscr, TRUE);
 				touchwin(cw); /* MMMMMMMMMM */
-		when CTRL(P) : {
+		when CTRL('P') : {
 			    register bool decrement = FALSE;
 
 			    after = FALSE; 
@@ -274,7 +276,7 @@ command()
 		    }
 		when '.' : ;			/* Rest command */
 		when ' ' : after = FALSE;	/* Do Nothing */
-		when CTRL(W) :
+		when CTRL('W') :
 		    after = FALSE;
 		    if (wizard)
 		    {
@@ -316,21 +318,21 @@ command()
 		    after = FALSE;
 		    if (wizard) switch (ch)
 		    {
-			when CTRL(V) : create_obj(0, 0, FALSE);
-			when CTRL(I) : inventory(lvl_obj, 0);
-			when CTRL(Z) : whatis(NULL);
-			when CTRL(D) : msg("rnd(4)%d, rnd(40)%d, rnd(100)%d",
+			when CTRL('V') : create_obj(0, 0, FALSE);
+			when CTRL('I') : inventory(lvl_obj, 0);
+			when CTRL('Z') : whatis(NULL);
+			when CTRL('D') : msg("rnd(4)%d, rnd(40)%d, rnd(100)%d",
 						rnd(4),rnd(40),rnd(100));
-			when CTRL(F) : overlay(stdscr,cw);
-			when CTRL(M) : overlay(mw,cw);
-			when CTRL(X) : teleport();
-			when CTRL(E) : msg("food left: %d\tfood level: %d", 
+			when CTRL('F') : overlay(stdscr,cw);
+			when CTRL('M') : overlay(mw,cw);
+			when CTRL('X') : teleport();
+			when CTRL('E') : msg("food left: %d\tfood level: %d", 
 						food_left, foodlev);
 			when '@' : activity();
-			when CTRL(G) : 
+			when CTRL('G') : 
 			{
 			    int tlev;
-			    prbuf[0] = NULL;
+			    prbuf[0] = 0;
 			    msg("Which level? ");
 			    if(get_str(prbuf,cw) == NORM) {
 				msg("");
@@ -357,7 +359,7 @@ command()
 				new_level(levtype);
 			    }
 			}
-			when CTRL(C) :
+			when CTRL('C') :
 			{
 			    register struct linked_list *item;
 
@@ -372,7 +374,7 @@ command()
 				msg("Worth %d.", 
 				    get_worth(((struct object *)ldata(item))));
 			}
-			when CTRL(O) :
+			when CTRL('O') :
 			{
 			    register int i;
 			    register struct linked_list *item;
@@ -413,7 +415,7 @@ command()
 	    		    ws_know[WS_ANNIH] = TRUE;
 	    		    if (ws_guess[WS_ANNIH])
 	    		    {
-				cfree(ws_guess[WS_ANNIH]);
+				free(ws_guess[WS_ANNIH]);
 				ws_guess[WS_ANNIH] = NULL;
 			    }
 			    add_pack(item, TRUE);
@@ -423,7 +425,7 @@ command()
 			    item = spec_item(ARMOR, CRYSTAL_ARMOR, 15, 0);
 			    obj = (struct object *) ldata(item);
 			    obj->o_flags |= ISKNOW;
-			    obj->o_weight = armors[CRYSTAL_ARMOR].a_wght * 0.2;
+			    obj->o_weight = (int)(armors[CRYSTAL_ARMOR].a_wght * 0.2);
 			    cur_armor = obj;
 			    add_pack(item, TRUE);
 			    purse += 50000;
@@ -563,9 +565,10 @@ command()
  * quit:
  *	Have player make certain, then exit.
  */
-
-quit()
+void
+quit(int sig)
 {
+	NOOP(sig);
     /*
      * Reset the signal in case we got here via an interrupt
      */
@@ -579,7 +582,7 @@ quit()
 	move(LINES-1, 0);
 	draw(stdscr);
 	score(pstats.s_exp, CHICKEN, 0);
-	byebye();
+	byebye(0);
     }
     else
     {
@@ -598,9 +601,8 @@ quit()
  * search:
  *	Player gropes about him to find hidden things.
  */
-
-search(is_thief)
-register bool is_thief;
+void
+search(bool is_thief)
 {
     register int x, y;
     register char ch;
@@ -619,7 +621,7 @@ register bool is_thief;
 		    register struct trap *tp;
 		    register struct room *rp ;
 
-		    if (isatrap(mvwinch(cw, y, x)))
+		    if (isatrap(CCHAR( mvwinch(cw, y, x) )))
 			continue;
 		    tp = trap_at(y, x);
 		    if ((tp->tr_flags & ISTHIEFSET) ||
@@ -648,8 +650,8 @@ register bool is_thief;
  * help:
  *	Give single character help, or the whole mess if he wants it
  */
-
-help()
+void
+help(void)
 {
     register struct h_list *strp = helpstr;
     register char helpch;
@@ -709,7 +711,7 @@ help()
 	    wmove(hw, LINES-1, 0);
 	    wprintw(hw, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw, ' ');
 	    wclear(hw);
 	    cnt = 0;
 	}
@@ -717,7 +719,7 @@ help()
     wmove(hw, LINES-1, 0);
     wprintw(hw, spacemsg);
     draw(hw);
-    wait_for(' ');
+    wait_for(hw, ' ');
     wclear(hw);
     draw(hw);
     wmove(cw, 0, 0);
@@ -730,8 +732,8 @@ help()
  * identify:
  *	Tell the player what a certain thing is.
  */
-
-identify()
+void
+identify(void)
 {
     register char ch, *str;
 
@@ -788,8 +790,8 @@ identify()
  * d_level:
  *	He wants to go down a level
  */
-
-d_level()
+void
+d_level(void)
 {
     bool no_phase=FALSE;
 
@@ -822,10 +824,10 @@ d_level()
  * u_level:
  *	He wants to go up a level
  */
-
-u_level()
+void
+u_level(void)
 {
-    register char ch;
+    register char ch = 0;
 
     if (has_artifact && ((ch = winat(hero.y, hero.x)) == STAIRS ||
 		(on(player, CANINWALL) && ISWEARING(R_LEVITATION)))) {
@@ -854,65 +856,39 @@ u_level()
  * Let him escape for a while
  */
 
-shell()
+void
+shell(void)
 {
-    register int pid;
-    register char *sh;
-    int ret_status;
-
     /*
      * Set the terminal back to original mode
      */
-    sh = getenv("SHELL");
     wclear(hw);
     wmove(hw, LINES-1, 0);
     draw(hw);
     endwin();
     in_shell = TRUE;
     fflush(stdout);
-    /*
-     * Fork and do a shell
-     */
-    while((pid = fork()) < 0)
-	sleep(1);
-    if (pid == 0)
-    {
-	/*
-	 * Set back to original user, just in case
-	 */
-	setuid(getuid());
-	setgid(getgid());
-	execl(sh == NULL ? "/bin/sh" : sh, "shell", "-i", 0);
-	perror("No shelly");
-	exit(-1);
-    }
-    else
-    {
-	signal(SIGINT, SIG_IGN);
-	signal(SIGQUIT, SIG_IGN);
-	while (wait(&ret_status) != pid)
-	    continue;
-	signal(SIGINT, quit);
-	signal(SIGQUIT, quit);
+
+	md_shellescape();
+
 	printf(retstr);
 	noecho();
 	crmode();
 	in_shell = FALSE;
-	wait_for('\n');
+	wait_for(hw, '\n');
 	clearok(cw, TRUE);
 	touchwin(cw);
-    }
 }
 
 /*
  * allow a user to call a potion, scroll, or ring something
  */
-call(mark)
-bool mark;
+void
+call(bool mark)
 {
     register struct object *obj;
     register struct linked_list *item;
-    register char **guess, *elsewise;
+    register char **guess = NULL, *elsewise = "";
     register bool *know;
 
     if (mark) item = get_item("mark", MARKABLE);
@@ -969,7 +945,7 @@ bool mark;
 	msg("alled \"%s\".", elsewise);
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (guess[obj->o_which] != NULL)
-	    cfree(guess[obj->o_which]);
+	    free(guess[obj->o_which]);
 	strcpy(prbuf, elsewise);
     }
     if (get_str(prbuf, cw) == NORM) {

@@ -11,8 +11,8 @@
  * updpack:
  *	Update his pack weight and adjust fooduse accordingly
  */
-updpack(getmax)
-int getmax;
+void
+updpack(int getmax)
 {
 
 	reg int topcarry, curcarry;
@@ -37,7 +37,8 @@ int getmax;
  * packweight:
  *	Get the total weight of the hero's pack
  */
-packweight()
+int
+packweight(void)
 {
 	reg struct object *obj;
 	reg struct linked_list *pc;
@@ -63,8 +64,8 @@ packweight()
  * itemweight:
  *	Get the weight of an object
  */
-itemweight(wh)
-reg struct object *wh;
+int
+itemweight(struct object *wh)
 {
 	reg int weight;
 	reg int ac;
@@ -95,7 +96,8 @@ reg struct object *wh;
  * playenc:
  *	Get hero's carrying ability above norm
  */
-playenc()
+int
+playenc(void)
 {
 	return ((pstats.s_str-8)*50);
 }
@@ -105,7 +107,8 @@ playenc()
  * totalenc:
  *	Get total weight that the hero can carry
  */
-totalenc()
+int
+totalenc(void)
 {
 	reg int wtotal;
 
@@ -125,19 +128,18 @@ totalenc()
  * whgtchk:
  *	See if the hero can carry his pack
  */
-
-wghtchk()
+void
+wghtchk(void)
 {
 	reg int dropchk, err = TRUE;
 	reg char ch;
-	int wghtchk();
 
 	inwhgt = TRUE;
 	if (pstats.s_pack > pstats.s_carry) {
-	    ch = mvwinch(stdscr, hero.y, hero.x);
+	    ch = CCHAR( mvwinch(stdscr, hero.y, hero.x) );
 	    if((ch != FLOOR && ch != PASSAGE)) {
 		extinguish(wghtchk);
-		fuse(wghtchk,TRUE,1,AFTER);
+		fuse(wghtchk,(void *)TRUE,1,AFTER);
 		inwhgt = FALSE;
 		return;
 	    }
@@ -145,7 +147,7 @@ wghtchk()
 	    msg("Your pack is too heavy for you.");
 	    do {
 		dropchk = drop(NULL);
-		if(dropchk == NULL) {
+		if(dropchk == 0) {
 		    mpos = 0;
 		    msg("You must drop something.");
 		}
@@ -164,8 +166,8 @@ wghtchk()
  * 			 0 hit for medium pack weight
  *			-1 hit for heavy pack weight
  */
-
-hitweight()
+int
+hitweight(void)
 {
 	return(2 - foodlev);
 }

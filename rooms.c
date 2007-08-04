@@ -4,10 +4,12 @@
  * @(#)rooms.c	3.8 (Berkeley) 6/15/81
  */
 
+#include <stdlib.h>
 #include "curses.h"
 #include "rogue.h"
 
-do_rooms()
+void
+do_rooms(void)
 {
     register int i;
     register struct room *rp;
@@ -88,7 +90,7 @@ do_rooms()
 
 	    has_gold = TRUE;	/* This room has gold in it */
 
-	    item = spec_item(GOLD, NULL, NULL, NULL);
+	    item = spec_item(GOLD, 0, 0, 0);
 	    cur = OBJPTR(item);
 
 	    /* Put the gold into the level list of items */
@@ -115,7 +117,7 @@ do_rooms()
 	    {
 		rnd_pos(rp, &mp);
 	    } until(mvwinch(stdscr, mp.y, mp.x) == FLOOR);
-	    new_monster(item, randmonster(FALSE, FALSE), &mp, FALSE);
+	    new_monster(item, (short)randmonster(FALSE, FALSE), &mp, FALSE);
 	    /*
 	     * See if we want to give it a treasure to carry around.
 	     */
@@ -136,7 +138,7 @@ do_rooms()
 	    if (on(*tp, CARRYGOLD)) {
 		register struct object *cur;
 
-		item = spec_item(GOLD, NULL, NULL, NULL);
+		item = spec_item(GOLD, 0, 0, 0);
 		cur = OBJPTR(item);
 		cur->o_count = GOLDCALC + GOLDCALC + GOLDCALC;
 		cur->o_pos = tp->t_pos;
@@ -150,9 +152,8 @@ do_rooms()
 /*
  * Draw a box around a room
  */
-
-draw_room(rp)
-register struct room *rp;
+void
+draw_room(struct room *rp)
 {
     register int j, k;
 
@@ -178,9 +179,8 @@ register struct room *rp;
  * horiz:
  *	draw a horizontal line
  */
-
-horiz(cnt)
-register int cnt;
+void
+horiz(int cnt)
 {
     while (cnt--)
 	addch('-');
@@ -190,9 +190,8 @@ register int cnt;
  * vert:
  *	draw a vertical line
  */
-
-vert(cnt)
-register int cnt;
+void
+vert(int cnt)
 {
     register int x, y;
 
@@ -208,10 +207,8 @@ register int cnt;
  * rnd_pos:
  *	pick a random spot in a room
  */
-
-rnd_pos(rp, cp)
-register struct room *rp;
-register coord *cp;
+void
+rnd_pos(struct room *rp, coord *cp)
 {
     cp->x = rp->r_pos.x + rnd(rp->r_max.x-2) + 1;
     cp->y = rp->r_pos.y + rnd(rp->r_max.y-2) + 1;

@@ -1,3 +1,5 @@
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include "rogue.h"
 
@@ -5,8 +7,8 @@
  * routines dealing specifically with rings
  */
 
-
-ring_on()
+void
+ring_on(void)
 {
     register struct object *obj;
     register struct linked_list *item;
@@ -55,13 +57,13 @@ ring_on()
     switch (obj->o_which)
     {
 	when R_ADDSTR:
-	    pstats.s_str += obj->o_ac;
+	    pstats.s_str = pstats.s_str + (short) obj->o_ac;
 	when R_ADDHIT:
-	    pstats.s_dext += obj->o_ac;
+	    pstats.s_dext = pstats.s_dext + (short) obj->o_ac;
 	when R_ADDINTEL:
-	    pstats.s_intel += obj->o_ac;
+	    pstats.s_intel = pstats.s_intel + (short) obj->o_ac;
 	when R_ADDWISDOM:
-	    pstats.s_wisdom += obj->o_ac;
+	    pstats.s_wisdom = pstats.s_wisdom + (short) obj->o_ac;
 	when R_SEEINVIS:
 	    if (off(player, PERMBLIND)) {
 		turn_on(player, CANSEE);
@@ -88,12 +90,12 @@ ring_on()
     status(FALSE);
     if (r_know[obj->o_which] && r_guess[obj->o_which])
     {
-	cfree(r_guess[obj->o_which]);
+	free(r_guess[obj->o_which]);
 	r_guess[obj->o_which] = NULL;
     }
     else if (!r_know[obj->o_which] && 
 	     askme && 
-	     (obj->o_flags & ISKNOW) == NULL &&
+	     (obj->o_flags & ISKNOW) == 0 &&
 	     r_guess[obj->o_which] == NULL) {
 	mpos = 0;
 	msg(terse ? "Call it: " : "What do you want to call it? ");
@@ -106,9 +108,9 @@ ring_on()
     }
 }
 
-ring_off()
+void
+ring_off(void)
 {
-    register int ring;
     register struct object *obj;
     register struct linked_list *item;
 
@@ -141,8 +143,8 @@ ring_off()
 /*
  * how much food does this ring use up?
  */
-ring_eat(hand)
-register int hand;
+int
+ring_eat(int hand)
 {
     if (cur_ring[hand] == NULL)
 	return 0;
@@ -171,8 +173,7 @@ register int hand;
  * print ring bonuses
  */
 char *
-ring_num(obj)
-register struct object *obj;
+ring_num(struct object *obj)
 {
     static char buf[5];
 
@@ -216,7 +217,8 @@ register struct object *obj;
 
 /* Return the effect of the specified ring */
 
-ring_value(type)
+int
+ring_value(int type)
 {
     int result = 0;
 

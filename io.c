@@ -2,6 +2,7 @@
  * Various input/output functions
  */
 
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -16,10 +17,10 @@ static int newpos = 0;
 
 
 /*VARARGS1*/
-msg(fmt, args)
-char *fmt;
-int args;
+void
+msg(char *fmt, ...)
 {
+	va_list ap;
     /*
      * if the string is "", just clear the line
      */
@@ -33,24 +34,29 @@ int args;
     /*
      * otherwise add to the message and flush it out
      */
-    doadd(fmt, &args);
+	va_start(ap,fmt);
+    doadd(fmt, ap);
+	va_end(ap);
     endmsg();
 }
 
 /*
  * add things to the current message
  */
-addmsg(fmt, args)
-char *fmt;
-int args;
+void
+addmsg(char *fmt, ...)
 {
-    doadd(fmt, &args);
+	va_list ap;
+	va_start(ap,fmt);
+	doadd(fmt, ap);
+	va_end(ap);
 }
 
 /*
  * Display a new msg (giving him a chance to see the previous one if it
  * is up there with the --More--)
  */
+void
 endmsg()
 {
     strcpy(msgbuf[msg_index], mbuf);
@@ -60,7 +66,7 @@ endmsg()
 	wmove(cw, 0, mpos);
 	waddstr(cw, morestr);
 	draw(cw);
-	wait_for(' ');
+	wait_for(cw, ' ');
     }
     mvwaddstr(cw, 0, 0, mbuf);
     wclrtoeol(cw);
@@ -69,21 +75,18 @@ endmsg()
     draw(cw);
 }
 
-doadd(fmt, args)
-char *fmt;
-int **args;
+void
+doadd(char *fmt, va_list ap)
 {
-    static FILE junk;
-
     /*
      * Do the printf into buf
      */
-    junk._flag = _IOWRT;  /* Under 3.0 IOUNK was IOSTRG */
-    junk._ptr = &mbuf[newpos];
-    junk._cnt = 32767;
-    _doprnt(fmt, args, &junk);
-    putc('\0', &junk);
-    newpos = strlen(mbuf);
+#ifdef HAVE_VSNPRINTF
+	vsnprintf(&mbuf[newpos], sizeof(mbuf)-newpos-1, fmt, ap);
+#else
+	vsprintf(&mbuf[newpos], fmt, ap);
+#endif
+    newpos = (int) strlen(mbuf);
 }
 
 /*
@@ -91,16 +94,14 @@ int **args;
  *	returns true if it is ok for type to step on ch
  *	flgptr will be NULL if we don't know what the monster is yet!
  */
-
-step_ok(y, x, can_on_monst, flgptr)
-register int y, x, can_on_monst;
-register struct thing *flgptr;
+int
+step_ok(int y, int x, int can_on_monst, struct thing *flgptr)
 {
     register struct linked_list *item;
     char ch;
 
     /* What is here?  Don't check monster window if MONSTOK is set */
-    if (can_on_monst == MONSTOK) ch = mvinch(y, x);
+    if (can_on_monst == MONSTOK) ch = CCHAR( mvinch(y, x) );
     else ch = winat(y, x);
 
     switch (ch)
@@ -132,8 +133,8 @@ register struct thing *flgptr;
  * shoot_ok:
  *	returns true if it is ok for type to shoot over ch
  */
-
-shoot_ok(ch)
+int
+shoot_ok(int ch)
 {
     switch (ch)
     {
@@ -152,43 +153,32 @@ shoot_ok(ch)
  *	flushes stdout so that screen is up to date and then returns
  *	getchar.
  */
-
+char
 readchar()
 {
-    char c;
+	char ch;
 
-    fflush(stdout);
-    while (read(0, &c, 1) < 0)
-	continue;
-    return (c & 0177);
+	ch = (char) md_readchar(cw);
+
+	if ((ch == 3) || (ch == 0))
+	{
+		quit(0);
+		return(27);
+	}
+
+	return(ch);
 }
-
-#ifndef	unctrl
-/*
- * unctrl:
- *	Print a readable version of a certain character
- */
-
-char *
-unctrl(ch)
-char ch;
-{
-    extern char *_unctrl[];		/* Defined in curses library */
-
-    return _unctrl[ch&0177];
-}
-#endif
 
 /*
  * status:
  *	Display the important stats line.  Keep the cursor where it was.
  */
-
-status(display)
-bool display;	/* is TRUE, display unconditionally */
+void
+status(bool display)
+/* display = is TRUE, display unconditionally */
 {
     register struct stats *stat_ptr, *max_ptr;
-    register int oy, ox, temp;
+    register int oy = 0, ox = 0, temp;
     register char *pb;
     static char buf[LINELEN];
     static int hpwidth = 0, s_hungry = -1;
@@ -272,7 +262,7 @@ bool display;	/* is TRUE, display unconditionally */
 line_two: 
     if (!display				&&
 	s_hp == stat_ptr->s_hpt			&& 
-	s_exp == stat_ptr->s_exp		&& 
+	s_exp == (long)stat_ptr->s_exp		&& 
         s_pur == purse && 
 	s_ac == (cur_armor != NULL ? cur_armor->o_ac : stat_ptr->s_arm) -
 		ring_value(R_PROTECT) && 
@@ -317,7 +307,8 @@ line_two:
     wmove(cw, oy, ox);
 }
 
-ministat()
+void
+ministat(void)
 {
     register int oy, ox, temp;
     static char buf[LINELEN];
@@ -356,14 +347,13 @@ ministat()
  * wait_for
  *	Sit around until the guy types the right key
  */
-
-wait_for(ch)
-register char ch;
+void
+wait_for(WINDOW *win, char ch)
 {
     register char c;
 
     if (ch == '\n')
-        while ((c = readchar()) != '\n' && c != '\r')
+        while ((c = (char) wgetch(win)) != '\n' && c != '\r')
 	    continue;
     else
         while (readchar() != ch)
@@ -374,16 +364,14 @@ register char ch;
  * show_win:
  *	function used to display a window and wait before returning
  */
-
-show_win(scr, message)
-register WINDOW *scr;
-char *message;
+void
+show_win(WINDOW *scr, char *message)
 {
     mvwaddstr(scr, 0, 0, message);
     touchwin(scr);
     wmove(scr, hero.y, hero.x);
     draw(scr);
-    wait_for(' ');
+    wait_for(scr, ' ');
     clearok(cw, TRUE);
     touchwin(cw);
 }
@@ -392,13 +380,12 @@ char *message;
  * dbotline:
  *	Displays message on bottom line and waits for a space to return
  */
-dbotline(scr,message)
-WINDOW *scr;
-char *message;
+void
+dbotline(WINDOW *scr,char *message)
 {
 	mvwaddstr(scr,LINES-1,0,message);
 	draw(scr);
-	wait_for(' ');	
+	wait_for(scr, ' ');	
 }
 
 
@@ -406,8 +393,8 @@ char *message;
  * restscr:
  *	Restores the screen to the terminal
  */
-restscr(scr)
-WINDOW *scr;
+void
+restscr(WINDOW *scr)
 {
 	clearok(scr,TRUE);
 	touchwin(scr);

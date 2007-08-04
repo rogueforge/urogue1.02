@@ -2,6 +2,8 @@
  * This file contains functions for dealing with artifacts
  */
 
+#include <string.h>
+#include <stdlib.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -17,8 +19,8 @@ struct linked_list *get_bag();
 /* 
  * apply an artifact
  */
-
-apply()
+void
+apply(void)
 {
 	register struct linked_list *item;
 	register struct object *obj;
@@ -45,7 +47,7 @@ apply()
 	    if (chance < 60)
 		do_minor(obj);
 	    else if (chance < 80)
-		do_major(obj);
+		do_major();
 	    else
 		obj->art_stats.ar_flags |= ISACTIVE;
 	}
@@ -82,8 +84,7 @@ apply()
  */
 
 bool
-possessed(artifact)
-int artifact;
+possessed(int artifact)
 {
 	if ((picked_artifact >> artifact) & 1) 
 	   return TRUE;
@@ -96,8 +97,7 @@ int artifact;
  */
 
 bool
-is_carrying(artifact)
-int artifact;
+is_carrying(int artifact)
 {
 	if ((has_artifact >> artifact) & 1) 
 	   return TRUE;
@@ -109,7 +109,7 @@ int artifact;
  * is it time to make a new artifact?
  */
 bool
-make_artifact()
+make_artifact(void)
 {
 	int i;
 
@@ -127,9 +127,7 @@ make_artifact()
  * make a specified artifact
  */
 struct object *
-new_artifact(which, cur)
-int which;
-register struct object *cur;
+new_artifact(int which, struct object *cur)
 {
 	if (which >= MAXARTIFACT) {
 	    debug("Bad artifact %d.  Random one created.", which);
@@ -142,7 +140,8 @@ register struct object *cur;
 	}
 	debug("Artifact number: %d.", which);
 	cur->o_hplus = cur->o_dplus = 0;
-	cur->o_damage = cur->o_hurldmg = "0d0";
+	strcpy(cur->o_damage, "0d0");
+	strcpy(cur->o_hurldmg, "0d0");
 	cur->o_ac = 11;
 	cur->o_mark[0] = '\0';
 	cur->o_type = ARTIFACT;
@@ -163,8 +162,8 @@ register struct object *cur;
 /* 
  * do_minor: side effects and minor malevolent effects of artifacts
  */
-do_minor(tr)
-struct object *tr;
+void
+do_minor(struct object *tr)
 {
     register int which;
 
@@ -281,7 +280,7 @@ struct object *tr;
 		    fuse(un_itch, 0, roll(4,6), AFTER);
 		}
 		else 
-		    lengthen(un_itch, 0, roll(4,6), AFTER);
+		    lengthen(un_itch, roll(4,6));
 	when 21:
 		if (off(player, ISBLIND))
 		   msg("Your skin begins to flake and peel.");
@@ -601,8 +600,8 @@ struct object *tr;
 /* 
  * do_major: major malevolent effects
  */
-do_major(tr)
-struct object *tr;
+void
+do_major(void)
 {
     register int which;
 
@@ -688,13 +687,13 @@ struct object *tr;
 		    traps[ntraps].tr_show = FIRETRAP;
 		    traps[ntraps].tr_pos.x = fires.x;
 		    traps[ntraps].tr_pos.y = fires.y;
-		    if ((rp == roomin(&hero)) != NULL)
+		    if ((rp = roomin(&hero)) != NULL)
 			rp->r_flags &= ~ISDARK;
 		}
 	}
 	when 8: {
 		register struct linked_list *item;
-		register struct object *obj;
+		register struct object *obj = NULL;
 
 		if (cur_weapon == NULL) {
 		    msg("You feel your hands tingle a moment.");
@@ -717,7 +716,7 @@ struct object *tr;
 	}
 	when 9: {
 		register struct linked_list *item;
-		register struct object *obj;
+		register struct object *obj = NULL;
 
 		if (cur_armor == NULL) {
 		    msg("Your body tingles a moment.");
@@ -768,7 +767,8 @@ struct object *tr;
 /*
  * do_phial: handle powers of the Phial of Galadriel
  */
-do_phial()
+void
+do_phial(void)
 {
     register int which;
 
@@ -808,7 +808,7 @@ do_phial()
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     else
 	msg("Your attempt is successsful.");
@@ -825,7 +825,8 @@ do_phial()
 /*
  * do_palantir: handle powers of the Palantir of Might
  */
-do_palantir()
+void
+do_palantir(void)
 {
     register int which, limit;
 
@@ -877,7 +878,7 @@ do_palantir()
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     else
 	msg("Your attempt is successful.");
@@ -896,7 +897,8 @@ do_palantir()
 /*
  * do_silmaril: handle powers of the Silamril of Ea
  */
-do_silmaril()
+void
+do_silmaril(void)
 {
     register int which;
 
@@ -937,7 +939,7 @@ do_silmaril()
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     else
 	msg("Your attempt is successful.");
@@ -956,7 +958,8 @@ do_silmaril()
 /*
  * do_amulet: handle powers of the Amulet of Yendor
  */
-do_amulet()
+void
+do_amulet(void)
 {
     register int which, limit;
 
@@ -1000,7 +1003,7 @@ do_amulet()
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     else
 	msg("Your attempt is successful.");
@@ -1071,8 +1074,8 @@ do_amulet()
  * do_bag: handle powers of the Magic Purse of Yendor
  * as a bag of holding
  */
-do_bag(obj)
-struct object *obj;
+void
+do_bag(struct object *obj)
 {
     register int which, limit;
 
@@ -1120,7 +1123,7 @@ struct object *obj;
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     else
 	msg("Your attempt is successful.");
@@ -1154,7 +1157,8 @@ struct object *obj;
 /*
  * do_sceptre: handle powers of the Sceptre of Might
  */
-do_sceptre()
+void
+do_sceptre(void)
 {
     register int which, limit;
 
@@ -1209,7 +1213,7 @@ do_sceptre()
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     else
 	msg("Your attempt is successful.");
@@ -1254,7 +1258,8 @@ do_sceptre()
 /*
  * do_wand: handle powers of the Wand of Orcus
  */
-do_wand()
+void
+do_wand(void)
 {
     register int which, i;
 
@@ -1297,7 +1302,7 @@ do_wand()
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     else
 	msg("Your attempt is successful.");
@@ -1325,7 +1330,8 @@ do_wand()
 /*
  * do_crown: handle powers of the Crown of Might
  */
-do_crown()
+void
+do_crown(void)
 {
     register int which, limit;
 
@@ -1384,7 +1390,7 @@ do_crown()
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     else
 	msg("Your attempt is successful.");
@@ -1440,7 +1446,7 @@ do_crown()
 	when 6: 
 		if (on(player, POWERINTEL)) {
 		    pstats.s_intel = max(pstats.s_intel - 10, 
-				3 + ring_value(R_ADDINTEL));
+				3 + (short) ring_value(R_ADDINTEL));
 		    turn_off(player, POWERINTEL);
 		    msg("You feel less intelligent now.");
 		}
@@ -1449,7 +1455,7 @@ do_crown()
 	when 7: 
 		if (on(player, POWERWISDOM)) {
 		    pstats.s_wisdom = max(pstats.s_wisdom - 10,
-				3 + ring_value(R_ADDWISDOM));
+				3 + (short) ring_value(R_ADDWISDOM));
 		    turn_off(player, POWERWISDOM);
 		    msg("You feel less wise now.");
 		}
@@ -1484,11 +1490,11 @@ do_crown()
  * add_bag:
  *	move an object from the bag to the bag of holding
  */
-add_bag(bag)
-register struct linked_list **bag;
+void
+add_bag(struct linked_list **bag)
 {
-    register struct linked_list *ip, *lp;
-    register struct object *obj, *op;
+    register struct linked_list *ip, *lp = NULL;
+    register struct object *obj, *op = NULL;
     struct linked_list *item;
     bool exact;
 
@@ -1583,7 +1589,7 @@ register struct linked_list **bag;
     }
 added:
     obj = (struct object *) ldata(item);
-    msg("Added %s (%c).", inv_name(obj, !terse), bag_char(obj,bag));
+    msg("Added %s (%c).", inv_name(obj, !terse), (char) bag_char(obj,*bag));
     return;
 }
 
@@ -1592,10 +1598,9 @@ added:
  *	pick something out of bag
  */
 struct linked_list *
-get_bag(bag)
-register struct linked_list **bag;
+get_bag(struct linked_list **bag)
 {
-    reg struct linked_list *obj, *pit, *savepit;
+    reg struct linked_list *obj, *pit;
     struct object *pob;
     reg char ch, och, anr;
     int cnt;
@@ -1633,7 +1638,7 @@ register struct linked_list **bag;
 	    do {
 		ch = readchar();
 		if (isupper(ch))
-		    ch = tolower(ch);
+		    ch = (char) tolower(ch);
 		if (isalpha(ch) || ch == ESCAPE)
 		    anr = TRUE; 
 	    } while(!anr);		/* do till we got it right */
@@ -1660,8 +1665,8 @@ register struct linked_list **bag;
  * bag_inventory:
  *	list what is in the bag
  */
-bag_inventory(list)
-register struct linked_list *list;
+void
+bag_inventory(struct linked_list *list)
 {
     register struct object *obj;
     register char ch;
@@ -1694,14 +1699,13 @@ register struct linked_list *list;
     }
     mvwaddstr(hw, LINES-1, 0, spacemsg);
     draw(hw);
-    wait_for(' ');
+    wait_for(hw, ' ');
     clearok(cw, TRUE);
     touchwin(cw);
 }
 
-bag_char(obj,bag)
-register struct object *obj;
-register struct linked_list *bag;
+int
+bag_char(struct object *obj, struct linked_list *bag)
 {
     register struct linked_list *item;
     register char c;
@@ -1713,10 +1717,12 @@ register struct linked_list *bag;
 	else
 	    c++;
     msg("Help! Item not in bag!");
+
+	return(0);
 }
 
-bagletter(item)
-struct linked_list *item;
+void
+bagletter(struct linked_list *item)
 {
 	if (item != NULL)
 		if (bag_index > bag_letters && islower(bag_index[-1]))
@@ -1725,8 +1731,8 @@ struct linked_list *item;
 			item->l_letter = '?';
 }
 
-delbagletter(item)
-struct linked_list *item;
+void
+delbagletter(struct linked_list *item)
 {
 	if (item != NULL && islower(item->l_letter))
 		if (bag_index < bag_end)

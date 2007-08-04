@@ -3,6 +3,7 @@
  *
  */
 
+#include <stdlib.h>
 #include <ctype.h>
 #include "curses.h"
 #include "rogue.h"
@@ -16,7 +17,8 @@ coord ch_ret;				/* Where chasing takes you */
  *	Make all the running monsters move.
  */
 
-runners()
+void
+runners(void)
 {
     register struct linked_list *item, *nitem;
     register struct thing *tp;
@@ -41,9 +43,9 @@ runners()
 	    monst_dead = FALSE; /* Indicate that this monster is alive */
 
 	    /* Should monster run away? */
-	    flee = on(*tp, ISFLEE) ||
+	    flee = (bool)(on(*tp, ISFLEE) ||
 		((tp->t_dest == &hero) && on(player, ISINWALL) &&
-		 off(*tp, CANINWALL));
+		 off(*tp, CANINWALL)));
 
 	    if (off(*tp, ISSLOW) || tp->t_turn) {
 		doctor(tp);
@@ -65,10 +67,8 @@ runners()
  * do_chase:
  *	Make one thing chase another.
  */
-
-do_chase(th, flee)
-register struct thing *th;
-register bool flee;
+void
+do_chase(struct thing *th, bool flee)
 {
     register struct room *rer, *ree,	/* room of chaser, room of chasee */
 			*old_room,	/* old room of monster */
@@ -103,8 +103,8 @@ register bool flee;
      * Note:  We don't bother with doors in mazes.
      */
     if (levtype != MAZELEV && rer != NULL && off(*th, CANINWALL)) {
-	if (flee) rundoor = (rer == ree);
-	else rundoor = (rer != ree);
+	if (flee) rundoor = (bool)(rer == ree);
+	else rundoor = (bool)(rer != ree);
     }
     else rundoor = FALSE;
 
@@ -139,7 +139,7 @@ register bool flee;
 		    /* Maximize distance if fleeing, otherwise minimize it */
 		    if ((flee && (dist > maxdist)) ||
 			(!flee && (dist < mindist))) {
-			th->t_doorgoal = i;	/* Use this door */
+			th->t_doorgoal = (short) i;	/* Use this door */
 			this = exit;
 			mindist = maxdist = dist;
 		    }
@@ -151,7 +151,7 @@ register bool flee;
 	if (dist == MININT) {
 	    /* If we were on a door, go ahead and use it */
 	    if (last_door != -1) {
-		th->t_doorgoal = last_door;
+		th->t_doorgoal = (short) last_door;
 		this = th->t_oldpos;
 		dist = 0;	/* Indicate that we found a door */
 	    }
@@ -204,7 +204,7 @@ register bool flee;
     }
 
     mvwaddch(cw, th->t_pos.y, th->t_pos.x, th->t_oldch);
-    sch = mvwinch(cw, ch_ret.y, ch_ret.x);
+    sch = CCHAR( mvwinch(cw, ch_ret.y, ch_ret.x) );
 
     /* Get old and new room of monster */
     old_room=roomin(&th->t_pos);
@@ -260,7 +260,7 @@ register bool flee;
     th->t_pos = ch_ret;		/* Mark the monster's new position */
 
     /* If the monster is on a trap, trap it */
-    sch = mvinch(ch_ret.y, ch_ret.x);
+    sch = CCHAR( mvinch(ch_ret.y, ch_ret.x) );
     if (isatrap(sch)) {
 	debug("Monster trapped by %c.", sch);
 	if (cansee(ch_ret.y, ch_ret.x)) th->t_oldch = sch;
@@ -280,10 +280,8 @@ register bool flee;
  *	Set a mosnter running after something
  *	or stop it from running (for when it dies)
  */
-
-runto(runner, spot)
-register coord *runner;
-coord *spot;
+void
+runto(coord *runner, coord *spot)
 {
     register struct linked_list *item;
     register struct thing *tp;
@@ -310,18 +308,18 @@ coord *spot;
  *	chasee(ee).  Returns TRUE if we want to keep on chasing later
  *	FALSE if we reach the goal.
  */
-
-chase(tp, ee, flee)
-struct thing *tp;
-coord *ee;
-register bool flee;
+int
+chase(struct thing *tp, coord *ee, bool flee)
 {
     register int x, y;
     register int dist, thisdist, monst_dist = MAXINT;
-    register struct linked_list *item, *weapon;
+    register struct linked_list *weapon;
     register coord *er = &tp->t_pos, *shoot_dir;
     register char ch, mch;
     register bool next_player = FALSE;
+
+	shoot_dir = can_shoot(er, ee);
+    weapon = get_hurl(tp);
 
     /*
      * If the thing is confused, let it move randomly. Invisible
@@ -348,7 +346,7 @@ register bool flee;
     }
 
     /* If we can breathe, we may do so */
-    else if (on(*tp, CANBREATHE) && (shoot_dir = can_shoot(er, ee)) &&
+    else if (on(*tp, CANBREATHE) && (shoot_dir) &&
 	     (rnd(100) < 67) &&
 	     (DISTANCE(er->y, er->x, ee->y, ee->x) < BOLT_LENGTH*BOLT_LENGTH)) {
 		register short chance;
@@ -360,7 +358,7 @@ register bool flee;
 			turn_off(*tp, CANBRANDOM);
 
 		    /* Select type of breath */
-		    chance = rnd(100);
+		    chance = (short) rnd(100);
 		    if (chance < 11) breath = "acid";
 		    else if (chance < 22) breath = "flame";
 		    else if (chance < 33) breath = "lightning bolt";
@@ -449,8 +447,8 @@ register bool flee;
      */
     else if((off(*tp, ISFLEE) || rnd(DISTANCE(er->y,er->x,ee->y,ee->x)) > 2) && 
 	     on(*tp, CANSHOOT) &&
-	    (shoot_dir = can_shoot(er, ee)) &&
-	    (weapon = get_hurl(tp))) {
+	    (shoot_dir) &&
+	    (weapon)) {
 		missile(shoot_dir->y, shoot_dir->x, weapon, tp);
 		ch_ret = *er;
 		dist = DISTANCE(ch_ret.y, ch_ret.x, ee->y, ee->x);
@@ -503,7 +501,7 @@ register bool flee;
 		 * Don't look in our spot or where we were.
 		 */
 		if (!ce(tryp, *er) && !ce(tryp, tp->t_oldpos) &&
-		    isalpha(mch = mvwinch(mw, y, x))) {
+		    isalpha(mch = CCHAR( mvwinch(mw, y, x) ))) {
 		    register int test_dist;
 
 		    test_dist = DISTANCE(y, x, ee->y, ee->x);
@@ -518,7 +516,7 @@ register bool flee;
 
 		if (!diag_ok(er, &tryp, tp))
 		    continue;
-		ch = mvwinch(cw, y, x);	/* Screen character */
+		ch = CCHAR( mvwinch(cw, y, x) );	/* Screen character */
 		if (on(*tp, ISFLEE) && (ch == PLAYER)) next_player = TRUE;
 
 		/* Stepping on player is NOT okay if we are fleeing */
@@ -598,7 +596,7 @@ register bool flee;
     dist = DISTANCE(ch_ret.y, ch_ret.x, ee->y, ee->x);
 
     /* Mark monsters in a wall */
-    if (isrock(mvinch(ch_ret.y, ch_ret.x))) 
+    if (isrock(CCHAR( mvinch(ch_ret.y, ch_ret.x) ))) 
 	turn_on(*tp, ISINWALL);
     else 
 	turn_off(*tp, ISINWALL);
@@ -618,8 +616,7 @@ register bool flee;
  */
 
 struct room *
-roomin(cp)
-register coord *cp;
+roomin(coord *cp)
 {
     register struct room *rp;
 
@@ -636,9 +633,7 @@ register coord *cp;
  */
 
 struct linked_list *
-find_mons(y, x)
-register int y;
-register int x;
+find_mons(int y, int x)
 {
     register struct linked_list *item;
     register struct thing *th;
@@ -656,10 +651,8 @@ register int x;
  * diag_ok:
  *	Check to see if the move is legal if it is diagonal
  */
-
-diag_ok(sp, ep, flgptr)
-register coord *sp, *ep;
-struct thing *flgptr;
+int
+diag_ok(coord *sp, coord *ep, struct thing *flgptr)
 {
     if (ep->x == sp->x || ep->y == sp->y)
 	return TRUE;
@@ -671,9 +664,8 @@ struct thing *flgptr;
  * cansee:
  *	returns true if the hero can see a certain coordinate.
  */
-
-cansee(y, x)
-register int y, x;
+int
+cansee(int y, int x)
 {
     register struct room *rer;
     coord tp;
@@ -700,11 +692,10 @@ register int y, x;
  */
 
 coord *
-can_shoot(er, ee)
-register coord *er, *ee;
+can_shoot(coord *er, coord *ee)
 {
     static coord shoot_dir;
-    register int ery, erx, eey, eex, dy, dx;
+    register int ery, erx, eey, eex;
 
     /* Make sure we are chasing the player */
     if (!ce((*ee), hero)) return(NULL);
@@ -736,9 +727,7 @@ register coord *er, *ee;
  */
 
 bool
-straight_shot(ery, erx, eey, eex, shooting)
-register int ery, erx, eey, eex;
-register coord *shooting;
+straight_shot(int ery, int erx, int eey, int eex, coord *shooting)
 {
     register int dy, dx;	/* Deltas */
     char ch;
@@ -785,8 +774,7 @@ register coord *shooting;
 /* Get_hurl returns the weapon that the monster will "throw" if he has one */
 
 struct linked_list *
-get_hurl(tp)
-register struct thing *tp;
+get_hurl(struct thing *tp)
 {
     static struct linked_list *arrow, *bolt, *rock, *silverarrow, *fbbolt;
     register struct linked_list *pitem;
@@ -840,11 +828,9 @@ register struct thing *tp;
  */
 
 bool
-can_blink(tp)
-register struct thing *tp;
+can_blink(struct thing *tp)
 {
     register short y, x, index=9;
-    struct linked_list *item;
     coord tryp;	/* To hold the coordinates for use in diag_ok */
     bool spots[9], found_one=FALSE;
 
@@ -863,8 +849,8 @@ register struct thing *tp;
     } while (index > 0);
 
     /* Find a suitable spot next to the player */
-    for (y=hero.y-1; y<hero.y+2; y++)
-	for (x=hero.x-1; x<hero.x+2; x++, index++) {
+    for (y=(short)hero.y-1; y<hero.y+2; y++)
+	for (x=(short)hero.x-1; x<hero.x+2; x++, index++) {
 	    /* Make sure x coordinate is in range and that we are
 	     * not at the player's position
 	     */
@@ -888,17 +874,17 @@ register struct thing *tp;
     /* If we found one, go to it */
     if (found_one) {
 	/* Find a legal spot */
-	while (spots[index=rnd(9)] == FALSE) continue;
+	while (spots[index=(short)rnd(9)] == FALSE) continue;
 
 	/* Get the coordinates */
-	y = hero.y + (index/3) - 1;
-	x = hero.x + (index % 3) - 1;
+	y = (short)hero.y + (index/3) - 1;
+	x = (short)hero.x + (index % 3) - 1;
 
 	/* Move the monster from the old space */
 	mvwaddch(cw, tp->t_pos.y, tp->t_pos.x, tp->t_oldch);
 
 	/* Move it to the new space */
-	tp->t_oldch = mvwinch(cw, y, x);
+	tp->t_oldch = CCHAR( mvwinch(cw, y, x) );
 
 	if (cansee(y, x) &&
 	    off(*tp, ISINWALL) &&

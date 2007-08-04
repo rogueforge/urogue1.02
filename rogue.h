@@ -2,7 +2,20 @@
  * Rogue definitions and variable declarations
  *
  */
-#include "../tunable.h"
+#include "tunable.h"
+#include "mdport.h"
+
+#define reg	register	/* register abbr.	*/
+#define NOOP(x) (x += 0)
+#define CCHAR(x) ( (char) (x & A_CHARTEXT) )
+
+#define MAXDAEMONS 60
+
+#define NCOLORS         32
+#define NSTONES         35
+#define NWOOD           24
+#define NMETAL          15
+#define NSYLLS          159
 
 /*
  * Maximum number of different things
@@ -106,7 +119,7 @@
 #define inroom(rp, cp) (\
     (cp)->x <= (rp)->r_pos.x + ((rp)->r_max.x - 1) && (rp)->r_pos.x <= (cp)->x \
  && (cp)->y <= (rp)->r_pos.y + ((rp)->r_max.y - 1) && (rp)->r_pos.y <= (cp)->y)
-#define winat(y, x) (mvwinch(mw, y, x)==' '?mvwinch(stdscr, y, x):winch(mw))
+#define winat(y, x) (mvwinch(mw, y, x)==' '?(char)(mvwinch(stdscr, y, x)&A_CHARTEXT):(char)(winch(mw)&A_CHARTEXT))
 #define debug if (wizard) msg
 #define RN (((seed = seed*11109+13849) & 0x7fff) >> 1)
 #define unc(cp) (cp).y, (cp).x
@@ -126,8 +139,10 @@
 #define attach(a, b) _attach(&a, b)
 #define detach(a, b) _detach(&a, b)
 #define free_list(a) _free_list(&a)
+#ifndef max
 #define max(a, b) ((a) > (b) ? (a) : (b))
 #define min(a, b) ((a) < (b) ? (a) : (b))
+#endif
 #define on(thing, flag) \
     (((thing).t_flags[(flag >> FLAGSHIFT) & FLAGINDEX] & flag) != 0)
 #define off(thing, flag) \
@@ -137,10 +152,10 @@
 #define turn_off(thing, flag) \
     ((thing).t_flags[(flag >> FLAGSHIFT) & FLAGINDEX] &= ~flag)
 #ifndef	CTRL
-#define CTRL(ch) ('ch' & 037)
+#define CTRL(ch) (ch & 037)
 #endif
 #define ALLOC(x) malloc((unsigned int) x)
-#define FREE(x) cfree((char *) x)
+#define FREE(x) free((char *) x)
 #define	EQSTR(a, b, c)	(strncmp(a, b, c) == 0)
 #define GOLDCALC (rnd(50 + 10 * level) + 2)
 #define ISRING(h, r) (cur_ring[h] != NULL && cur_ring[h]->o_which == r)
@@ -154,9 +169,6 @@
 #define isrock(ch) ((ch == WALL) || (ch == '-') || (ch == '|'))
 #define is_stealth(tp) \
     (rnd(25) < (tp)->t_stats.s_dext || (tp == &player && ISWEARING(R_STEALTH)))
-#ifdef	TCFLSH
-#define flushout() ioctl(_tty_ch,TCFLSH,0)
-#endif
 #define mi_wght mi_worth
 
 /*
@@ -665,6 +677,13 @@
  * Now we define the structures and types
  */
 
+struct delayed_action {
+	int d_type;
+	void (*d_func)();
+	void *d_arg;
+	int d_time;
+};
+
 /*
  * level types
  */
@@ -720,7 +739,7 @@ struct magic_item {
 struct room {
     coord r_pos;			/* Upper left corner */
     coord r_max;			/* Size of room */
-    long r_flags;			/* Info about the room */
+    unsigned int r_flags;			/* Info about the room */
     short r_fires;			/* Number of fires in room */
     int r_nexits;			/* Number of exits */
     coord r_exit[MAXDOORS];		/* Where the exits are */
@@ -744,11 +763,11 @@ struct init_artifact {
  * Artifact attributes
  */
 struct artifact {
-	long ar_flags;		/* general flags */
-	long ar_rings;		/* ring effects flags */
-	long ar_potions;	/* potion effects flags */
-	long ar_scrolls;	/* scroll effects flags */
-	long ar_wands;		/* wand effects flags */
+	unsigned int ar_flags;		/* general flags */
+	unsigned int ar_rings;		/* ring effects flags */
+	unsigned int ar_potions;	/* potion effects flags */
+	unsigned int ar_scrolls;	/* scroll effects flags */
+	unsigned int ar_wands;		/* wand effects flags */
 	struct linked_list *t_art; /* linked list pointer */
 };
 
@@ -759,7 +778,7 @@ struct trap {
     char tr_type;			/* What kind of trap */
     char tr_show;			/* Where disguised trap looks like */
     coord tr_pos;			/* Where trap is */
-    long tr_flags;			/* Info about trap (i.e. ISFOUND) */
+    unsigned int tr_flags;			/* Info about trap (i.e. ISFOUND) */
 };
 
 /*
@@ -772,13 +791,13 @@ struct stats {
     short s_dext;			/* Dexterity */
     short s_const;			/* Constitution */
     short s_charisma;			/* Charisma */
-    unsigned long s_exp;		/* Experience */
+    unsigned int s_exp;		/* Experience */
     int s_lvl;				/* Level of mastery */
     int s_arm;				/* Armor class */
     int s_hpt;				/* Hit points */
     int s_pack;				/* current weight of his pack */
     int s_carry;			/* max weight he can carry */
-    char *s_dmg;			/* String describing damage done */
+    char s_dmg[30];			/* String describing damage done */
 };
 
 /*
@@ -810,10 +829,11 @@ struct thing {
     coord t_pos;			/* Position */
     coord t_oldpos;			/* Last position */
     coord *t_dest;			/* Where it is running to */
-    unsigned long t_flags[4];		/* State word */
+    unsigned int t_flags[4];		/* State word */
     struct linked_list *t_pack;		/* What the thing is carrying */
     struct stats t_stats;		/* Physical description */
     struct stats maxstats;		/* maximum(or initial) stats */
+	int t_reserved;
 };
 
 /*
@@ -842,14 +862,14 @@ struct object {
     coord o_pos;			/* Where it lives on the screen */
     char *o_text;			/* What it says if you read it */
     char o_launch;			/* What you need to launch it */
-    char *o_damage;			/* Damage if used like sword */
-    char *o_hurldmg;			/* Damage if thrown */
+    char o_damage[8];			/* Damage if used like sword */
+    char o_hurldmg[8];			/* Damage if thrown */
     int o_count;			/* Count for plural objects */
     int o_which;			/* Which object of a type it is */
     int o_hplus;			/* Plusses to hit */
     int o_dplus;			/* Plusses to damage */
     int o_ac;				/* Armor class */
-    long o_flags;			/* Information about objects */
+    unsigned int o_flags;			/* Information about objects */
     int o_group;			/* Group number for this object */
     int o_weight;			/* weight of this object */
     char o_mark[MARKLEN];		/* Mark the specific object */
@@ -899,53 +919,359 @@ struct  real_pass {
 	char	rp_pkey[2];
 } ;
 
-struct linked_list *find_mons(), *find_obj(), *get_item(), *new_item();
-struct linked_list *new_thing(), *wake_monster(), *get_hurl(), *spec_item();
+void waste_time(void); /* armor.c */
+void wear(void);
+void take_off(void);
 
-struct object *wield_weap();
+struct object *new_artifact(int which, struct object *cur); /* artifact.c */
+bool make_artifact(void);
+void apply(void);
+bool possessed(int artifact);
+void do_minor(struct object *tr);
+void do_major();
+void do_phial(void);
+void do_palantir(void);
+void do_silmaril(void);
+void do_amulet(void);
+void do_bag(struct object *obj);
+void do_sceptre(void);
+void do_wand(void);
+void do_crown(void);
+void add_bag(struct linked_list **bag);
+struct linked_list *get_bag(struct linked_list **bag);
+void bag_inventory(struct linked_list *list);
+int bag_char(struct object *obj, struct linked_list *bag);
+void bagletter(struct linked_list *item);
+void delbagletter(struct linked_list *item);
+bool is_carrying(int artifact);
 
-#ifndef	unctrl
-char *malloc(), *getenv(), *unctrl(), *tr_name(), *new(), *sprintf();
-#else
-char *malloc(), *getenv(), *tr_name(), *new(), *sprintf();
-#endif
-char *vowelstr(), *inv_name(), *strcpy(), *strcat(), *sbrk(), *brk();
-char *ctime(), *num(), *ring_num(), *blesscurse(), *typ_name();
+int cansee(int y, int x); /* chase.c */
+void runto(coord *runner, coord *spot);
+int diag_ok(coord *sp, coord *ep, struct thing *flgptr);
+struct room *roomin(coord *cp);
+struct linked_list *find_mons(int y, int x);
+void runners(void);
+bool can_blink(struct thing *tp);
+coord *can_shoot(coord *er, coord *ee);
+struct linked_list *get_hurl(struct thing *tp);
+bool straight_shot(int ery, int erx, int eey, int eex, coord *shooting);
+void do_chase(struct thing *th, bool flee);
+int chase(struct thing *tp, coord *ee, bool flee);
 
-struct room *roomin();
+void quit(int sig); /* command.c */
+void command(void);
+void call(bool mark);
+void shell(void);
+void d_level(void);
+void u_level(void);
+void help(void);
+void identify(void);
+void search(bool is_thief);
 
-coord *rndmove(), *can_shoot();
+void extinguish(void (*func)()); /* daemon.c */
+struct delayed_action *find_slot(void (*func)());
+void lengthen(void (*func)(), int xtime);
+void fuse(void (*func)(), void *arg, int time, int type);
+void start_daemon(void (*func)(), void *arg, int type);
+void kill_daemon(void (*func)());
+void do_daemons(int flag);
+void do_fuses(int flag);
+void activity();
 
-short randmonster(), id_monst();
+void unsee(void); /* daemons.c */
+void unconfuse(void);
+void unscent(void);
+void sight(void);
+void res_strength(void);
+void nohaste(void);
+void noslow(void);
+void suffocate(void);
+void stomach(void);
+void cure_disease(void);
+void un_itch(void);
+void appear(void);
+void unelectrify(void);
+void unshero(void);
+void unbhero(void);
+void unxray(void);
+void undisguise(void);
+void shero(void);
+void unphase(void);
+void unclrhead(void);
+void unstink(void);
+void hear(void);
+void unhear(void);
+void scent(void);
+void rollwand(void);
+void swander(void);
+void doctor(struct thing *tp);
 
-int	auto_save(), quit(), endit(), nohaste(), res_strength(), doctor(), 
-	runners(), swander(), tstp(), unconfuse(), unsee(), unclrhead(), 
-	unphase(), noslow(), rollwand(), stomach(), sight(), unstink(), 
-	suffocate(), cure_disease(), un_itch(), appear(), 
-	unscent(), scent(), hear(), unhear(),
-	unelectrify(), unshero(), unbhero(), unxray(), unbreathe(),
-	undisguise(), shero(), listen();
+void updpack(int getmax); /* encumb.c */
+int itemweight(struct object *wh);
+int totalenc(void);
+int hitweight(void);
+int packweight(void);
+int playenc(void);
+void wghtchk(void);
 
-bool	blue_light(), can_blink(), creat_mons(), shoot_bolt(), add_pack(),
-	straight_shot(), maze_view(), is_carrying(), possessed();
+int fight(coord *mp, struct object *weap, bool thrown); /* fight.c */
+int attack(struct thing *mp, struct object *weapon, bool thrown);
+int save_throw(int which, struct thing *tp);
+void killed(struct linked_list *item, bool pr, bool points);
+int save(int which);
+int is_magic(struct object *obj);
+void raise_level(void);
+void check_level(void);
+int swing(short class, int at_lvl, int op_arm, int wplus);
+void remove_monster(coord *mp, struct linked_list *item);
+struct object *wield_weap(struct object *weapon, struct thing *mp);
+void m_thunk(struct object *weap, char *mname);
+void bounce(struct object *weap, char *mname);
+void m_bounce(struct object *weap, char *mname);
+void do_fight(int y, int x, int tothedeath);
+int roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, bool hurl, struct object *cur_weapon);
+int hung_dam(void);
+void hit(char *er, char *ee);
+void miss(char *er, char *ee);
+int dext_plus(int dexterity);
+int dext_prot(int dexterity);
+int str_plus(short str);
+int add_dam(short str);
+void thunk(struct object *weap, char *mname);
+char *prname(char *who, bool upper);
 
-void	byebye();
+int geta_player(void); /* get_play.c */
+int puta_player(int arm, int wpt, int hpadd, int dmadd);
 
-int checkout();
+void init_things(void); /* init.c */
+void init_fd(void);
+void init_colors(void);
+void init_names(void);
+void init_stones(void);
+void init_materials(void);
+void badcheck(char *name, struct magic_item *magic, int bound);
+void init_player(void);
 
-long lseek();
+void doadd(char *fmt, va_list ap); /* io.c */
+void msg(char *fmt, ...);
+void addmsg(char *fmt, ...);
+void endmsg(void);
+char readchar(void);
+void restscr(WINDOW *scr);
+void wait_for(WINDOW *win, char ch);
+int shoot_ok(int ch);
+void status(bool display);
+int step_ok(int y, int x, int can_on_monst, struct thing *flgptr);
+void dbotline(WINDOW *scr,char *message);
+void show_win(WINDOW *scr, char *message);
+void ministat(void);
 
-struct trap *trap_at();
+void _detach(struct linked_list **list, struct linked_list *item); /* list.c */
+void _attach(struct linked_list **list, struct linked_list *item);
+void _free_list(struct linked_list **ptr);
+void discard(struct linked_list *item);
+struct linked_list *new_item(int size);
+char *new(int size);
+struct linked_list *creat_item(void);
 
-extern struct h_list helpstr[];
+
+int rnd(int range); /* main.c */
+int roll(int number, int sides);
+int makesure(void);
+void setup(void);
+void playit(void);
+void fatal(char *s);
+void areuok(char *file);
+int author(void);
+int too_much(void);
+int holiday(void);
+int ucount(void);
+void endit(void);
+void checkout(void);
+void chmsg(char *fmt, ...);
+void loadav(double *avg);
+
+void do_maze(void); /* maze.c */
+bool maze_view(int y, int x);
+char *moffset(int y, int x);
+char *foffset(int y, int x);
+int findcells(int y, int x);
+void rmwall(int newy, int newx, int oldy, int oldx);
+void crankout(void);
+void draw_maze(void);
+ 
+int is_current(struct object *obj); /* misc.c */
+void chg_str(int amt, bool both, bool lost);
+void chg_dext(int amt, bool both, bool lost);
+void aggravate(void);
+void look(bool wakeup);
+void add_haste(bool blessed);
+int get_dir(void);
+char *tr_name(char ch);
+int secretdoor(int y, int x);
+struct linked_list *find_obj(int y, int x);
+void eat(void);
+char *vowelstr(char *str);
+void listenfor(void);
+
+void new_monster(struct linked_list *item, short type, coord *cp, bool max_monster); /* monsters.c */
+void check_residue(struct thing *tp);
+void genocide(void);
+int randmonster(bool wander, bool no_unique);
+void wanderer(void);
+struct linked_list *wake_monster(int y, int x);
+short id_monst(char monster);
+void sell(struct thing *tp);
+
+void light(coord *cp); /* move.c */
+char show(int y, int x);
+bool blue_light(bool blessed, bool cursed);
+void do_run(char ch);
+void corr_move(int dy, int dx);
+void do_move(int dy, int dx);
+char be_trapped(struct thing *th, coord *tc);
+void dip_it(void);
+coord *rndmove(struct thing *who);
+int isatrap(char ch);
+struct trap *trap_at(int y, int x);
+void set_trap(struct thing *tp, int y, int x);
+
+int rnd_room(void); /* new_level.c */
+void new_level(LEVTYPE ltype);
+void put_things(LEVTYPE ltype);
+void do_throne(void);
+
+int get_str(char *opt, WINDOW *win); /* options.c */
+void option(void);
+void put_bool(void *b, WINDOW *win);
+void put_str(void *str, WINDOW *win);
+int get_bool(void *vp, WINDOW *win);
+int get_abil(void *vp, WINDOW *win);
+void parse_opts(char *str);
+void strucpy(char *s1, char *s2, size_t len);
+void put_abil(void *ability, WINDOW *win);
+ 
+int freeletter(struct linked_list *item); /* pack.c */
+void idenpack(void);
+bool add_pack(struct linked_list *item, bool silent);
+int inventory(struct linked_list *list, int type);
+void pick_up(char ch);
+void picky_inven(void);
+struct linked_list *get_item(char *purpose, int type);
+void del_pack(struct linked_list *what);
+void cur_null(struct object *op);
+void getletter(struct linked_list *item);
+int pack_char(struct object *obj);
+void show_floor(void);
+  
+void do_passages(void); /* passages.c */
+void conn(int r1, int r2);
+void door(struct room *rm, coord *cp);
+ 
+int const_bonus(void); /* player.c */
+void gsense(void);
+void affect(void);
+void cast(void);
+void steal(void);
+int pray(void);
+   
+void quaff(int which, bool blessed); /* potions.c */
+void add_intelligence(bool cursed);
+void add_wisdom(bool cursed);
+void add_dexterity(bool cursed);
+void add_const(bool cursed);
+void add_strength(bool cursed);
+void lower_level(short who);
+void res_dexterity(void);
+void res_wisdom(void);
+void res_intelligence(void);
+ 
+int ring_value(int type); /* rings.c */
+void ring_on(void);
+int ring_eat(int hand);
+char *ring_num(struct object *obj);
+void ring_off(void);
+
+void death(short monst); /* rip.c */
+void byebye(int sig);
+void score(long amount, int flags, short monst);
+void showpack(char *howso);
+void total_winner(void);
+char *killname(short monst);
+
+void rnd_pos(struct room *rp, coord *cp); /* rooms.c */
+void draw_room(struct room *rp);
+void do_rooms(void);
+void vert(int cnt);
+void horiz(int cnt);
+
+int save_game(void); /* save.c */
+void auto_save(int sig);
+int save_file(FILE *savef);
+size_t encwrite (void *start, size_t size, FILE *outf);
+size_t encread (void *start, size_t size, FILE *infd);
+int restore(char *file, char **envp);
+int putword (int word, FILE *file);
+int getword (FILE *fd);
+
+void read_scroll(int which, bool blessed); /* scrolls.c */
+bool creat_mons(struct thing *person, short monster, bool report);
+int is_r_on(struct object *obj);
+
+int rs_save_file(FILE *savef); /* state.c */
+int rs_restore_file(FILE *inf);
+
+void fix_stick(struct object *cur); /* sticks.c */
+char *charge_str(struct object *obj);
+void do_zap(bool gotdir, int which, bool blessed);
+void drain(int ymin, int ymax, int xmin, int xmax);
+bool shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, short reason, char *name, int damage);
+
+int dropcheck(struct object *op); /* things.c */
+int drop(struct linked_list *item);
+char *inv_name(struct object *obj, bool drop);
+struct linked_list *spec_item(int type, int which, int hit, int damage);
+int pick_one(struct magic_item *magic, int nitems);
+int extras(void);
+char *blesscurse(int flags);
+struct linked_list *new_thing(void);
+
+void do_post(void); /* trader.c */
+int price_it(void);
+void buy_it(void);
+void sell_it(void);
+int open_market(void);
+char *typ_name(struct object *obj);
+int get_worth(struct object *obj);
+void trans_line(void);
+
+void fall(struct linked_list *item, bool pr); /* weapons.c */
+void init_weapon(struct object *weap, char type);
+void missile(int ydelta, int xdelta, struct linked_list *item, struct thing *tp);
+void do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp);
+int fallpos(coord *pos, coord *newpos, bool passages);
+int hit_monster(int y, int x, struct object *obj, struct thing *tp);
+void wield(void);
+char *num(int n1, int n2);
+
+void makemon(void); /* wizard.c */
+int getbless(void);
+int teleport(void);
+int passwd(void);
+void whatis(struct linked_list *what);
+void create_obj(bool which_item, int which_type, int cursed);
+
 /*
  * Now all the global variables
  */
-
+extern struct h_list helpstr[];
+extern FILE *fd_score;
 extern struct trap traps[];
 extern struct room rooms[];		/* One for each room -- A level */
 extern struct room *oldrp;		/* Roomin(&oldpos) */
 extern struct linked_list *mlist;	/* List of monsters on the level */
+extern struct linked_list *tlist;
+extern struct linked_list *dlist;
 extern struct thing player;		/* The rogue */
 extern struct thing *beast;		/* The last monster attacking */
 extern struct monster monsters[];	/* The initial monster states */
@@ -1027,6 +1353,7 @@ extern char home[];			/* User's home directory */
 extern WINDOW *cw;			/* Window that the player sees */
 extern WINDOW *hw;			/* Used for the help command */
 extern WINDOW *mw;			/* Used to store mosnters */
+extern WINDOW *msgw;
 extern bool pool_teleport;		/* just teleported from a pool */
 extern bool inwhgt;			/* true if from wghtchk() */
 extern bool running;			/* True if player is running */
@@ -1057,3 +1384,13 @@ extern char *spacemsg;
 extern char *morestr;
 extern char *retstr;
 extern LEVTYPE levtype;
+extern char *rainbow[NCOLORS];
+extern char *sylls[NSYLLS];
+extern char *stones[NSTONES];
+extern char *metal[NMETAL];
+extern char *wood[NWOOD];
+extern coord ch_ret;
+extern int demoncnt;
+extern struct delayed_action d_list[MAXDAEMONS];
+extern int between;
+extern char prbuf[2*LINELEN];

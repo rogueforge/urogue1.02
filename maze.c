@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "curses.h"
 #include "rogue.h"
   
@@ -8,18 +9,17 @@ struct cell {
 struct bordercells {
    int num_pos;		/* number of frontier cells next to you */
    struct cell conn[4];	/* the y,x position of above cell */
- } border;
+ } border_cells;
   
 char *frontier, *bits;
-int *moffset(), *foffset();
 int lines, cols;
-  
   
 /*
 * domaze:
 *Draw the maze on this level.
 */
-do_maze()
+void
+do_maze(void)
 {
   reg int i, least;
   reg struct room *rp;
@@ -44,7 +44,7 @@ do_maze()
   /*
    * add some gold to make it worth looking for 
    */
-  item = spec_item(GOLD, NULL, NULL, NULL);
+  item = spec_item(GOLD, 0, 0, 0);
   obj = OBJPTR(item);
   obj->o_count *= (rnd(10) + 1);		/* add in one large hunk */
   attach(lvl_obj, item);
@@ -54,7 +54,7 @@ do_maze()
   /*
    * add in some food to make sure he has enough
    */
-  item = spec_item(FOOD, NULL, NULL, NULL);
+  item = spec_item(FOOD, 0, 0, 0);
   obj = OBJPTR(item);
   attach(lvl_obj, item);
   rnd_pos(rp, &tp);
@@ -81,7 +81,7 @@ do_maze()
   		rnd_pos(rp, &tp);
   	} until(mvwinch(stdscr, tp.y, tp.x) == FLOOR);
  
-	new_monster(item, randmonster(FALSE, FALSE), &tp, FALSE);
+	new_monster(item, (short) randmonster(FALSE, FALSE), &tp, FALSE);
   	/*
   	 * See if we want to give it a treasure to carry around.
   	 */
@@ -92,9 +92,7 @@ do_maze()
 	 * If it carries gold, give it some
   	 */
   	if (on(*mp, CARRYGOLD)) {
-  		reg struct object *cur;
- 
-		item = spec_item(GOLD, NULL, NULL, NULL);
+		item = spec_item(GOLD, 0, 0, 0);
   		obj = OBJPTR(item);
   		obj->o_count = GOLDCALC + GOLDCALC + GOLDCALC;
   		obj->o_pos = mp->t_pos;
@@ -108,10 +106,11 @@ do_maze()
   * draw_maze:
 *Generate and draw the maze on the screen
 */
-draw_maze()
+void
+draw_maze(void)
  {
    reg int i, j, more;
-   reg int *ptr;
+   reg char *ptr;
  
      lines = (LINES - 3) / 2;
      cols = (COLS - 1) / 2;
@@ -145,8 +144,7 @@ draw_maze()
  *Calculate memory address for bits
  */
  char *
- moffset(y, x)
- int y, x;
+ moffset(int y, int x)
  {
   
 return (bits + (y * (COLS - 1)) + x);
@@ -157,8 +155,7 @@ return (bits + (y * (COLS - 1)) + x);
   *	Calculate memory address for frontier
   */
  char *
- foffset(y, x)
- int y, x;
+ foffset(int y, int x)
  {
   
 return (frontier + (y * cols) + x);
@@ -168,48 +165,48 @@ return (frontier + (y * cols) + x);
   * findcells:
   *	Figure out cells to open up 
   */
- findcells(y,x)
- reg int x, y;
+ int 
+ findcells(int y, int x)
  {
   reg int rtpos, i;
  
   *foffset(y, x) = FALSE;
-      border.num_pos = 0;
+      border_cells.num_pos = 0;
    if (y < lines - 1) {				/* look below */
   	if (*foffset(y + 1, x)) {
-  		border.conn[border.num_pos].y_pos = y + 1;
-  		border.conn[border.num_pos].x_pos = x;
-  		border.num_pos += 1;
+  		border_cells.conn[border_cells.num_pos].y_pos = y + 1;
+  		border_cells.conn[border_cells.num_pos].x_pos = x;
+  		border_cells.num_pos += 1;
   	}
   }
   if (y > 0) {					/* look above */
   	if (*foffset(y - 1, x)) {
-  		border.conn[border.num_pos].y_pos = y - 1;
-  		border.conn[border.num_pos].x_pos = x;
-  		border.num_pos += 1;
+  		border_cells.conn[border_cells.num_pos].y_pos = y - 1;
+  		border_cells.conn[border_cells.num_pos].x_pos = x;
+  		border_cells.num_pos += 1;
   
     }
   }
   if (x < cols - 1) {				/* look right */ if (*foffset(y, x + 1)) {
-  		border.conn[border.num_pos].y_pos = y;
-  		border.conn[border.num_pos].x_pos = x + 1;
-  		border.num_pos += 1;
+  		border_cells.conn[border_cells.num_pos].y_pos = y;
+  		border_cells.conn[border_cells.num_pos].x_pos = x + 1;
+  		border_cells.num_pos += 1;
   }
  }
  if (x > 0) {					/* look left */
  	if (*foffset(y, x - 1)) {
-  		border.conn[border.num_pos].y_pos = y;
-  		border.conn[border.num_pos].x_pos = x - 1;
-  		border.num_pos += 1;
+  		border_cells.conn[border_cells.num_pos].y_pos = y;
+  		border_cells.conn[border_cells.num_pos].x_pos = x - 1;
+  		border_cells.num_pos += 1;
  
 	}
   }
-  if (border.num_pos == 0)		/* no neighbors available */
+  if (border_cells.num_pos == 0)		/* no neighbors available */
   	return 0;
   else {
-  	i = rnd(border.num_pos);
-  	rtpos = border.num_pos - 1;
-  	rmwall(border.conn[i].y_pos, border.conn[i].x_pos, y, x);
+  	i = rnd(border_cells.num_pos);
+  	rtpos = border_cells.num_pos - 1;
+  	rmwall(border_cells.conn[i].y_pos, border_cells.conn[i].x_pos, y, x);
   	return rtpos;
   }
  }
@@ -218,8 +215,8 @@ return (frontier + (y * cols) + x);
   * rmwall:
   *	Removes appropriate walls from the maze
   */
-rmwall(newy, newx, oldy, oldx)
-int newy, newx, oldy, oldx;
+void
+rmwall(int newy, int newx, int oldy, int oldx)
  {
    reg int xdif,ydif;
   	
@@ -235,9 +232,10 @@ int newy, newx, oldy, oldx;
  * crankout:
  *	Does actual drawing of maze to window
  */
-crankout()
+void
+crankout(void)
   {
-    reg int x, y, i;
+    reg int x, y;
   
     for (y = 0; y < LINES - 3; y++) {
         move(y + 1, 0);

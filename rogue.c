@@ -12,6 +12,8 @@ struct object *cur_armor;		/* What a well dresssed rogue wears */
 struct object *cur_ring[8];		/* Which rings are being worn */
 struct linked_list *lvl_obj = NULL; 
 struct linked_list *mlist = NULL;
+struct linked_list *tlist = NULL;
+struct linked_list *dlist = NULL;
 struct object *cur_weapon = NULL;
 struct real_pass rpass;			/* For protection's sake! */
 int def_array[MAXPDEF][MAXPATT];	/* Pre-def'd chars */
@@ -74,6 +76,7 @@ char home[LINELEN];			/* User's home directory */
 WINDOW *cw;				/* Window that the player sees */
 WINDOW *hw;				/* Used for the help command */
 WINDOW *mw;				/* Used to store mosnters */
+WINDOW *msgw;           /* Used for displaying messages */
 bool pool_teleport = FALSE;		/* just teleported from a pool */
 bool inwhgt = FALSE;			/* true if from wghtchk() */
 bool after;				/* True if we want after daemons */
@@ -420,9 +423,9 @@ struct h_list helpstr[] = {
     '^',	"	set a trap",
     'G',	"	sense gold",
     'D',	"	dip something (into a pool)",
-    CTRL(T),	"<dir>	take (steal) from (direction)",
-    CTRL(R),	"	redraw screen",
-    CTRL(P),	"	repeat last message",
+    CTRL('T'),	"<dir>	take (steal) from (direction)",
+    CTRL('R'),	"	redraw screen",
+    CTRL('P'),	"	repeat last message",
     ESCAPE,	"	cancel command",
     'v',	"	print program version number",
     '!',	"	shell escape",
@@ -435,17 +438,17 @@ struct h_list helpstr[] = {
 	'-',		0,
 	'V',		"	print worth of object",
 	'@',		"	system statistics",
-	CTRL(C),	"	charge item",
-	CTRL(D),	"	random number check",
-	CTRL(E),	"	food statistics",
-	CTRL(F),	"	floor map",
-	CTRL(G),	"	goto level",
-	CTRL(I),	"	inventory level",
-	CTRL(M),	"	see monster",
-	CTRL(O),	"	outfit pack",
-	CTRL(V),	"	create item",
-	CTRL(W),	"	wizard's password",
-	CTRL(X),	"	random teleport",
-	CTRL(Z),	"	identify item",
+	CTRL('C'),	"	charge item",
+	CTRL('D'),	"	random number check",
+	CTRL('E'),	"	food statistics",
+	CTRL('F'),	"	floor map",
+	CTRL('G'),	"	goto level",
+	CTRL('I'),	"	inventory level",
+	CTRL('M'),	"	see monster",
+	CTRL('O'),	"	outfit pack",
+	CTRL('V'),	"	create item",
+	CTRL('W'),	"	wizard's password",
+	CTRL('X'),	"	random teleport",
+	CTRL('Z'),	"	identify item",
 	0,		0
 };

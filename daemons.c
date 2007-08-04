@@ -6,13 +6,14 @@
 #include "curses.h"
 #include "rogue.h"
 
+int between = 0;
+
 /*
  * doctor:
  *	A healing daemon that restors hit points after rest
  */
-
-doctor(tp)
-struct thing *tp;
+void
+doctor(struct thing *tp)
 {
     register int ohp;
     register short limit, new_points;
@@ -28,20 +29,20 @@ struct thing *tp;
     tp->t_quiet++;
     switch (tp->t_ctype) {
 	when C_MAGICIAN:
-	    limit = 4 - curp->s_lvl/2;
-	    new_points = curp->s_lvl;
+	    limit = 4 - (short)curp->s_lvl/2;
+	    new_points = (short) curp->s_lvl;
 	when C_THIEF:
-	    limit = 8 - curp->s_lvl;
-	    new_points = curp->s_lvl - 2;
+	    limit = 8 - (short)curp->s_lvl;
+	    new_points = (short) curp->s_lvl - 2;
 	when C_CLERIC:
-	    limit = 8 - curp->s_lvl;
-	    new_points = curp->s_lvl - 3;
+	    limit = 8 - (short)curp->s_lvl;
+	    new_points = (short) curp->s_lvl - 3;
 	when C_FIGHTER:
-	    limit = 16 - curp->s_lvl*2;
-	    new_points = curp->s_lvl - 5;
+	    limit = 16 - (short)curp->s_lvl*2;
+	    new_points = (short) curp->s_lvl - 5;
 	when C_MONSTER:
-	    limit = 16 - curp->s_lvl;
-	    new_points = curp->s_lvl - 6;
+	    limit = 16 - (short)curp->s_lvl;
+	    new_points = (short) curp->s_lvl - 6;
 	otherwise:
 	    debug("What a strange character you are!");
 	    return;
@@ -84,21 +85,19 @@ struct thing *tp;
  * Swander:
  *	Called when it is time to start rolling for wandering monsters
  */
-
-swander()
+void
+swander(void)
 {
-    daemon(rollwand, 0, BEFORE);
+    start_daemon(rollwand, 0, BEFORE);
 }
 
 /*
  * rollwand:
  *	Called to roll to see if a wandering monster starts up
  */
-
-rollwand()
+void
+rollwand(void)
 {
-    static int between = 0;
-
     if (++between >= 4)
     {
 	/* Theives may not awaken a monster */
@@ -117,8 +116,8 @@ rollwand()
  * unconfuse:
  *	Release the poor player from his confusion
  */
-
-unconfuse()
+void
+unconfuse(void)
 {
     turn_off(player, ISHUH);
     msg("You feel less confused now.");
@@ -129,8 +128,8 @@ unconfuse()
  * unscent:
  *	turn of extra smelling ability
  */
-
-unscent()
+void
+unscent(void)
 {
     turn_off(player, CANSCENT);
     msg("The smell of monsters goes away.");
@@ -141,8 +140,8 @@ unscent()
  * scent:
  *	give back the players sense of smell
  */
-
-scent()
+void
+scent(void)
 {
     turn_off(player, ISUNSMELL);
     msg("You begin to smell the damp dungeon air again.");
@@ -153,8 +152,8 @@ scent()
  * unhear:
  *	player doesn't have extra hearing any more
  */
-
-unhear()
+void
+unhear(void)
 {
     turn_off(player, CANHEAR);
     msg("The sounds of monsters fades away.");
@@ -165,8 +164,8 @@ unhear()
  * hear:
  *	return the players sense of hearing
  */
-
-hear()
+void
+hear(void)
 {
     turn_off(player, ISDEAF);
     msg("You can hear again.");
@@ -177,8 +176,8 @@ hear()
  * unsee:
  *	He lost his see invisible power
  */
-
-unsee()
+void
+unsee(void)
 {
     if (!ISWEARING(R_SEEINVIS)) {
 	turn_off(player, CANSEE);
@@ -190,8 +189,8 @@ unsee()
  * unstink:
  *	Remove to-hit handicap from player
  */
-
-unstink()
+void
+unstink(void)
 {
     turn_off(player, HASSTINK);
 }
@@ -200,8 +199,8 @@ unstink()
  * unclrhead:
  *	Player is no longer immune to confusion
  */
-
-unclrhead()
+void
+unclrhead(void)
 {
     turn_off(player, ISCLEAR);
     msg("The blue aura about your head fades away.");
@@ -211,8 +210,8 @@ unclrhead()
  * unphase:
  *	Player can no longer walk through walls
  */
-
-unphase()
+void
+unphase(void)
 {
     turn_off(player, CANINWALL);
     msg("Your dizzy feeling leaves you.");
@@ -224,8 +223,8 @@ unphase()
  * sight:
  *	He gets his sight back
  */
-
-sight()
+void
+sight(void)
 {
     if (on(player, ISBLIND))
     {
@@ -240,8 +239,8 @@ sight()
  * res_strength:
  *	Restore player's strength
  */
-
-res_strength()
+void
+res_strength(void)
 {
 
     /* If lost_str is non-zero, restore that amount of strength,
@@ -254,7 +253,7 @@ res_strength()
 
     /* Otherwise, put player at the maximum strength */
     else {
-	pstats.s_str = max_stats.s_str + ring_value(R_ADDSTR) + 
+	pstats.s_str = max_stats.s_str + (short) ring_value(R_ADDSTR) + 
 		(on(player, POWERSTR) ? 10 : 0);
     }
 
@@ -265,8 +264,8 @@ res_strength()
  * nohaste:
  *	End the hasting
  */
-
-nohaste()
+void
+nohaste(void)
 {
     turn_off(player, ISHASTE);
     msg("You feel yourself slowing down.");
@@ -276,8 +275,8 @@ nohaste()
  * noslow:
  *	End the slowing
  */
-
-noslow()
+void
+noslow(void)
 {
     turn_off(player, ISSLOW);
     msg("You feel yourself speeding up.");
@@ -287,8 +286,8 @@ noslow()
  * suffocate:
  *	If this gets called, the player has suffocated
  */
-
-suffocate()
+void
+suffocate(void)
 {
     death(D_SUFFOCATION);
 }
@@ -296,7 +295,8 @@ suffocate()
 /*
  * digest the hero's food
  */
-stomach()
+void
+stomach(void)
 {
     register int oldfood, old_hunger;
     register int amount;
@@ -360,7 +360,8 @@ stomach()
 /*
  * daemon for curing the diseased
  */
-cure_disease()
+void
+cure_disease(void)
 {
     turn_off(player, HASDISEASE);
     if (off (player, HASINFEST))
@@ -371,7 +372,8 @@ cure_disease()
 /*
  * daemon for adding back dexterity
  */
-un_itch()
+void
+un_itch(void)
 {
     if (lost_dext) {
 	chg_dext(lost_dext, FALSE, FALSE);
@@ -383,7 +385,8 @@ un_itch()
  * appear:
  *	Become visible again
  */
-appear()
+void
+appear(void)
 {
     turn_off(player, ISINVIS);
     PLAYER = VPLAYER;
@@ -395,7 +398,8 @@ appear()
  * unelectrify:
  *	armor stops shooting off sparks
  */
-unelectrify()
+void
+unelectrify(void)
 {
     turn_off(player, ISELECTRIC);
     msg("The sparks and violet glow from your body fade away.");
@@ -406,7 +410,8 @@ unelectrify()
  * unshero:
  *	super heroism wears off, now do nasty effects
  */
-unshero()
+void
+unshero(void)
 {
     msg("Your feeling of invulnerability goes away.");
     turn_off(player, SUPERHERO);
@@ -421,7 +426,8 @@ unshero()
  * unbhero:
  *	super heroism wears off, but no bad effects
  */
-unbhero()
+void
+unbhero(void)
 {
     msg("Your feeling of invincibility goes away.");
     turn_off(player, SUPERHERO);
@@ -433,7 +439,8 @@ unbhero()
  * unxray:
  *	x-ray vision wears off
  */
-unxray()
+void
+unxray(void)
 {
 }
 
@@ -441,7 +448,8 @@ unxray()
  * undisguise:
  *	player stops looking like a monster
  */
-undisguise()
+void
+undisguise(void)
 {
     msg("Your skin feels itchy for a moment.");
     turn_off(player, ISDISGUISE);
@@ -453,10 +461,11 @@ undisguise()
  * shero:
  *	restore lost abilities from cursed potion of shero
  */
-shero()
+void
+shero(void)
 {
     msg("You feel normal again.");
-    chg_str(2);
-    chg_dext(2);
+    chg_str(2, FALSE, TRUE);
+    chg_dext(2, FALSE, TRUE);
     turn_off(player, ISUNHERO);
 }

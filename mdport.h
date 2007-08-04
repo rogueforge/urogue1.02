@@ -144,3 +144,8 @@ void md_tstpresume(void);
 void md_tstpsignal(void);
 void md_start_checkout_timer(int time);
 void md_stop_checkout_timer(void);
+
+#ifdef _WIN32
+#define popen _popen
+#define pclose _pclose
+#endif

@@ -1,12 +1,12 @@
 #include <curses.h>
 #include "rogue.h"
  
- 
- new_level(ltype)
- LEVTYPE  ltype;		/* designates type of level to create */
+ void
+ new_level(LEVTYPE ltype)
+ /* ltype = designates type of level to create */
  {
      register int rm, i, cnt;
-     register char ch;
+     register char ch = 0;
      register struct linked_list *item;
      register struct thing *tp;
      coord stairs;
@@ -70,7 +70,7 @@
      do {
          rm = rnd_room();
  	rnd_pos(&rooms[rm], &stairs);
-     } until (mvinch(stairs.y, stairs.x) == FLOOR || cnt++ > 5000);
+     } until (CCHAR( mvinch(stairs.y, stairs.x) ) == FLOOR || cnt++ > 5000);
      addch(STAIRS);
  
      /*
@@ -114,7 +114,7 @@
  	    if (rooms[rm].r_flags & ISTREAS)
  		continue;
  	    rnd_pos(&rooms[rm], &stairs);
- 	} until (mvinch(stairs.y, stairs.x) == FLOOR || cnt++ > 5000);
+ 	} until (CCHAR( mvinch(stairs.y, stairs.x) ) == FLOOR || cnt++ > 5000);
  	addch(POST);
      }
  
@@ -138,7 +138,7 @@
  		    if (rooms[rm].r_flags & ISTREAS)
  			continue;
  		    rnd_pos(&rooms[rm], &stairs);
- 	        } until (mvinch(stairs.y, stairs.x) == FLOOR || cnt++ > 5000);
+ 	        } until (CCHAR( mvinch(stairs.y, stairs.x) ) == FLOOR || cnt++ > 5000);
  	        addch(LAIR);
  		i--;
  		traps[i].tr_flags = 0;
@@ -154,7 +154,7 @@
  		    if (rooms[rm].r_flags & ISTREAS)
  			continue;
  		    rnd_pos(&rooms[rm], &stairs);
- 		} until (mvinch(stairs.y, stairs.x) == FLOOR || cnt++ > 5000);
+ 		} until (CCHAR( mvinch(stairs.y, stairs.x) ) == FLOOR || cnt++ > 5000);
  
  		traps[i].tr_flags = 0;
  		switch(rnd(11)) {
@@ -241,7 +241,8 @@
   * Pick a room that is really there
   */
  
- rnd_room()
+int
+rnd_room(void)
  {
      register int rm;
  
@@ -258,9 +259,9 @@
   * put_things:
   *	put potions and scrolls on this level
   */
- 
- put_things(ltype)
- LEVTYPE	ltype;		/* designates type of level to create */
+ void 
+ put_things(LEVTYPE ltype)
+ /* ltype = designates type of level to create */
  {
      register int i, rm, cnt;
      register struct linked_list *item;
@@ -281,7 +282,7 @@
       * Increasing chance after level 15 
       */
      if (ltype != MAZELEV && rnd(30) < level - 14) {	
- 	register  i, j;
+ 	register int i, j;
  	register struct room *rp;
  
  	/* Count the number of free spaces */
@@ -321,9 +322,9 @@
  		     * only put one UNIQUE per treasure room at most
  		     */
  		    if (got_unique)
- 			new_monster(item,randmonster(FALSE, TRUE),&trp,FALSE);
+ 			new_monster(item,(short)randmonster(FALSE, TRUE),&trp,FALSE);
  		    else {
- 			new_monster(item,randmonster(FALSE, FALSE),&trp,FALSE);
+ 			new_monster(item,(short)randmonster(FALSE, FALSE),&trp,FALSE);
  			if (on(*tp, ISUNIQUE))
  			    got_unique = TRUE;
  		    }
@@ -339,7 +340,7 @@
  
  		/* Treasures */
  		if ((rnd(100) < (MAXTREAS*100)/(width*length)) &&
- 		    (mvinch(rp->r_pos.y+j, rp->r_pos.x+i) == FLOOR)) {
+ 		    (CCHAR( mvinch(rp->r_pos.y+j, rp->r_pos.x+i) ) == FLOOR)) {
  		    item = new_thing();
  		    attach(lvl_obj, item);
  		    cur = (struct object *) ldata(item);
@@ -399,7 +400,8 @@
   * do_throne:
   *	Put a monster's throne room and monsters on the screen
   */
- do_throne()
+ void
+ do_throne(void)
  {
  	coord mp;
  	int save_level;
@@ -430,7 +432,7 @@
  	    {
  		rnd_pos(rp, &mp);
  	    } until(mvwinch(stdscr, mp.y, mp.x) == FLOOR);
- 	    new_monster(item, randmonster(FALSE, FALSE), &mp, FALSE);
+ 	    new_monster(item, (short)randmonster(FALSE, FALSE), &mp, FALSE);
  	    turn_on(*tp, CANSEE);
  	    tp->t_stats.s_hpt *= 3;
  	    tp->t_stats.s_lvl *= 2;
@@ -446,7 +448,7 @@
  	{
  	    rnd_pos(rp, &mp);
  	} until(mvwinch(stdscr, mp.y, mp.x) == FLOOR);
- 	new_monster(item, i, &mp, FALSE);
+ 	new_monster(item, (short) i, &mp, FALSE);
          turn_on(*tp, CANINWALL);
  	turn_on(*tp, CANSEE);
  	tp->t_stats.s_hpt *= 3;

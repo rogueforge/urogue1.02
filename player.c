@@ -8,7 +8,8 @@
  
  /* Constitution bonus */
  
- const_bonus()	/* Hit point adjustment for changing levels */
+ int
+ const_bonus(void)	/* Hit point adjustment for changing levels */
  {
      if (pstats.s_const > 6 && pstats.s_const <= 12) 
  	return(0);
@@ -25,8 +26,8 @@
   * gsense:
   *	Sense gold
   */
- 
- gsense()
+ void
+ gsense(void)
  {
      /* Only thieves can do this */
      if (player.t_ctype != C_THIEF) {
@@ -62,8 +63,8 @@
   * steal:
   *	Steal in direction given in delta
   */
- 
- steal()
+ void
+ steal(void)
  {
      register struct linked_list *item;
      register struct thing *tp;
@@ -144,8 +145,8 @@
  
  /* Routines for clerics */
  
- 
- pray()
+ int 
+ pray(void)
  {
      register short i, num_prayers, which_prayer;
      register bool nohw = FALSE;
@@ -162,7 +163,7 @@
  	num_prayers = 0;
  
      if (player.t_ctype == C_CLERIC) 
- 	num_prayers += pstats.s_lvl;
+ 	num_prayers = num_prayers + (short) pstats.s_lvl;
  
      if (player.t_ctype != C_MAGICIAN && player.t_ctype != C_CLERIC
   		&& ISWEARING(R_WIZARD))
@@ -263,7 +264,7 @@
  	mvwaddstr(hw, 0, 0, "Your prayer has been granted.--More--");
  	wclrtoeol(hw);
  	draw(hw);
- 	wait_for(' ');
+ 	wait_for(hw, ' ');
      }
      if (cleric_spells[which_prayer].s_type == TYP_POTION)
  	quaff(	cleric_spells[which_prayer].s_which,
@@ -280,8 +281,8 @@
   * affect:
   *	cleric affecting undead
   */
- 
- affect()
+ void 
+ affect(void)
  {
      register struct linked_list *item;
      register struct thing *tp;
@@ -357,11 +358,11 @@
  
  /* Routines for magicians */
  
- 
- cast()
+ void 
+ cast(void)
  {
      register short i, num_spells, which_spell;
-     register nohw = FALSE;
+     register int nohw = FALSE;
  
      if (player.t_ctype != C_MAGICIAN && pstats.s_intel < 16) {
  	msg("You are not permitted to cast spells.");
@@ -375,7 +376,7 @@
  	num_spells = 0;
  
      if (player.t_ctype == C_MAGICIAN) 
- 	num_spells += pstats.s_lvl;
+ 	num_spells = num_spells + (short) pstats.s_lvl;
  
      if (player.t_ctype != C_MAGICIAN && player.t_ctype != C_CLERIC
   		&& ISWEARING(R_WIZARD))
@@ -475,7 +476,7 @@
 	mvwaddstr(hw, 0, 0, "Your spell is successful.--More--");
 	wclrtoeol(hw);
 	draw(hw);
-	wait_for(' ');
+	wait_for(hw, ' ');
     }
     if (magic_spells[which_spell].s_type == TYP_POTION)
         quaff(	magic_spells[which_spell].s_which,

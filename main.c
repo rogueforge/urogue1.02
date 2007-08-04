@@ -6,45 +6,37 @@
  *
  */
 
+#include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 #include <curses.h>
 #include <signal.h>
-#include <pwd.h>
-#include <sys/time.h>
+#include <time.h>
 #include "mach_dep.h"
 #include "rogue.h"
 
 static int num_checks;		/* times we've gone over in checkout() */
 static double avec[3];		/* load average vector */
 
-int fd_score = -1;		/* file descriptor the score file */
+FILE *fd_score = NULL;		/* file descriptor the score file */
 
-main(argc, argv, envp)
-char **argv;
-char **envp;
+int
+main(int argc, char *argv[], char **envp)
 {
     register char *env;
-    register struct passwd *pw;
     register struct linked_list *item;
     register struct object *obj;
-    struct passwd *getpwuid();
-    char *getpass(), *crypt();
-    int quit(), lowtime, wpt, i, j, hpadd, dmadd;
+    int lowtime, wpt = 0, i, j, hpadd, dmadd;
     bool alldone, predef;
-    long now;
+    time_t now;
+ 
+    md_init();
 
-    areuok();				/***another void here ***/
+    areuok(PERMOK);				/***another void here ***/
     /*
      * get home and options from environment
      */
-
-    if ((env = getenv("HOME")) != NULL)
-	strcpy(home, env);
-    else if ((pw = getpwuid(getuid())) != NULL)
-	strcpy(home, pw->pw_dir);
-    else
-	home[0] = '\0';
-    strcat(home, "/");
+    strncpy(home,md_gethomedir(),LINELEN);
 
     /* Get default save file */
     strcpy(file_name, home);
@@ -57,20 +49,21 @@ char **envp;
      * Grab a file descriptor to the score file before the
      * effective uid and gid are reset to the real ones.
      */
-    fd_score = open(score_file, 2);
+    fd_score = fopen(score_file, "r");
 
     if ((env = getenv("SROGUEOPTS")) != NULL)
 	parse_opts(env);
     if (env == NULL || whoami[0] == '\0')
-	if ((pw = getpwuid(getuid())) == NULL)
+		strucpy(whoami, md_getusername(), strlen(md_getusername()));
+	
+	if (whoami[0] == '\0')
 	{
 	    printf("Say, who the hell are you?\n");
 	    printf("You can't run without a name.\n");
-	    sleep(4);
+	    md_sleep(4);
 	    exit(1);
 	}
-	else
-	    strucpy(whoami, pw->pw_name, strlen(pw->pw_name));
+
     if (env == NULL || fruit[0] == '\0') {
 	static char *funfruit[] = {
 		"candleberry", "caprifig", "dewberry", "elderberry",
@@ -80,12 +73,13 @@ char **envp;
 		"sweetsop", "whortleberry"
 	};
 
-	srand48((long) (getpid()+255));
+	md_srand(md_getpid()+255);
 	strcpy(fruit, funfruit[rnd(sizeof(funfruit)/sizeof(funfruit[0]))]);
      }
 
      /* put a copy of fruit in the right place */
-     strcpy(fd_data[1].mi_name, fruit);
+     // strcpy(fd_data[1].mi_name, fruit);
+	 fd_data[1].mi_name = fruit;
 
     /*
      * check for print-score option
@@ -102,7 +96,7 @@ char **envp;
     areuok(PERMOK);
     makesure();
     if (argc >= 2 && argv[1][0] == '\0')
-	if (strcmp(PASSWD, crypt(getpass("Wizard's password: "), PASSWDSEED)) == 0)
+	if (strcmp(PASSWD, md_crypt(md_getpass("Wizard's password: "), PASSWDSEED)) == 0)
 	{
 		if (canwizard)
 		{
@@ -118,10 +112,10 @@ char **envp;
 	{
 	static char *niceties[] = { "juicy", "fresh", "nice" ,"sweet" };
 
-	srand48((long) (getpid()+rnd(127)));
+	md_srand(md_getpid()+rnd(127));
 	printf("Sorry, %s, but you can't play during working hours.\n", whoami);
 	printf("Meanwhile, why not enjoy a %s %s?\n",niceties[rnd(4)], fruit);
-	sleep(4);
+	md_sleep(4);
 	exit(1);
 	}
     if (too_much() && !wizard)
@@ -130,11 +124,11 @@ char **envp;
 	{
 	    static char *niceties[] = { "juicy", "fresh", "nice" ,"sweet" };
 
-	    srand48((long) (getpid()+rnd(127)));
+	    md_srand(md_getpid()+rnd(127));
 	    printf("Sorry, %s, but the system is too loaded now.\n", whoami);
 	    printf("Try again later.  Meanwhile, why not enjoy a %s %s?\n",
 	        niceties[rnd(4)], fruit);
-	    sleep(4);
+	    md_sleep(4);
 	    exit(1);
 	}
 	else
@@ -142,7 +136,7 @@ char **envp;
 		printf("The system load is rather heavy, %s...\n",whoami);
 		printf("However I'll let you play anyway!\n");
 		printf("Please note that there are %d users!\n",ucount());
-		sleep(2);
+		md_sleep(2);
 	}
     }
 
@@ -153,14 +147,14 @@ char **envp;
     lowtime = (int) time(&now);
     dnum = (wizard && getenv("SEED") != NULL ?
 	atoi(getenv("SEED")) :
-	lowtime + getpid());
+	lowtime + md_getpid());
     if (wizard)
 	printf("Hello %s, welcome to dungeon #%d", whoami, dnum);
     else
 	printf("Hello %s, just a moment while I dig the dungeon...", whoami);
     fflush(stdout);
     seed = dnum;
-    srand48(seed);
+    md_srand(seed);
 
     init_things();			/* Set up probabilities of things */
     init_fd();				/* Set up food probabilities */
@@ -174,8 +168,7 @@ char **envp;
     /*
      * Reset the effective uid & gid to the real ones.
      */
-    seteuid(getuid());
-    setegid(getgid());
+    md_normaluser();
 
     /*
      * Set up windows
@@ -183,8 +176,11 @@ char **envp;
     cw = newwin(LINES, COLS, 0, 0);
     mw = newwin(LINES, COLS, 0, 0);
     hw = newwin(LINES, COLS, 0, 0);
+    msgw = newwin(4, COLS, 0, 0);
+    keypad(cw,1);
+    keypad(msgw,1);
 
-    predef = geta_player();
+    predef = (bool) geta_player();
     waswizard = wizard;
 re_roll:
     if(!predef)
@@ -196,7 +192,7 @@ re_roll:
      */
     alldone = FALSE;
     do {
-	int ch;
+	int ch = 0;
 	i = rnd(16);	/* number of acceptable weapons */
 	switch(i) {
 	    case 0: ch = 25; wpt = MACE;
@@ -270,10 +266,10 @@ get_food:
     /*
      * Start up daemons and fuses
      */
-    daemon(doctor, &player, AFTER);
+    start_daemon(doctor, &player, AFTER);
     fuse(swander, 0, WANDERTIME, AFTER);
-    daemon(stomach, 0, AFTER);
-    daemon(runners, 0, AFTER);
+    start_daemon(stomach, 0, AFTER);
+    start_daemon(runners, 0, AFTER);
     playit();
 }
 
@@ -281,8 +277,8 @@ get_food:
  * endit:
  *	Exit the program abnormally.
  */
-
-endit()
+void
+endit(void)
 {
     fatal("Ok, if you want to exit that badly, I'll have to allow it\n");
 }
@@ -291,9 +287,8 @@ endit()
  * fatal:
  *	Exit the program, printing a message.
  */
-
-fatal(s)
-char *s;
+void
+fatal(char *s)
 {
     clear();
     move(LINES-2, 0);
@@ -308,20 +303,18 @@ char *s;
  * rnd:
  *	Pick a very random number.
  */
-
-rnd(range)
-register int range;
+int
+rnd(int range)
 {
-	return (range == 0 ? 0 : (lrand48() & 0x7fffffff) % range);
+	return (range == 0 ? 0 : md_rand() % range);
 }
 
 /*
  * roll:
  *	roll a number of dice
  */
-
-roll(number, sides)
-register int number, sides;
+int
+roll(int number, int sides)
 {
     register int dtotal = 0;
 
@@ -346,23 +339,29 @@ tstp()
     clearok(curscr, TRUE);
     touchwin(cw);
     draw(cw);
-    flushout();
+    flushinp();
 }  */
 
-setup()
+void
+setup(void)
 {
-    int  checkout();
-    int  tstp();
-
-    areuok();      /**void agin **/
-    signal(SIGHUP, auto_save);
+    areuok(PERMOK);      /**void agin **/
+#ifdef SIGHUP
+	signal(SIGHUP, auto_save);
+#endif
+#ifdef SIGINT
     signal(SIGINT, quit);
+#endif
+#ifdef SIGTSTP
     signal(SIGTSTP, tstp);
+#endif
 
     if (!author())
     {
+#ifdef SIGALRM
 	signal(SIGALRM, checkout);
 	alarm(CHECKTIME * 60);
+#endif
 	num_checks = 0;
     }
     crmode();				/* Cbreak mode */
@@ -375,23 +374,12 @@ setup()
  * refreshing things and looking at the proper times.
  */
 
-playit()
+void
+playit(void)
 {
-    register char *opts;
-
     /*
      * set up defaults for slow terminals
      */
-
-#ifndef USGV4
-	if((_tty.c_cflag & CBAUD) < B1200)
-#else
-	if(_tty.sg_ospeed < B1200)
-#endif
-    {
-	terse = TRUE;
-	jump = TRUE;
-    }
 
     char_type = player.t_ctype;
 
@@ -406,7 +394,8 @@ playit()
 /*
  * see if the system is being used too much for this game
  */
-too_much()
+int
+too_much(void)
 {
 	loadav(avec);
 	return (avec[2] > (MAXLOAD / 10.0)) || (ucount() > MAXUSERS);
@@ -417,12 +406,13 @@ too_much()
  *	See if a user is an author of the program
  *	or a user with the author's permission.
  */
-author()
+int
+author(void)
 {
 	int	id;
 	int	i;
 
-	id = getuid();
+	id = md_getuid();
 
 	for(i=0;i<MAXAUTH;i++)
 		if(id == auth_or[i])
@@ -430,13 +420,14 @@ author()
 	return FALSE;
 }
 
-makesure()
+int
+makesure(void)
 {
-
-	int	fd,i;
+    FILE *fd;
+	int	i;
 
 	canwizard = FALSE;
-	if ((fd = open(PASSCTL, 0)) < 0) return (FALSE);
+	if ((fd = fopen(PASSCTL, "r")) < 0) return (FALSE);
 
 	for ( i=0; i<20;i++)
 		rpass.rp_pass[i] = 0;
@@ -450,22 +441,20 @@ makesure()
 	    canwizard = TRUE;
 	return(FALSE);
 }
-/**void**/
-areuok(file)
-char	*
-file;
-{
-	register int	fd;
-	char	idbuf[20];
-	int	i;
 
-	if((fd = open(file,0)) < 0)
+void
+areuok(char *file)
+{
+	FILE *	fd;
+
+	if((fd = fopen(file,"r")) < 0)
 		return ;
 
-	encread(auth_or, sizeof(auth_or), fd);
+	encread((char *)auth_or, sizeof(auth_or), fd);
 }
 
-checkout()
+void
+checkout(void)
 {
 	static char *msgs[] = {
 	"The system is too loaded for games. Please leave in %d minutes.",
@@ -473,12 +462,12 @@ checkout()
 	"This is your last chance. You had better leave in %d minutes.",
 	};
 	int checktime;
-
+#ifdef SIGALRM
 	signal(SIGALRM, checkout);
+#endif
 	if (too_much() || !holiday()) {
 	    if (num_checks >= 3) {
 		register FILE *savef;
-		FILE *fopen();
 
 		clear();
 		move(LINES-2, 0);
@@ -493,14 +482,18 @@ checkout()
 	    }
 	    checktime = CHECKTIME / (2 * (num_checks + 1));
 	    chmsg(msgs[num_checks++], checktime);
+#ifdef SIGALRM
 	    alarm(checktime * 60);
+#endif
 	}
 	else {
 	    if (num_checks) {
 		chmsg("The load has dropped. You have a reprieve.");
 		num_checks = 0;
 	    }
+#ifdef SIGALRM
 	    alarm(CHECKTIME * 60);
+#endif
 	}
 }
 
@@ -508,27 +501,33 @@ checkout()
  * checkout()'s version of msg.  If we are in the middle of a shell, do a
  * printf instead of a msg to avoid the refresh.
  */
-chmsg(fmt, arg)
-char *fmt;
-int arg;
+void
+chmsg(char *fmt, ...)
 {
+	va_list ap;
+
 	if (in_shell) {
-		printf(fmt, arg);
+		va_start(ap, fmt);
+		vprintf(fmt, ap);
+		va_end(ap);
 		putchar('\n');
 		fflush(stdout);
 	}
-	else
-		msg(fmt, arg);
+	else {
+		va_start(ap,fmt);
+		doadd(fmt,ap);
+		va_end(ap);
+		endmsg();
+	}
 }
 
 /*
  * loadav - find current load average
  */
-loadav(avg)
-reg double *avg;
+void
+loadav(double *avg)
 {
 	FILE * pp;
-	FILE * popen ();
 	pp = popen (LOADAV_PROG, "r");
 	fscanf (pp, "%lf%lf%lf", &avg[0], &avg[1], &avg[2]);
 	pclose (pp);
@@ -539,11 +538,19 @@ reg double *avg;
  * ucount:
  *	Count the number of people on the system
  */
+#ifdef _WIN32
+int
+ucount(void)
+{
+	return(1);
+}
+#else
 #ifndef USGV4		/*Must be a 5.0 UNIX system */
 #include <sys/types.h>
 #include <utmp.h>
 struct utmp buf;
-ucount()
+int
+ucount(void)
 {
 	reg struct utmp *up;
 	reg FILE *utmp;
@@ -584,15 +591,16 @@ ucount()
     return count;
 }
 #endif		/* end ifndef USGV4 */
+#endif
 
 /*
  * holiday:
  *	Returns TRUE when it is a good time to play rogue
  */
-holiday()
+int
+holiday(void)
 {
-	long now;
-	struct tm *localtime();
+	time_t now;
 	reg struct tm *ntime;
 
 	if (!HOLIDAY)

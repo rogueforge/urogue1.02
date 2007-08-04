@@ -6,11 +6,12 @@
  */
 
 #include "curses.h"
-#include <sys/time.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 #include <signal.h>
 #include <ctype.h>
 #include <sys/types.h>
-#include <pwd.h>
 #include "mach_dep.h"
 #include "rogue.h"
 
@@ -31,19 +32,16 @@ static char *rip[15] = {
     0
 };
 
-char	*killname();
-
 /*
  * death:
  *	Do something really fun when he dies
  */
-
-death(monst)
-register short monst;
+void
+death(short monst)
 {
-    register char **dp = *rip, *killer; 	/**replace w rip**/
+    register char **dp = rip, *killer; 	/**replace w rip**/
     register struct tm *lt;
-    long date;
+    time_t date;
     char buf[80];
     struct tm *localtime();
 
@@ -92,7 +90,7 @@ register short monst;
 		    item = pack;
 		}
 		pstats.s_hpt = pstats.s_const;
-		pstats.s_const = max(pstats.s_const - roll(2,2), 3);
+		pstats.s_const = (short) max(pstats.s_const - roll(2,2), 3);
 	    }
 	    pstats.s_lvl = max(pstats.s_lvl, 1);
 	    no_command += 2 + rnd(4);
@@ -112,11 +110,11 @@ register short monst;
     move(8, 0);
     while (*dp)
 	printw("%s\n", *dp++);
-    mvaddstr(14, 28-((strlen(whoami)+1)/2), whoami);
+    mvaddstr(14, 28-(((int)strlen(whoami)+1)/2), whoami);
     sprintf(buf, "%ld Points", pstats.s_exp );
-    mvaddstr(15, 28-((strlen(buf)+1)/2), buf);
+    mvaddstr(15, 28-(((int)strlen(buf)+1)/2), buf);
     killer = killname(monst);
-    mvaddstr(17, 28-((strlen(killer)+1)/2), killer);
+    mvaddstr(17, 28-(((int)strlen(killer)+1)/2), killer);
     mvaddstr(18, 28, (sprintf(prbuf, "%2d", lt->tm_year), prbuf));
     move(LINES-1, 0);
     idenpack();
@@ -131,9 +129,8 @@ register short monst;
  */
 
 /* VARARGS2 */
-score(amount, flags, monst)
-long amount;
-short monst;
+void
+score(long amount, int flags, short monst)
 {
     static struct sc_ent {
 	long sc_score;
@@ -151,19 +148,16 @@ short monst;
     register FILE *outf;
     register char *killer;
     register int prflags = 0;
-    register int fd;
+	char *username;
     static char *reason[] = {
 	"killed",
 	"quit",
 	"a winner",
 	"a total winner"
     };
-    int	endit();
     char *packend;
-    extern int fd_score;
-    struct passwd *pp, *getpwuid();
 
-    signal(SIGINT, byebye());
+    signal(SIGINT, byebye);
     if (flags != WINNER && flags != TOTAL && flags != SCOREIT) {
 	if (flags == CHICKEN)
 	    packend = "when you quit";
@@ -181,20 +175,20 @@ short monst;
      * Open file and read list
      */
 
-    if (fd_score < 0)
+    if (fd_score == NULL)
 	return;
 
-    outf = fdopen(fd_score, "w");
+    outf = fd_score;
 
     for (scp = top_ten; scp < &top_ten[10]; scp++)
     {
 	scp->sc_score = 0L;
 	for (i = 0; i < 76; i++)
-	    scp->sc_name[i] = rnd(255);
+	    scp->sc_name[i] = (char) rnd(255);
 	scp->sc_gold = 0L;
-	scp->sc_flags = RN;
-	scp->sc_level = RN;
-	scp->sc_monster = RN;
+	scp->sc_flags = (short) RN;
+	scp->sc_level = (short) RN;
+	scp->sc_monster = (short) RN;
 	scp->sc_artifacts = 0;
 	scp->sc_uid = RN;
     }
@@ -221,7 +215,7 @@ short monst;
     if (!waswizard)
     {
 	struct	sc_ent	*sc3;
-	int uid = geteuid();
+	int uid = md_getuid();
 	for (scp = top_ten; scp < &top_ten[10]; scp++) {
 	    if (amount > scp->sc_score)
 		break;
@@ -236,11 +230,11 @@ short monst;
 			*sc2 = *(sc2 + 1);
 		    top_ten[9].sc_score = 0L;
 		    for (i = 0; i < 76; i++)
-			top_ten[9].sc_name[i] = rnd(255);
+			top_ten[9].sc_name[i] = (char) rnd(255);
 		    top_ten[9].sc_gold = 0L;
-		    top_ten[9].sc_flags = RN;
-		    top_ten[9].sc_level = RN;
-		    top_ten[9].sc_monster = RN;
+		    top_ten[9].sc_flags = (short) RN;
+		    top_ten[9].sc_level = (short) RN;
+		    top_ten[9].sc_monster = (short) RN;
 		    top_ten[9].sc_artifacts = 0;
 		    top_ten[9].sc_uid = RN;
 		    sc3--;
@@ -249,14 +243,15 @@ short monst;
 		*sc2 = *(sc2-1);
 	    scp->sc_score = amount;
 	    scp->sc_gold = purse;
-	    scp->sc_uid = getuid();
+	    scp->sc_uid = md_getuid();
 	    strcpy(scp->sc_name, whoami);
-	    if ((pp = getpwuid(scp->sc_uid)) == NULL) {
+		username = md_getusername();
+	    if (username == NULL) {
 		sprintf(prbuf, " (%d)", scp->sc_uid);
 		strcat(scp->sc_name, prbuf);
 	    }
 	    else {
-		sprintf(prbuf, " (%s)", pp->pw_name);
+		sprintf(prbuf, " (%s)", username);
 		if (strcmp(scp->sc_name, whoami))
 		    strcat(scp->sc_name, prbuf);
 	    }
@@ -269,7 +264,7 @@ short monst;
 	    else
 		scp->sc_level = level;
 	    scp->sc_monster = monst;
-	    scp->sc_artifacts = picked_artifact;
+	    scp->sc_artifacts = (short) picked_artifact;
 	}
     }
     if (flags != SCOREIT) {
@@ -327,11 +322,11 @@ short monst;
 			*sc2 = *(sc2 + 1);
 		    top_ten[9].sc_score = 0L;
 		    for (i = 0; i < 76; i++)
-			top_ten[9].sc_name[i] = rnd(255);
+			top_ten[9].sc_name[i] = (char) rnd(255);
 		    top_ten[9].sc_gold = 0L;
 		    top_ten[9].sc_flags = RN;
 		    top_ten[9].sc_level = RN;
-		    top_ten[9].sc_monster = RN;
+		    top_ten[9].sc_monster = (short) RN;
 		    scp--;
 		}
 	    }
@@ -354,7 +349,8 @@ short monst;
     fclose(outf);
 }
 
-total_winner()
+void
+total_winner(void)
 {
     register struct linked_list *item;
     register struct object *obj;
@@ -380,7 +376,7 @@ total_winner()
     addstr("a great profit and are admitted to the fighters guild.\n");
     mvaddstr(LINES - 1, 0, spacemsg);
     refresh();
-    wait_for(' ');
+    wait_for(cw, ' ');
     clear();
     idenpack();
     oldpurse = purse;
@@ -397,7 +393,7 @@ total_winner()
     if (bag != NULL) {
 	mvaddstr(LINES - 1, 0, morestr);
 	refresh();
-	wait_for(' ');
+	wait_for(cw, ' ');
 	clear();
 	mvprintw(0, 0, "Contents of the Magic Purse of Yendor:\n");
 	for (c = 'a', item = bag; item != NULL; item = next(item)) {
@@ -412,15 +408,14 @@ total_winner()
     mvprintw(c - 'a' + 1, 0,"   %6d  Gold Pieces          ", oldpurse);
     refresh();
     if (has_artifact == 255) 
-	score(pstats.s_exp, TOTAL);
+	score(pstats.s_exp, TOTAL, 0);
     else
-	score(pstats.s_exp, WINNER);
+	score(pstats.s_exp, WINNER, 0);
     exit(0);
 }
 
 char *
-killname(monst)
-register short monst;
+killname(short monst)
 {
     static char mons_name[80];
 
@@ -464,14 +459,16 @@ register short monst;
 	    case D_FIRE:
 		return "slow boiling in oil";
 	}
+
+	return "";
 }
 
 /*
  * showpack:
  *	Display the contents of the hero's pack
  */
-showpack(howso)
-char *howso;
+void
+showpack(char *howso)
 {
 	reg char *iname;
 	reg int cnt, worth, ch, oldpurse;
@@ -499,14 +496,14 @@ char *howso;
 			cnt = 1;
 			mvaddstr(LINES - 1, 0, morestr);
 			refresh();
-			wait_for(' ');
+			wait_for(cw, ' ');
 			clear();
 		}
 	}
 	if (bag != NULL) {
 		mvaddstr(LINES - 1, 0, morestr);
 		refresh();
-		wait_for(' ');
+		wait_for(cw, ' ');
 		clear();
 		cnt = 1;
 		ch = 'a';
@@ -523,7 +520,7 @@ char *howso;
 				cnt = 1;
 				mvaddstr(LINES - 1, 0, morestr);
 				refresh();
-				wait_for(' ');
+				wait_for(cw, ' ');
 				clear();
 			}
 		}
@@ -534,11 +531,12 @@ char *howso;
 	refresh();
 }
 
-void byebye()
+void 
+byebye(int sig)
 {
-    extern bool _endwin;
+	NOOP(sig);
 
-    if (!_endwin) {
+    if (!isendwin()) {
         clear();
 	endwin();
     }

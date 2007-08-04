@@ -4,6 +4,8 @@
  * under strange circumstances)
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -13,8 +15,8 @@
  *	What a certain object is
  */
 
-whatis(what)
-struct linked_list *what;
+void
+whatis(struct linked_list *what)
 {
     register struct object *obj;
     register struct linked_list *item;
@@ -33,21 +35,21 @@ struct linked_list *what;
 	    s_know[obj->o_which] = TRUE;
 	    if (s_guess[obj->o_which])
 	    {
-		cfree(s_guess[obj->o_which]);
+		free(s_guess[obj->o_which]);
 		s_guess[obj->o_which] = NULL;
 	    }
         when POTION:
 	    p_know[obj->o_which] = TRUE;
 	    if (p_guess[obj->o_which])
 	    {
-		cfree(p_guess[obj->o_which]);
+		free(p_guess[obj->o_which]);
 		p_guess[obj->o_which] = NULL;
 	    }
 	when STICK:
 	    ws_know[obj->o_which] = TRUE;
 	    if (ws_guess[obj->o_which])
 	    {
-		cfree(ws_guess[obj->o_which]);
+		free(ws_guess[obj->o_which]);
 		ws_guess[obj->o_which] = NULL;
 	    }
         when WEAPON:
@@ -56,7 +58,7 @@ struct linked_list *what;
 	    r_know[obj->o_which] = TRUE;
 	    if (r_guess[obj->o_which])
 	    {
-		cfree(r_guess[obj->o_which]);
+		free(r_guess[obj->o_which]);
 		r_guess[obj->o_which] = NULL;
 	    }
     }
@@ -68,14 +70,13 @@ struct linked_list *what;
  * create_obj:
  *	Create any object for wizard, scroll, magician, or cleric
  */
-create_obj(which_item, which_type, cursed)
-bool cursed;
-int which_item, which_type;
+void
+create_obj(bool which_item, int which_type, int cursed)
 {
     reg struct linked_list *item;
     reg struct object *obj;
     reg int wh;
-    reg char ch, newitem, newtype, *pt;
+    reg char ch, newitem, newtype = 0, *pt;
     int msz, whc;
     WINDOW *thiswin;
     int tsize;
@@ -238,20 +239,20 @@ int which_item, which_type;
 	    if ((msz -= num_lines) > 0) {
 		mvwaddstr(hw, LINES-1, 0, morestr);
 		draw(hw);
-		wait_for(' ');
+		wait_for(hw,' ');
 	    }
 	}
 	sprintf(prbuf,"Which %s? ",things[whc].mi_name);
 	mvwaddstr(hw,LINES - 1, 0, prbuf);
 	draw(hw);
 	do {
-	    ch = get_str(numstr, hw);
+	    ch = (char) get_str(numstr, hw);
 	    if (ch == QUIT) {
 	        restscr(cw);
 	        msg("");
 	        return;
 	    }
-	    newtype = atoi(numstr) - 1;
+	    newtype = (char) atoi(numstr) - 1;
 	    if (newtype < 0 || newtype >= tsize) {
 		mvwaddstr(hw, 0, 0, "Please enter a number in the displayed range -- ");
 		mvwaddstr(hw,LINES - 1, 0, prbuf);
@@ -262,7 +263,7 @@ int which_item, which_type;
 	    restscr(cw);
     }
     else 
-	newtype = which_type;
+	newtype = (char) which_type;
     item = new_item(sizeof *obj);	/* get some memory */
     obj = OBJPTR(item);
     if (newitem == ARTIFACT) {
@@ -293,7 +294,7 @@ int which_item, which_type;
 	case WEAPON:
 	case ARMOR:
 	    if (obj->o_type == WEAPON) {
-		init_weapon(obj, wh);
+		init_weapon(obj, (char) wh);
 		obj->o_hplus += whc;
 		obj->o_dplus += whc;
 	    }
@@ -335,7 +336,8 @@ int which_item, which_type;
  * getbless:
  *	Get a blessing for a wizards object
  */
-getbless()
+int
+getbless(void)
 {
 	reg char bless;
 
@@ -352,7 +354,8 @@ getbless()
 /*
  * make a monster for the wizard
  */
-makemon() 
+void
+makemon(void) 
 {
     register int i;
     register short which_monst;
@@ -361,7 +364,7 @@ makemon()
 
     /* Print out the monsters */
     while (num_monst > 0) {
-	register left_limit;
+	register int left_limit;
 
 	if (num_monst < num_lines) left_limit = (num_monst+1)/2;
 	else left_limit = num_lines/2;
@@ -390,7 +393,7 @@ makemon()
 	if ((num_monst -= num_lines) > 0) {
 	    mvwaddstr(hw, LINES-1, 0, morestr);
 	    draw(hw);
-	    wait_for(' ');
+	    wait_for(hw, ' ');
 	}
 
 	else {
@@ -408,7 +411,7 @@ makemon()
 	    msg("");
 	    return;
 	}
-	which_monst = atoi(monst_name);
+	which_monst = (short) atoi(monst_name);
 	if (which_monst < 1 || which_monst > NUMMONST+1) {
 	    mvwaddstr(hw, 0, 0, "Please enter a number in the displayed range -- ");
 	    draw(hw);
@@ -423,11 +426,11 @@ makemon()
  * telport:
  *	Bamf the hero someplace else
  */
-
-teleport()
+int
+teleport(void)
 {
-    register struct room *new_rp, *old_rp = roomin(&hero);
-    register int rm, dir, which;
+    register struct room *new_rp = NULL, *old_rp = roomin(&hero);
+    register int rm = 0, which;
     coord c;
     bool is_lit = FALSE;	/* For saving room light state */
     bool rand_position = TRUE;
@@ -514,7 +517,7 @@ teleport()
 
     count = 0;
     running = FALSE;
-    flushout();
+    flushinp();
     return rm;
 }
 
@@ -523,31 +526,24 @@ teleport()
  *	see if user knows password
  */
 
-passwd()
+int
+passwd(void)
 {
     register char *sp, c;
-    char buf[LINELEN], *crypt();
+    char buf[LINELEN];
 
     msg("Wizard's Password:");
     mpos = 0;
     sp = buf;
-    while ((c = (getchar() & 0177)) != '\n' && c != '\r' && c != '\033')
-#ifdef USGV4
-	if (c == _tty.c_cc[VKILL])
-#else
-	if (c == _tty.sg_kill)
-#endif
+    while ((c = readchar()) != '\n' && c != '\r' && c != '\033')
+	if (c == md_killchar())
 	    sp = buf;
-#ifdef USGV4
-	else if (c == _tty.c_cc[VERASE] && sp > buf)
-#else
-	else if (c == _tty.sg_erase && sp > buf)
-#endif
+	else if (c == md_erasechar() && sp > buf)
 	    sp--;
 	else
 	    *sp++ = c;
     if (sp == buf)
 	return FALSE;
     *sp = '\0';
-    return (strcmp(PASSWD, crypt(buf, PASSWDSEED)) == 0);
+    return (strcmp(PASSWD, md_crypt(buf, PASSWDSEED)) == 0);
 }

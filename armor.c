@@ -9,8 +9,8 @@
  * wear:
  *	The player wants to wear something, so let him/her put it on.
  */
-
-wear()
+void
+wear(void)
 {
     register struct linked_list *item;
     register struct object *obj;
@@ -46,8 +46,8 @@ wear()
  * take_off:
  *	Get the armor off of the players back
  */
-
-take_off()
+void
+take_off(void)
 {
     register struct object *obj;
 
@@ -67,8 +67,8 @@ take_off()
  * waste_time:
  *	Do nothing but let other things happen
  */
-
-waste_time()
+void
+waste_time(void)
 {
     if (inwhgt)			/* if from wghtchk then done */
 	return;

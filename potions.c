@@ -2,15 +2,16 @@
  * Function(s) for dealing with potions
  */
 
+#include <stdlib.h>
+#include <string.h>
 #include "curses.h"
 #include "rogue.h"
 
-quaff(which, blessed)
-int which;
-bool blessed;
+void
+quaff(int which, bool blessed)
 {
     register struct object *obj;
-    register struct linked_list *item, *titem;
+    register struct linked_list *item = NULL, *titem;
     register struct thing *th;
     bool cursed, is_potion;
     char buf[LINELEN];
@@ -40,8 +41,8 @@ bool blessed;
 	/*
 	 * Calculate the effect it has on the poor guy.
 	 */
-	cursed = obj->o_flags & ISCURSED;
-	blessed = obj->o_flags & ISBLESSED;
+	cursed = (bool)(obj->o_flags & ISCURSED) != 0;
+	blessed = (bool)(obj->o_flags & ISBLESSED) != 0;
 
 	which = obj->o_which;
     }
@@ -139,7 +140,7 @@ bool blessed;
 		    if (rnd(100) < 70) 
 			ctype = player.t_ctype;
 		    else do {
-			ctype = rnd(4);
+			ctype = (short) rnd(4);
 			} while (ctype == player.t_ctype);
 
 		    /* Small chance of doing constitution instead */
@@ -172,15 +173,15 @@ bool blessed;
 		    rp = &rooms[rnd_room()];
 		    rnd_pos(rp, &pos);
 		    if (rnd(2))
-			ch = 'a' + rnd(26);
+			ch = 'a' + (char) rnd(26);
 		    else
-			ch = 'A' + rnd(26);
+			ch = 'A' + (char) rnd(26);
 		    mvwaddch(hw, pos.y, pos.x, ch);
 		}
 		waddstr(cw, morestr);
 		overlay(hw, cw);
 		draw(cw);
-		wait_for(' ');
+		wait_for(cw, ' ');
 		msg("");
 		if (is_potion) 
 		    p_know[P_MFIND] = TRUE;
@@ -191,7 +192,7 @@ bool blessed;
 		waddstr(cw, morestr);
 		overlay(mw, cw);
 		draw(cw);
-		wait_for(' ');
+		wait_for(cw, ' ');
 		msg("");
 		if (is_potion) 
 		    p_know[P_MFIND] = TRUE;
@@ -227,7 +228,7 @@ bool blessed;
 		waddstr(cw, morestr);
 		overlay(hw, cw);
 		draw(cw);
-		wait_for(' ');
+		wait_for(cw, ' ');
 		msg("");
 		if (is_potion) 
 		    p_know[P_TFIND] = TRUE;
@@ -258,7 +259,7 @@ bool blessed;
 
 		    th = (struct thing *) ldata(titem);
 		    for(pitem=th->t_pack; pitem!=NULL; pitem=next(pitem)) {
-			if (is_magic(ldata(pitem))) {
+			if (is_magic(OBJPTR(pitem))) {
 			    show = TRUE;
 			    mvwaddch(hw, th->t_pos.y, th->t_pos.x, MAGIC);
 			}
@@ -271,7 +272,7 @@ bool blessed;
 		    waddstr(cw, morestr);
 		    overlay(hw,cw);
 		    draw(cw);
-		    wait_for(' ');
+		    wait_for(cw, ' ');
 		    msg("");
 		    break;
 		}
@@ -476,8 +477,8 @@ bool blessed;
 			return;
 		    }
 		    pstats.s_hpt /= 2;
-		    chg_str(-2);
-		    chg_dext(-2);
+		    chg_str(-2, FALSE, TRUE);
+		    chg_dext(-2, FALSE, TRUE);
 		    no_command = 3 + rnd(HEROTIME);
 		    turn_on(player, ISUNHERO);
 		    fuse(shero, 0, HEROTIME + rnd(HEROTIME), AFTER);
@@ -522,9 +523,9 @@ bool blessed;
 		msg("Your body shimmers a moment and then changes.");
 		fuse(undisguise, 0, blessed ? GONETIME*3 : GONETIME, AFTER);
 		if (rnd(2))
-		   PLAYER = 'a' + rnd(26);
+		   PLAYER = 'a' + (char) rnd(26);
 		else
-		   PLAYER = 'A' + rnd(26);
+		   PLAYER = 'A' + (char) rnd(26);
 		light(&hero);
 	    }
 	    else if (off(player, ISINVIS))
@@ -538,7 +539,7 @@ bool blessed;
     status(FALSE);
     if (is_potion && p_know[which] && p_guess[which])
     {
-	cfree(p_guess[which]);
+	free(p_guess[which]);
 	p_guess[which] = NULL;
     }
     else if (is_potion && 
@@ -558,11 +559,10 @@ bool blessed;
  }
 
  /* Lower a level of experience */
-
- lower_level(who)
- short who;
+ void
+ lower_level(short who)
  {
-    int fewer, nsides;
+    int fewer, nsides = 0;
 
     if (--pstats.s_lvl == 0) {
 	death(who);		/* All levels gone */
@@ -591,15 +591,15 @@ bool blessed;
  * res_dexterity:
  *	Restore player's dexterity
  */
-
- res_dexterity()
+ void
+ res_dexterity(void)
  {
     if (lost_dext) {
 	chg_dext(lost_dext, FALSE, FALSE);
 	lost_dext = 0;
     }
     else {
-	pstats.s_dext = max_stats.s_dext + ring_value(R_ADDHIT) +
+	pstats.s_dext = max_stats.s_dext + (short) ring_value(R_ADDHIT) +
 		(on(player, POWERDEXT) ? 10 : 0);
     }
 
@@ -610,49 +610,48 @@ bool blessed;
  * res_wisdom:
  *	Restore player's wisdom
  */
-
- res_wisdom()
+ void
+ res_wisdom(void)
  {
     int ring_str;
 
     /* Discount the ring value */
     ring_str = ring_value(R_ADDWISDOM) + (on(player, POWERWISDOM) ? 10 : 0);
-    pstats.s_wisdom -= ring_str;
+    pstats.s_wisdom = pstats.s_wisdom - (short) ring_str;
 
     if (pstats.s_wisdom < max_stats.s_wisdom )
 	pstats.s_wisdom = max_stats.s_wisdom;
 
     /* Redo the rings */
-    pstats.s_wisdom += ring_str;
+    pstats.s_wisdom = pstats.s_wisdom + (short) ring_str;
  }
 
  /*
  * res_intelligence:
  *	Restore player's intelligence
  */
-
- res_intelligence()
+ void
+ res_intelligence(void)
  {
     int ring_str;
 
     /* Discount the ring value */
     ring_str = ring_value(R_ADDINTEL) + (on(player, POWERINTEL) ? 10 : 0);
-    pstats.s_intel -= ring_str;
+    pstats.s_intel = pstats.s_intel - (short) ring_str;
 
     if (pstats.s_intel < max_stats.s_intel ) 
 	pstats.s_intel = max_stats.s_intel;
 
     /* Redo the rings */
-    pstats.s_intel += ring_str;
+    pstats.s_intel = pstats.s_intel + (short) ring_str;
  }
 
 
  /*
  * Increase player's strength
  */
-
- add_strength(cursed)
- bool cursed;
+ void
+ add_strength(bool cursed)
  {
 
     if (cursed) {
@@ -669,14 +668,14 @@ bool blessed;
  /*
  * Increase player's intelligence
  */
- add_intelligence(cursed)
- bool cursed;
+ void
+ add_intelligence(bool cursed)
  {
     int ring_str;	/* Value of ring strengths */
 
     /* Undo any ring changes */
     ring_str = ring_value(R_ADDINTEL) + (on(player, POWERINTEL) ? 10 : 0);
-    pstats.s_intel -= ring_str;
+    pstats.s_intel = pstats.s_intel - (short) ring_str;
 
     /* Now do the potion */
     if (cursed) {
@@ -693,22 +692,21 @@ bool blessed;
 	    max_stats.s_intel = pstats.s_intel;
 
     /* Now put back the ring changes */
-    pstats.s_intel += ring_str;
+    pstats.s_intel = pstats.s_intel + (short) ring_str;
  }
 
 
  /*
  * Increase player's wisdom
  */
-
- add_wisdom(cursed)
- bool cursed;
+ void
+ add_wisdom(bool cursed)
  {
     int ring_str;	/* Value of ring strengths */
 
     /* Undo any ring changes */
     ring_str = ring_value(R_ADDWISDOM) + (on(player, POWERWISDOM) ? 10 : 0);
-    pstats.s_wisdom -= ring_str;
+    pstats.s_wisdom = pstats.s_wisdom - (short) ring_str;
 
     /* Now do the potion */
     if (cursed) {
@@ -725,16 +723,15 @@ bool blessed;
 	max_stats.s_wisdom = pstats.s_wisdom;
 
     /* Now put back the ring changes */
-    pstats.s_wisdom += ring_str;
+    pstats.s_wisdom = pstats.s_wisdom + (short) ring_str;
  }
 
 
  /*
  * Increase player's dexterity
  */
-
- add_dexterity(cursed)
- bool cursed;
+ void
+ add_dexterity(bool cursed)
  {
     /* Now do the potion */
     if (cursed) {
@@ -751,9 +748,8 @@ bool blessed;
  /*
  * Increase player's constitution
  */
-
- add_const(cursed)
- bool cursed;
+ void
+ add_const(bool cursed)
  {
     /* Do the potion */
     if (cursed) {

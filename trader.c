@@ -6,13 +6,15 @@
 
 #include "curses.h"
 #include "rogue.h"
+#include <string.h>
 #include <ctype.h>
 
 /*
  * do_post:
  *	Put a trading post room and stuff on the screen
  */
-do_post()
+void
+do_post(void)
 {
 	coord tp;
 	reg int i;
@@ -33,7 +35,7 @@ do_post()
 	draw_room(rp);				/* draw the only room */
 	i = roll(4,10);				/* 10 to 40 items */
 	for (; i > 0 ; i--) {			/* place all the items */
-	    ll = new_thing(FALSE);		/* get something */
+	    ll = new_thing();		/* get something */
 	    attach(lvl_obj, ll);
 	    op = OBJPTR(ll);
 	    switch(luck) {
@@ -52,7 +54,7 @@ do_post()
 	    op->o_flags |= (ISPOST | ISKNOW);	/* object in trading post */
 	    do {
 		rnd_pos(rp,&tp);
-	    } until (mvinch(tp.y, tp.x) == FLOOR);
+	    } until (CCHAR( mvinch(tp.y, tp.x) ) == FLOOR);
 	    op->o_pos = tp;
 	    mvaddch(tp.y,tp.x,op->o_type);
 	}
@@ -70,7 +72,8 @@ do_post()
  * price_it:
  *	Price the object that the hero stands on
  */
-price_it()
+int
+price_it(void)
 {
 	static char *bargain[] = {
 	    "great bargain",
@@ -108,7 +111,8 @@ price_it()
  * buy_it:
  *	Buy the item on which the hero stands
  */
-buy_it()
+void
+buy_it(void)
 {
 	reg int wh;
 
@@ -151,7 +155,7 @@ buy_it()
 	    ++trader;			/* another transaction */
 	    trans_line();		/* show remaining deals */
 	    curprice = -1;		/* reset stuff */
-	    curpurch[0] = NULL;
+	    curpurch[0] = 0;
 	}
 }
 
@@ -159,7 +163,8 @@ buy_it()
  * sell_it:
  *	Sell an item to the trading post
  */
-sell_it()
+void
+sell_it(void)
 {
 	reg struct linked_list *item;
 	reg struct object *obj;
@@ -203,7 +208,8 @@ sell_it()
  * open_market:
  *	Retruns TRUE when ok do to transacting
  */
-open_market()
+int
+open_market(void)
 {
 	if (trader >= MAXPURCH && !wizard) {
 	    msg("The market is closed. The stairs are that-a-way.");
@@ -219,8 +225,7 @@ open_market()
  * 	Return the name for this type of object
  */
 char *
-typ_name(obj)
-reg struct object *obj;
+typ_name(struct object *obj)
 {
 	static char buff[20];
 	reg int wh;
@@ -247,8 +252,8 @@ reg struct object *obj;
  * get_worth:
  *	Calculate an objects worth in gold
  */
-get_worth(obj)
-reg struct object *obj;
+int
+get_worth(struct object *obj)
 {
 	reg int worth, wh;
 
@@ -318,7 +323,8 @@ reg struct object *obj;
  * trans_line:
  *	Show how many transactions the hero has left
  */
-trans_line()
+void
+trans_line(void)
 {
 	if (!wizard)
 	    sprintf(prbuf,"You have %d transactions remaining.",

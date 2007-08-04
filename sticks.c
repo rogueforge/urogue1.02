@@ -4,49 +4,48 @@
  */
 
 #include "curses.h"
+#include <string.h>
 #include <ctype.h>
 #include "rogue.h"
 
-fix_stick(cur)
-register struct object *cur;
+void
+fix_stick(struct object *cur)
 {
     if (strcmp(ws_type[cur->o_which], "staff") == 0) {
 	cur->o_weight = 100;
 	cur->o_charges = 5 + rnd(10);
-	cur->o_damage = "2d3";
+	strcpy(cur->o_damage, "2d3");
 	switch (cur->o_which) {
 	    when WS_HIT:
 		cur->o_hplus = 3;
 		cur->o_dplus = 3;
-		cur->o_damage = "2d8";
+		strcpy(cur->o_damage,"2d8");
 	    when WS_LIGHT:
 		cur->o_charges = 20 + rnd(10);
 	    }
     }
     else {
-	cur->o_damage = "1d3";
+	strcpy(cur->o_damage, "1d3");
 	cur->o_weight = 60;
 	cur->o_charges = 3 + rnd(5);
 	switch (cur->o_which) {
 	    when WS_HIT:
 		cur->o_hplus = 3;
 		cur->o_dplus = 3;
-		cur->o_damage = "1d8";
+		strcpy(cur->o_damage,"1d8");
 	    when WS_LIGHT:
 		cur->o_charges = 10 + rnd(10);
 	    }
     }
-    cur->o_hurldmg = "1d1";
+    strcpy(cur->o_hurldmg,"1d1");
 
 }
 
-do_zap(gotdir, which, blessed)
-bool gotdir;
-int which;
-bool blessed;
+void
+do_zap(bool gotdir, int which, bool blessed)
 {
     register struct linked_list *item, *nitem;
-    register struct object *obj, *nobj;
+    register struct object *obj = NULL, *nobj;
     register struct room *rp;
     register struct thing *tp;
     register int y, x;
@@ -55,7 +54,7 @@ bool blessed;
     cursed = FALSE;
     is_stick = FALSE;
 
-    if (which == NULL) {
+    if (which == 0) {
 	if ((item = get_item("zap with", STICK)) == NULL)
 	    return;
 	obj = OBJPTR(item);
@@ -80,8 +79,8 @@ bool blessed;
 		delta.x = rnd(3) - 1;
 	    } while (delta.y == 0 && delta.x == 0);
 
-	cursed = obj->o_flags & ISCURSED;
-	blessed = obj->o_flags & ISBLESSED;
+	cursed = (bool)(obj->o_flags & ISCURSED) != 0;
+	blessed = (bool)(obj->o_flags & ISBLESSED) != 0;
 	is_stick = TRUE;
     }
     switch (which)
@@ -123,7 +122,7 @@ bool blessed;
 		x += delta.x;
 	    }
 	    if ( x >= 0 && x < COLS && y >= 1 && y < LINES - 2 &&
-			isalpha(monster = mvwinch(mw, y, x))) {
+			isalpha(monster = CCHAR( mvwinch(mw, y, x) ))) {
 		item = find_mons(y, x);
 		tp = THINGPTR(item);
 		/* if the monster gets the saving throw, leave the case */
@@ -148,7 +147,7 @@ bool blessed;
 		    oldch = tp->t_oldch;
 		    delta.y = y;
 		    delta.x = x;
-		    new_monster(item, rnd(NUMMONST-1) + 1, &delta, FALSE);
+		    new_monster(item, (short) rnd(NUMMONST-1) + 1, &delta, FALSE);
 		    monster = tp->t_type;
 		    if (off(*tp, ISRUN))
 			runto(&delta, &hero);
@@ -197,7 +196,7 @@ bool blessed;
 		    mvwaddch(mw, y, x, ' ');
 		    mvwaddch(mw, tp->t_pos.y, tp->t_pos.x, monster);
 		    if (tp->t_pos.y != y || tp->t_pos.x != x)
-			tp->t_oldch = mvwinch(cw, tp->t_pos.y, tp->t_pos.x);
+			tp->t_oldch = CCHAR( mvwinch(cw, tp->t_pos.y, tp->t_pos.x) );
 		}
 	    }
 	}
@@ -205,7 +204,7 @@ bool blessed;
 	{
 	    static struct object bolt =
 	    {
-		'*' , {0, 0}, "", 0, 0, "1d4" , 0, 0, 100, 1
+		'*' , {0, 0}, "", 0, "", "1d4" , 0, 0, 100, 1
 	    };
 
 	    sprintf(bolt.o_hurldmg, "%dd4", pstats.s_lvl);
@@ -226,10 +225,10 @@ bool blessed;
 		strike = *obj;
 		strike.o_hplus  = 6;
 		if (strcmp(ws_type[which], "staff") == 0)
-		    strike.o_damage = "3d8";
+		    strcpy(strike.o_damage,"3d8");
 		else
-		    strike.o_damage = "2d8";
-		fight(&delta, ch, &strike, FALSE);
+		    strcpy(strike.o_damage,"2d8");
+		fight(&delta, &strike, FALSE);
 	    }
 	}
 	case WS_SLOW_M:
@@ -548,8 +547,8 @@ bool blessed;
  *	Do drain hit points from player shtick
  */
 
-drain(ymin, ymax, xmin, xmax)
-int ymin, ymax, xmin, xmax;
+void
+drain(int ymin, int ymax, int xmin, int xmax)
 {
     register int i, j, count;
     register struct thing *ick;
@@ -584,7 +583,7 @@ int ymin, ymax, xmin, xmax;
 		    aggravate();
 		}
 		if ((ick->t_stats.s_hpt -= count) < 1)
-		    killed(item, cansee(i, j) && !on(*ick, ISINVIS), TRUE);
+		    killed(item, (bool)(cansee(i, j) && !on(*ick, ISINVIS)), TRUE);
 	    }
 }
 
@@ -592,8 +591,7 @@ int ymin, ymax, xmin, xmax;
  * charge a wand for wizards.
  */
 char *
-charge_str(obj)
-register struct object *obj;
+charge_str(struct object *obj)
 {
     static char buf[20];
 
@@ -615,13 +613,7 @@ register struct object *obj;
  */
 
 bool
-shoot_bolt(shooter, start, dir, get_points, reason, name, damage)
-struct thing *shooter;
-coord start, dir;
-bool get_points;
-short reason;
-char *name;
-int damage;
+shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, short reason, char *name, int damage)
 {
     register char dirch, ch;
     register bool used, change;
@@ -679,8 +671,8 @@ int damage;
 			break;
 		    default:	/* A wall */
 			{
-			    char chy = mvinch(pos.y-dir.y, pos.x+dir.x),
-				 chx = mvinch(pos.y+dir.y, pos.x-dir.x);
+			    char chy = CCHAR( mvinch(pos.y-dir.y, pos.x+dir.x) ),
+				 chx = CCHAR( mvinch(pos.y+dir.y, pos.x-dir.x) );
 
 			    if (chy != WALL && chy != SECRETDOOR &&
 				chy != '-' && chy != '|') {
@@ -829,7 +821,7 @@ at_hero:
 			}
 			if ((pstats.s_hpt -= damage) <= 0) {
 			    death(reason);
-			    return;
+			    return(FALSE);
 			}
 			used = TRUE;
 

@@ -17,9 +17,8 @@ coord nh;
  * do_run:
  *	Start the hero running
  */
-
-do_run(ch)
-char ch;
+void
+do_run(char ch)
 {
     running = TRUE;
     after = FALSE;
@@ -32,12 +31,12 @@ char ch;
  * If not, if player came from a legal place, then try to turn him.
  */
 
-corr_move(dy, dx)
-int dy, dx;
+void
+corr_move(int dy, int dx)
 {
     register char ch;
     short legal=0;		/* Number of legal alternatives */
-    int y, x;			/* Holds legal new position */
+    int y = 0, x = 0;			/* Holds legal new position */
     register int *ny, *nx;	/* Point to which direction to change */
 
     /* New position */
@@ -111,9 +110,8 @@ int dy, dx;
  *	Check to see that a move is legal.  If it is handle the
  * consequences (fighting, picking up, etc.)
  */
-
-do_move(dy, dx)
-int dy, dx;
+void
+do_move(int dy, int dx)
 {
     register char ch;
     coord old_hero;
@@ -266,7 +264,7 @@ int dy, dx;
     else if (isalpha(ch)) {
 	running = FALSE;
 	hero = old_hero;    /* Restore hero -- we'll fight instead of move */
-	fight(&nh, ch, cur_weapon, FALSE);
+	fight(&nh, cur_weapon, FALSE);
 	return;
     } 
     else fighting = FALSE;
@@ -282,9 +280,8 @@ int dy, dx;
  * Called to illuminate a room.
  * If it is dark, remove anything that might move.
  */
-
-light(cp)
-coord *cp;
+void
+light(coord *cp)
 {
     register struct room *rp;
     register int j, k, x, y;
@@ -349,7 +346,7 @@ coord *cp;
 
 		    /* Previously not seen -- now can see it */
 		    if (tp->t_oldch == ' ' && cansee(tp->t_pos.y, tp->t_pos.x)) 
-			tp->t_oldch = mvinch(y, x);
+			tp->t_oldch = CCHAR( mvinch(y, x) );
 
 		    /* Previously seen -- now can't see it */
 		    else if (off(player, ISBLIND) && tp->t_oldch != ' ' &&
@@ -366,7 +363,7 @@ coord *cp;
 		if (((rp->r_flags & ISDARK) && !(rp->r_flags & HASFIRE)) ||
 		    (levtype == MAZELEV &&
 		     !maze_view(y, x))) {
-		    rch = mvwinch(cw, y, x);
+		    rch = CCHAR( mvwinch(cw, y, x) );
 		    switch (rch)
 		    {
 			when DOOR:
@@ -404,9 +401,8 @@ coord *cp;
  * blue_light:
  *	magically light up a room (or level or make it dark)
  */
-
-bool blue_light(blessed, cursed)
-bool blessed, cursed;
+bool 
+blue_light(bool blessed, bool cursed)
 {
     register struct room *rp;
     bool ret_val=FALSE;	/* Whether or not affect is known */
@@ -461,9 +457,8 @@ bool blessed, cursed;
  * show:
  *	returns what a certain thing will display as to the un-initiated
  */
-
-show(y, x)
-register int y, x;
+char
+show(int y, int x)
 {
     register char ch = winat(y, x);
     register struct linked_list *it;
@@ -485,10 +480,10 @@ register int y, x;
 	else if (on(*tp, ISINVIS) || (on(*tp, ISSHADOW) && rnd(100) < 90) ||
 		 on(*tp, CANSURPRISE)) {
 	    if (off(player, CANSEE) || on(*tp, CANSURPRISE))
-		ch = mvwinch(stdscr, y, x); /* Invisible */
+		ch = CCHAR( mvwinch(stdscr, y, x) ); /* Invisible */
 	}
 	else if (on(*tp, CANINWALL)) {
-	    if (isrock(mvwinch(stdscr, y, x))) ch = winch(stdscr); /* As Xorn */
+	    if (isrock(mvwinch(stdscr, y, x))) ch = CCHAR( winch(stdscr) ); /* As Xorn */
 	}
     }
     return ch;
@@ -498,16 +493,14 @@ register int y, x;
  * be_trapped:
  *	The guy stepped on a trap.... Make him pay.
  */
-
-be_trapped(th, tc)
-register struct thing *th;
-register coord *tc;
+char
+be_trapped(struct thing *th, coord *tc)
 {
     register struct trap *tp;
-    register char ch, *mname;
-    register bool is_player = (th == &player),
-	          can_see = cansee(tc->y, tc->x);
-    register struct linked_list *mitem;
+    register char ch, *mname = NULL;
+    register bool is_player = (bool)(th == &player),
+	          can_see = (bool) cansee(tc->y, tc->x);
+    register struct linked_list *mitem = NULL;
     tp = trap_at(tc->y, tc->x);
     ch = tp->tr_type;
 
@@ -567,7 +560,7 @@ register coord *tc;
 	    else {
 		if (can_see) msg("The %s fell into a trap!", mname);
 		check_residue(th);
-		remove(&th->t_pos, mitem);
+		remove_monster(&th->t_pos, mitem);
 	    }
 	when BEARTRAP:
 	    if (is_stealth(th)) {
@@ -667,7 +660,7 @@ register coord *tc;
 
 		/* Put it there */
 		mvwaddch(mw, th->t_pos.y, th->t_pos.x, th->t_type);
-		th->t_oldch = mvwinch(cw, th->t_pos.y, th->t_pos.x);
+		th->t_oldch = CCHAR( mvwinch(cw, th->t_pos.y, th->t_pos.x) );
 		if (can_see) msg("The %s seems to have disappeared!", mname);
 	    }
 	when DARTTRAP:
@@ -763,7 +756,7 @@ register coord *tc;
 		    }
 		    else if(i > 95) {
 			msg("Oh no!!! You drown in the pool!!! --More--");
-			wait_for(' ');
+			wait_for(msgw, ' ');
 			death(D_DROWN);
 			return (ch);
 		    }
@@ -806,7 +799,7 @@ register coord *tc;
 	else {
 	    if (can_see) msg("The %s fell into a trap!", mname);
 	    check_residue(th);
-	    remove(&th->t_pos, mitem);
+	    remove_monster(&th->t_pos, mitem);
 	}
     when FIRETRAP: {
 	register struct room *rp = roomin(&hero);
@@ -832,7 +825,7 @@ register coord *tc;
 		if (can_see) 
 		    msg("The %s is burned to death by the flames.", mname);
 		check_residue(th);
-		remove(&th->t_pos, mitem);
+		remove_monster(&th->t_pos, mitem);
 	    }
 	    else if (on(*th, NOFIRE)) {
 		if (can_see)
@@ -846,7 +839,7 @@ register coord *tc;
 		    if (can_see) 
 			msg("The %s is burned to death by the flames.", mname);
 		    check_residue(th);
-		    remove(&th->t_pos, mitem);
+		    remove_monster(&th->t_pos, mitem);
 		}
 		else if (th->t_stats.s_intel < rnd(20)) {
 		    if (can_see) 
@@ -874,7 +867,7 @@ register coord *tc;
 		if (can_see) 
 		    msg("The %s falls into the pool of poison.",mname);
 		if (rnd(4) > 0 && off(*th, ISUNDEAD))
-		    th->t_stats.s_hpt *= 2.0/3.0;
+		    th->t_stats.s_hpt = (int)(th->t_stats.s_hpt * 2.0/3.0);
 	    }
     when LAIR:
 	if (is_player) {
@@ -885,7 +878,7 @@ register coord *tc;
 	else {
 	    if (can_see) msg("The %s fell into a trap!", mname);
 	    check_residue(th);
-	    remove(&th->t_pos, mitem);
+	    remove_monster(&th->t_pos, mitem);
 	}
     when RUSTTRAP:
 	    if (is_player) {
@@ -909,7 +902,7 @@ register coord *tc;
 		    msg("The %s is splashed by water.",mname);
 	    }
     }
-    flushout();		/* flush typeahead */
+    flushinp();		/* flush typeahead */
     return(ch);
 }
 
@@ -917,7 +910,8 @@ register coord *tc;
  * dip_it:
  *	Dip an object into a magic pool
  */
-dip_it()
+void
+dip_it(void)
 {
 	reg struct linked_list *what;
 	reg struct object *ob;
@@ -960,7 +954,7 @@ dip_it()
 	    switch(ob->o_type) {
 		case WEAPON:
 		    if(i < 50) {		/* enchant weapon here */
-			if ((ob->o_flags & ISCURSED) == NULL) {
+			if ((ob->o_flags & ISCURSED) == 0) {
 				ob->o_hplus += 1;
 				ob->o_dplus += 1;
 			}
@@ -972,7 +966,7 @@ dip_it()
 		        msg("The %s glows blue for a moment.",weaps[wh].w_name);
 		    }
 		    else if(i < 70 && i >= 50) {	/* curse weapon here */
-			if ((ob->o_flags & ISCURSED) == NULL) {
+			if ((ob->o_flags & ISCURSED) == 0) {
 				ob->o_hplus = -(rnd(2)+1);
 				ob->o_dplus = -(rnd(2)+1);
 			}
@@ -987,7 +981,7 @@ dip_it()
 			msg("Nothing seems to happen.");
 		when ARMOR:
 		    if (i < 50) {	/* enchant armor */
-			if((ob->o_flags & ISCURSED) == NULL)
+			if((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac -= rnd(2) + 1;
 			else
 			    ob->o_ac = -rnd(3)+ armors[wh].a_class;
@@ -995,7 +989,7 @@ dip_it()
 		        msg("The %s glows blue for a moment.",armors[wh].a_name);
 		    }
 		    else if(i < 75){	/* curse armor */
-			if ((ob->o_flags & ISCURSED) == NULL)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac = rnd(3)+ armors[wh].a_class;
 			else
 			    ob->o_ac += rnd(2) + 1;
@@ -1037,14 +1031,14 @@ dip_it()
 		    msg("The %s potion bubbles for a moment.",p_colors[wh]);
 		when RING:
 		    if(i < 50) {	 /* enchant ring */
-			if ((ob->o_flags & ISCURSED) == NULL)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac += rnd(2) + 1;
 			else
 			    ob->o_ac = rnd(2) + 1;
 			ob->o_flags &= ~ISCURSED;
 		    }
 		    else if(i < 80) { /* curse ring */
-			if ((ob->o_flags & ISCURSED) == NULL)
+			if ((ob->o_flags & ISCURSED) == 0)
 			    ob->o_ac = -(rnd(2) + 1);
 			else
 			    ob->o_ac -= (rnd(2) + 1);
@@ -1075,8 +1069,7 @@ dip_it()
  */
 
 struct trap *
-trap_at(y, x)
-register int y, x;
+trap_at(int y, int x)
 {
     register struct trap *tp, *ep;
 
@@ -1093,17 +1086,15 @@ register int y, x;
  * set_trap:
  *	set a trap at (y, x) on screen.
  */
-
-set_trap(tp, y, x)
-register struct thing *tp;
-register int y, x;
- {
-    register bool is_player = (tp == &player);
+void
+set_trap(struct thing *tp, int y, int x)
+{
+    register bool is_player = (bool)(tp == &player);
     register int selection = rnd(7) + 1;
-    register char ch, och;
+    register char ch = 0, och;
     bool thief_bonus = 0;
 
-    switch (och = mvinch(y, x)) {
+    switch (och = CCHAR( mvinch(y, x) )) {
 	case WALL:
 	case FLOOR:
 	case PASSAGE:
@@ -1171,13 +1162,10 @@ register int y, x;
  */
 
 coord *
-rndmove(who)
-struct thing *who;
+rndmove(struct thing *who)
 {
     register int x, y;
     register int ex, ey, nopen = 0;
-    register struct linked_list *item;
-    register struct object *obj;
     static coord ret;  /* what we will be returning */
     static coord dest;
 
@@ -1212,8 +1200,8 @@ struct thing *who;
  * isatrap:
  *	Returns TRUE if this character is some kind of trap
  */
-isatrap(ch)
-reg char ch;
+int
+isatrap(char ch)
 {
 	switch(ch) {
 		case DARTTRAP:

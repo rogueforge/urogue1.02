@@ -5,6 +5,7 @@
  */
 
 #include "curses.h"
+#include <string.h>
 #include <ctype.h>
 #include "rogue.h"
 
@@ -14,9 +15,7 @@
  *	inventory.
  */
 char *
-inv_name(obj, drop)
-register struct object *obj;
-register bool drop;
+inv_name(struct object *obj, bool drop)
 {
     register char *pb;
 
@@ -60,11 +59,11 @@ register bool drop;
 	when FOOD:
 	    if (obj->o_count == 1)
 		sprintf(prbuf, "A%s %s", 
-				vowelstr(fd_data[obj->o_which]), 
-				fd_data[obj->o_which]);
+				vowelstr(fd_data[obj->o_which].mi_name), 
+				fd_data[obj->o_which].mi_name);
 	    else
 		sprintf(prbuf, "%d %ss", obj->o_count,
-				fd_data[obj->o_which]);
+				fd_data[obj->o_which].mi_name);
 	when WEAPON:
 	    if (obj->o_count > 1)
 		sprintf(prbuf, "%d ", obj->o_count);
@@ -148,9 +147,9 @@ register bool drop;
     if (obj->o_flags & ISPROT)
 	strcat(prbuf, " [protected]");
     if (drop && isupper(prbuf[0]))
-	prbuf[0] = tolower(prbuf[0]);
+	prbuf[0] = (char) tolower(prbuf[0]);
     else if (!drop && islower(*prbuf))
-	*prbuf = toupper(*prbuf);
+	*prbuf = (char) toupper(*prbuf);
     if (!drop)
 	strcat(prbuf, ".");
     return prbuf;
@@ -160,15 +159,15 @@ register bool drop;
  * drop:
  *	put something down
  */
-drop(item)
-struct linked_list *item;
+int
+drop(struct linked_list *item)
 {
-    register char ch;
+    register char ch = 0;
     register struct linked_list *obj, *nobj;
     register struct object *op;
 
     if (item == NULL) {
-	ch = mvwinch(stdscr, hero.y, hero.x);
+	ch = CCHAR( mvwinch(stdscr, hero.y, hero.x) );
 	if (ch != FLOOR && ch != PASSAGE && ch != POOL) {
 	    msg("There is something there already.");
 	    return(FALSE);
@@ -195,7 +194,7 @@ struct linked_list *item;
     /*
      * Take it out of the pack
      */
-    if (op->o_count >= 2 && op->o_group == NULL)
+    if (op->o_count >= 2 && op->o_group == 0)
     {
 	nobj = new_item(sizeof *op);
 	op->o_count--;
@@ -212,7 +211,7 @@ struct linked_list *item;
     if(ch == POOL) {
 	msg("Your %s sinks out of sight.",inv_name(op,TRUE));
 	discard(obj);
-	obj == NULL;
+	obj = NULL;
     }
     else if (levtype == POSTLEV) {
 	op->o_pos = hero;	/* same place as hero */
@@ -224,7 +223,7 @@ struct linked_list *item;
 	    msg("You'll be sorry you ever sold that!");
 	    has_artifact &= ~(1 << op->o_which);
 	    discard(obj);
-	    obj == NULL;
+	    obj = NULL;
 	}
     }
     else {
@@ -245,8 +244,8 @@ struct linked_list *item;
 /*
  * do special checks for dropping or unweilding|unwearing|unringing
  */
-dropcheck(op)
-register struct object *op;
+int
+dropcheck(struct object *op)
 {
     if (op == NULL)
 	return TRUE;
@@ -293,9 +292,9 @@ register struct object *op;
 	    when R_ADDHIT:
 		chg_dext(-op->o_ac, FALSE, FALSE);
 	    when R_ADDINTEL:
-		pstats.s_intel -= op->o_ac;
+		pstats.s_intel = pstats.s_intel - (short) op->o_ac;
 	    when R_ADDWISDOM:
-		pstats.s_wisdom -= op->o_ac;
+		pstats.s_wisdom = pstats.s_wisdom - (short) op->o_ac;
 	    when R_SEEINVIS:
 		if (find_slot(unsee) == NULL) {
 		    turn_off(player, CANSEE);
@@ -318,7 +317,7 @@ register struct object *op;
  * return a new thing
  */
 struct linked_list *
-new_thing()
+new_thing(void)
 {
     register struct linked_list *item;
     register struct object *cur;
@@ -328,7 +327,8 @@ new_thing()
     item = new_item(sizeof *cur);
     cur = (struct object *) ldata(item);
     cur->o_hplus = cur->o_dplus = 0;
-    cur->o_damage = cur->o_hurldmg = "0d0";
+    strcpy(cur->o_damage,"0d0");
+	strcpy(cur->o_hurldmg,"0d0");
     cur->o_ac = 11;
     cur->o_count = 1;
     cur->o_group = 0;
@@ -339,8 +339,8 @@ new_thing()
      * Decide what kind of object it will be
      * If we haven't had food for a while, let it be food.
      */
-    blesschance = rnd(100);
-    cursechance = rnd(100);
+    blesschance = (short) rnd(100);
+    cursechance = (short) rnd(100);
     switch (no_food > 3 ? 2 : pick_one(things, NUMTHINGS))
     {
 	when 0:
@@ -368,7 +368,7 @@ new_thing()
 	when 3:
 	    cur->o_type = WEAPON;
 	    cur->o_which = rnd(MAXWEAPONS);
-	    init_weapon(cur, cur->o_which);
+	    init_weapon(cur, (char) cur->o_which);
 	    if (cursechance < 10)
 	    {
 		short bad=(rnd(10) < 1) ? 2 : 1;
@@ -447,7 +447,7 @@ new_thing()
 		cur->o_flags |= ISBLESSED;
 	otherwise:
 	    debug("Picked a bad kind of object");
-	    wait_for(' ');
+	    wait_for(cw, ' ');
     }
     return item;
 }
@@ -456,8 +456,7 @@ new_thing()
  * provide a new item tailored to specification
  */
 struct linked_list *
-spec_item(type, which, hit, damage)
-int type, which, hit, damage;
+spec_item(int type, int which, int hit, int damage)
 {
     register struct linked_list *item;
     register struct object *obj;
@@ -468,7 +467,8 @@ int type, which, hit, damage;
     obj->o_group = 0;
     obj->o_type = type;
     obj->o_which = which;
-    obj->o_damage = obj->o_hurldmg = "0d0";
+    strcpy(obj->o_damage,"0d0");
+	strcpy(obj->o_hurldmg,"0d0");
     obj->o_hplus = 0;
     obj->o_dplus = 0;
     obj->o_flags = 0;
@@ -480,7 +480,7 @@ int type, which, hit, damage;
     /* Handle special characteristics */
     switch (type) {
 	when WEAPON:
-	    init_weapon(obj, which);
+	    init_weapon(obj, (char) which);
 	    obj->o_hplus = hit;
 	    obj->o_dplus = damage;
 	    obj->o_ac = 10;
@@ -526,9 +526,8 @@ int type, which, hit, damage;
 /*
  * pick an item out of a list of nitems possible magic items
  */
-pick_one(magic, nitems)
-register struct magic_item *magic;
-int nitems;
+int
+pick_one(struct magic_item *magic, int nitems)
 {
     register struct magic_item *end;
     register int i;
@@ -549,7 +548,7 @@ int nitems;
 	}
 	magic = start;
     }
-    return magic - start;
+    return (int) (magic - start);
 }
 
 
@@ -558,8 +557,7 @@ int nitems;
  */
 
 char *
-blesscurse(flags)
-int flags;
+blesscurse(int flags)
 {
     if (flags & ISKNOW)  {
 	if (flags & ISCURSED) return("cursed ");
@@ -573,7 +571,8 @@ int flags;
  * extras:
  *	Return the number of extra items to be created
  */
-extras()
+int
+extras(void)
 {
 	reg int i;
 

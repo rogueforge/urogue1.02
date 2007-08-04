@@ -8,22 +8,26 @@
 #include <ctype.h>
 #include <sys/types.h>
 #include <sys/stat.h>
-#include <sys/file.h>
 #include <signal.h>
+#include <errno.h>
+#include <string.h>
+#include <stdlib.h>
+#include <time.h>
+#ifdef _WIN32
+#include <io.h>
+#endif
 #include "rogue.h"
 
 typedef struct stat STAT;
 
-extern char *sys_errlist[], version[];
-extern int errno;
-
-char *sbrk();
+extern char version[];
 
 STAT sbuf;
 
 int sigdie = -1;
 
-save_game()
+int
+save_game(void)
 {
     register FILE *savef;
     register int c;
@@ -77,12 +81,10 @@ gotfile:
  * automatically save a file.  This is used if a HUP signal is
  * recieved
  */
-auto_save(sig)
-int sig;
+void
+auto_save(int sig)
 {
     register FILE *savef;
-    FILE *fopen(),*ferrsig;
-    register int i;
 
     /*
      * Code added by Bruce Dautrich on 4/11/84 to
@@ -110,46 +112,47 @@ got1sig:
 /*
  * write the saved game on the file
  */
-save_file(savef)
-register FILE *savef;
+int
+save_file(FILE *savef)
 {
+	int ret;
     wmove(cw, LINES-1, 0);
     draw(cw);
-    fstat(fileno(savef), &sbuf);
-    fwrite("junk", 1, 5, savef);
-    fseek(savef, 0L, 0);
-    encwrite(version, sbrk(0) - version, savef);
+	encwrite(version,(int)strlen(version)+1,savef);
+    sprintf(prbuf,"%d x %d\n", LINES, COLS);
+    encwrite(prbuf,80,savef);
+    ret = rs_save_file(savef);
     fclose(savef);
+    return(!ret);
 }
 
 /*This is only until all have used this rogue version 1.2 */
-restore(file, envp)
-register char *file;
-char **envp;
+int
+restore(char *file, char **envp)
 {
-    register int inf;
+    FILE *inf;
     extern char **environ;
     char buf[LINELEN];
     STAT sbuf2;
+	int oldcol, oldline;        /* Old number of columns and lines */
 
     makesure();
 
     /*
      * Reset the effective uid & gid to the real ones.
      */
-    seteuid(getuid());
-    setegid(getgid());
+	md_normaluser();
 
     if (strcmp(file, "-r") == 0)
 	file = file_name;
-    if ((inf = open(file, 0)) < 0)
+    if ((inf = fopen(file, "r")) == NULL)
     {
 	perror(file);
 	return FALSE;
     }
 
     fflush(stdout);
-    encread(buf, strlen(version) + 1, inf);
+    encread(buf, (int) strlen(version) + 1, inf);
     if (strcmp(buf, version) != 0)
     {
 	printf("Save Game Version: %s\nReal Game Version: %s\n", buf, version);
@@ -157,28 +160,34 @@ char **envp;
 	return FALSE;
     }
 
-    fstat(inf, &sbuf2);
-    fflush(stdout);
-    brk(version + sbuf2.st_size);
-    lseek(inf, 0L, 0);
-    encread(version, (unsigned int) sbuf2.st_size, inf);
-    /*
-     * we do not close the file so that we will have a hold of the
-     * inode for as long as possible
+	/*
+     * Get the lines and columns from the previous game
      */
 
-    if (!wizard) {
-	if (sbuf2.st_ino != sbuf.st_ino || sbuf2.st_dev != sbuf.st_dev) {
-	    printf("Sorry, saved game is not in the same file.\n");
-	    return FALSE;
-	}
-	else if (sbuf2.st_ctime - sbuf.st_ctime > 1800) {
-	    printf("(%d): Sorry, file has been touched.\n"
-		,sbuf2.st_ctime - sbuf.st_ctime);
-	    return FALSE;
-	}
+    encread(buf, 80, inf);
+    sscanf(buf, "%d x %d\n", &oldline, &oldcol);
+    stat(file, &sbuf2);
+    fflush(stdout);
+
+    /*
+     * Set the new terminal and make sure we aren't going to a smaller screen.
+     */
+
+    initscr();
+
+    if (COLS < oldcol || LINES < oldline) {
+        printf("Cannot restart the game on a smaller screen.\n");
+        return FALSE;
     }
-    mpos = 0;
+
+    cw = newwin(LINES, COLS, 0, 0);
+    mw = newwin(LINES, COLS, 0, 0);
+    hw = newwin(LINES, COLS, 0, 0);
+    msgw = newwin(4, COLS, 0, 0);
+    keypad(cw,1);
+    keypad(msgw,1);
+
+	mpos = 0;
     mvwprintw(cw, 0, 0, "%s: %s", file, ctime(&sbuf2.st_mtime));
 
     /*
@@ -189,32 +198,24 @@ char **envp;
 	    printf("Cannot restore from a linked file\n");
 	    return FALSE;
 	}
-	else if (unlink(file) < 0) {
-	    printf("Cannot unlink file\n");
-	    return FALSE;
-	}
+    }
+
+    if (rs_restore_file(inf) != 0)
+    {
+        endwin();
+        printf("\nCannot restore file\n");
+        return(FALSE);
     }
 
     environ = envp;
-    if (!My_term && isatty(2))
-    {
-	register char	*sp;
-
-	_tty_ch = 2;
-	gettmode();
-	if ((sp = getenv("TERM")) == NULL)
-	    sp = Def_term;
-	setterm(sp);
-    }
-    else
-	setterm(Def_term);
     strcpy(file_name, file);
     setup();
     clearok(curscr, TRUE);
     touchwin(cw);
-    srand(getpid());
+    md_srand(md_getpid());
     playit();
     /*NOTREACHED*/
+	return(0);
 }
 
 /*****************************************************************
@@ -261,19 +262,17 @@ struct wb { int w1, w2, w3, w4; };
 /*****************************************************************
  * Encwrite: write a buffer to a file using data encryption
  *****************************************************************/
+size_t
+encwrite (void *vstart, size_t size, FILE *outf)
+{ register int cksum = INITCK, seed, ch;
+  size_t savsiz;
+  char *stsav, *start = vstart;
 
-encwrite (start, size, outf)
-register char *start;
-int size;
-register FILE *outf;
-{ register int cksum = INITCK, seed, ch, savsiz;
-  char *stsav;
-
-  srand (time (0) + getpid () + getuid ());	/* Build a random seed */
-  seed = (rand () & 0x7fff);
+  srand ((int)time (0) + md_getpid () + md_getuid ());	/* Build a random seed */
+  seed = (md_rand () & 0x7fff);
   
   putword (seed, outf);				/* Write the random seed */
-  putword (size, outf);				/* Write the file length */
+  putword ((int)size, outf);				/* Write the file length */
 
 # ifdef DEBUG
   fprintf (stderr, "Encwrite: size %ld, seed %ld.\n", size, seed);
@@ -294,9 +293,9 @@ register FILE *outf;
   while (size--)
   { ch = *start & 0xff;
     cksum = ((cksum << 8) + ch) % CKMOD;
-    *start++ = ch ^ ENCHAR;
+    *start++ = (char)(ch ^ ENCHAR);
   }
-  fwrite(stsav, 1, savsiz, outf);
+  savsiz = fwrite(stsav, 1, savsiz, outf);
 
   putword (cksum, outf);			/* Write out the checksum */
   fflush (outf);				/* Flush the output */
@@ -304,18 +303,20 @@ register FILE *outf;
 # ifdef DEBUG
   fprintf (stderr, "Checksum is %ld.\n", cksum);
 # endif
+  return(savsiz);
 }
 
 /*****************************************************************
  * Encread: read a block of encrypted text from a file descriptor
  *****************************************************************/
+size_t
+encread (void *vstart, size_t size, FILE *infd)
+{ register int cksum = INITCK, seed, cnt, ch;
+  size_t length, stored;
+  char *start = vstart;
 
-encread (start, size, infd)
-register char *start;
-int size;
-int infd;
-{ register int cksum = INITCK, seed, length, cnt, ch;
-  int stored, getword();
+  if (infd == NULL)
+	  return(0);
 
   seed = getword (infd); 
   stored = getword (infd);  
@@ -325,8 +326,8 @@ int infd;
 	   size, seed, stored);
 # endif
   
-  if ((length = read (infd, start, (int) min (size, stored))) > 0)
-  { for (cnt = length; cnt--; ) 
+  if ((length = fread (start, 1, min (size, stored), infd)) > 0)
+  { for (cnt = (int) length; cnt--; ) 
     { ch = (*start++ ^= ENCHAR) & 0xff;
       cksum = ((cksum << 8) + ch) % CKMOD;
     }
@@ -349,9 +350,8 @@ int infd;
  * putword: Write out an encoded int word
  *****************************************************************/
 
-putword (word, file)
-int word;
-FILE *file;
+int
+putword (int word, FILE *file)
 { struct wb w;
 
   w.w1 = rand ();  
@@ -359,18 +359,18 @@ FILE *file;
   w.w3 = rand ();  
   w.w4 = w.w1 ^ w.w2 ^ w.w3 ^ word;
   
-  return (fwrite ((char *) &w, sizeof (struct wb), 1, file));
+  return (int)(fwrite ((char *) &w, sizeof (struct wb), 1, file));
 }
 
 /*****************************************************************
  * getword: Read in an encoded int word
  *****************************************************************/
 
-getword (fd)
-int fd;
+int
+getword (FILE *fd)
 { struct wb w;
   
-  if (read (fd, (char *) &w, sizeof (struct wb)) == sizeof (struct wb))
+  if (fread ((char *) &w, 1, sizeof (struct wb),fd) == sizeof (struct wb))
     return (w.w1 ^ w.w2 ^ w.w3 ^ w.w4);
   else
     return (0);

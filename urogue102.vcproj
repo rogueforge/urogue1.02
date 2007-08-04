@@ -349,10 +349,6 @@
 				>
 			</File>
 			<File
-				RelativePath=".\namefinder.c"
-				>
-			</File>
-			<File
 				RelativePath="new_level.c"
 				>
 			</File>
@@ -421,10 +417,6 @@
 				>
 			</File>
 			<File
-				RelativePath=".\usgv4.c"
-				>
-			</File>
-			<File
 				RelativePath="vers.c"
 				>
 			</File>
@@ -467,14 +459,6 @@
 			Filter="rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe"
 			>
 		</Filter>
-		<File
-			RelativePath=".\lav.c"
-			>
-		</File>
-		<File
-			RelativePath=".\lex.c"
-			>
-		</File>
 		<File
 			RelativePath="LICENSE.TXT"
 			>
