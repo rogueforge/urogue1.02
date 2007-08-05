@@ -1,6 +1,13 @@
 /*
- * Machine dependent (tunable) parametesafe.rs.
- */
+    tunable.c  -  Machine dependent (tunable) parametesafe.rs.
+   
+    UltraRogue
+    Copyright (C) 1985 Herb Chong
+    All rights reserved.
+    
+    See the file LICENSE.TXT for full copyright and licensing information.
+*/
+
 #define ROGUEPATH(FILE) "/usr/games/lib/urogue/FILE"
 
 /*

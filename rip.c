@@ -1,9 +1,20 @@
 /*
- * File for the fun ends
- * Death or a total win
- *
- * @(#)rip.c	3.13 (Berkeley) 6/16/81
- */
+    rip.c  -  File for the fun ends. Death or a total win
+   
+    UltraRogue
+    Copyright (C) 1985 Herb Chong
+    All rights reserved.
+    
+    Based on "Advanced Rogue"
+    Copyright (C) 1982, 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+    All rights reserved.
+
+    Based on "Rogue: Exploring the Dungeons of Doom"
+    Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+    All rights reserved.
+    
+    See the file LICENSE.TXT for full copyright and licensing information.
+*/
 
 #include "curses.h"
 #include <stdlib.h>

@@ -1,7 +1,7 @@
 /*
     mdport.c - Machine Dependent Code for Porting Unix/Curses games
 
-    Copyright (C) 2005 Nicholas J. Kisseberth
+    Copyright (C) 2005, 2007 Nicholas J. Kisseberth
     All rights reserved.
 
     Redistribution and use in source and binary forms, with or without

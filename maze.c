@@ -1,3 +1,17 @@
+/*
+    maze.c  -  Maze
+   
+    UltraRogue
+    Copyright (C) 1985 Herb Chong
+    All rights reserved.
+    
+    Based on "Advanced Rogue"
+    Copyright (C) 1982, 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+    All rights reserved.
+  
+    See the file LICENSE.TXT for full copyright and licensing information.
+*/
+
 #include <stdlib.h>
 #include "curses.h"
 #include "rogue.h"

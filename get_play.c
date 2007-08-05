@@ -1,8 +1,18 @@
 /*
- * Procedures for saving and retrieving a characters
- * starting attributes, armour, and weapon.
- * New addition to version 1.3 by S. A. Hester  11/8/83
- */
+    get_play.c  -  Procedures for saving and retrieving a characters
+                   starting attributes, armour, and weapon.
+				   New addition to version 1.3 by S. A. Hester  11/8/83
+
+    UltraRogue
+    Copyright (C) 1985 Herb Chong
+    All rights reserved.
+    
+    Based on "Advanced Rogue"
+    Copyright (C) 1983, 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+    All rights reserved.
+    
+    See the file LICENSE.TXT for full copyright and licensing information.
+*/
 
 #include <string.h>
 #include <sys/types.h>

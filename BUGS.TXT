@@ -1,0 +1,270 @@
+These have not been applied (no source) to 1.02 trunk
+
+1.02 Beta May 20/85
+1)	modified saving throw for resurrection to take into account current
+	constitution adjusted for luck and ring values
+2)	rings of resurrection and teleport control now has enchantment 
+	amount printed
+3)	a failed resurrection now waits for the user to read the message
+	before continuing with termination
+4)	off-by-one error in counting resurrection attempts
+5)	added diagonal moves to teleport control (sort of)
+6)	successful control of teleport modified by luck and ring values
+7)	corrected initialization of resurrection count
+8)	moved tripping, summoning, and other things inside the test for
+	valid commands
+9)	changed algorithm for determining successful resurection with
+	everything
+10)	bug in listen command changed you to a thief when using it
+
+1.02 Beta May 21/85
+
+1)	a blessed scroll acquirement allows creation of an artifact or
+	monster even if not wizard
+2)	infestation is not supposed to be immediately fatal
+
+1.02 Beta May 22/85
+1)	moved new.things (this file) into directory rogue to make updates
+	via context diffs more easy to apply
+2)	corrected message of deactivation of artifacts
+3)	changed definition of .rog_defs to an external variable in
+	tunable.c for customization purposes
+
+1.02 Beta May 23/85
+1)	termination after load average is too high does a save instead
+	of just quitting
+
+1.02 Beta May 25/85
+1)	corrected code for adding userid after name in scorefile
+2)	redisplaying of messages after being cleared by msg("") fixed
+
+1.02 Beta May 27/85
+1)	dungeon level dependent monster ability algorithm made less
+	nasty
+2)	throne room monster ability modification algorithm made less
+	nasty
+3)	some of Lucifer's abilities made less nasty
+4)	levitated and phased allows upward movement through rock
+5)	discovered trading post stays lit when exiting room
+
+1.02 Beta May 28/85
+1)	fixed firetraps combined with rings of levitation
+2)	fixed messages for major effects blasting of weapon
+3)	disguise can be seen through by monsters with high experience
+	for hitting, zapping, and throwing things at the hero
+4)	increased safe amount to enchant ring from 4 to 5
+
+1.02 Beta May 29/85
+1)	documented 'f' and 'F' commands under help command
+
+1.02 Beta June 1/85
+1)	increased the value of some items
+
+1.02 Beta June 3/85
+1)	made leprechauns and nymphs harder to kill and more likely
+	to stay around
+2)	nymphs now attack whenever possible
+3)	monsters ignore rust traps now
+4)	changed help for 'f' and 'F' commands slightly
+
+1.02 Beta June 3/85
+1)	missed change of ".rog_defs" to ROGDEFS 
+	(thanx jason%ucblilac.CC@berkeley.arpa)
+2)	anything can be claimed now.  inventory names and worth of objects
+	changed to reflect this
+
+1.02 Beta June 4/85
+1)	check for monster wielding a weapon didn't check for null pointer
+2)	changed #include "stdio.h" to <stdio.h> in save.c
+3)	include mach_dep.h in io.c, save.c, and wizard.c
+
+1.02 Beta June 6/85
+1)	shattering of crystalline armor when hit hard is less likely
+	when armor is well enchanted
+
+1.02 Beta June 7/85
+1)	check for null pointer to damage string in determining how much
+	damage a blow or weapon striking does
+2)	added code from jason@ucblilac.CC@berkeley.arpa for support
+	of job control and tty interfacing for 4.x bsd systems
+3)	quaffing non-cursed potion of super heroism removes fear and
+	also prevents it until super heroism wears off
+4)	corrected oversights in jason's code for when terminating
+	by various legal means
+5)	generalized message for selling/dropping artifact in trading post
+6)	prices of objects in trading posts are now fixed at object creation
+	time
+7)	algorithm for randomizing prices by quartermasters and in trading 
+	posts changed
+8)	prices as determined by bad luck made worse
+
+1.02 Beta June 8, 85
+1)	corrected tty and job control handling for urogue -s and
+	urogue restore of saved games option
+
+1.02 Beta June 9, 85
+1)	too much movement when disguised turns it off
+2)	reduced gain in monster strength below level 80
+3)	improved resistance of crystalline armor to shattering when hit
+4)	confused monsters can lose their confusion
+5)	food detection also looks in monster's packs too
+6)	evil sorceresses and nymphs can curse something in your pack
+	while they are looking through it
+7)	fix tty characteristics when restoring a game
+8)	improved chances of taking it with you when you are resurrected
+9)	corrected author and SIGQUIT handling
+
+1.02 Beta June 10, 85
+1)	selling an object in a trading post marks the value in a private
+	location in case hero wants to buy it back
+2)	reduced slightly the chance of nasty side effects when using
+	artifacts
+3)	shattering armor removal algorithm fixed
+4)	lightning proof and being zapped by lightning checks for no armor
+	and/or no wielded weapons
+5)	change Makefile to be more efficient when maintaining distribution
+	and private copies by linking only once instead of twice
+6)	going to a new level and not wearing any armor causes seg faults
+	when testing for greedy monsters
+7)	null pointers when calculating damage caused by weapons handled
+	incorrectly
+8)	setting traps, traps due to falling objects that create traps,
+	and artifact side effects have more room by making trap array 
+	bigger
+
+1.02 Gamma June 19, 85
+1)      put in changes and moved things around in preparation for
+	changes to be received from dan@ciprico for sys3 (aka USGV3)
+	unix.  generalized conditional compilation code to allow
+	further extension to multiple system source code versions.  no
+	recompilation is neccesary with these changes.
+
+1.02 Gamma June 21, 85
+1)	fixed bug in quaffing gain ability when dexterity or strength
+	has been lost
+2)	wearing a ring of wizardry doubles spell points for casting and
+	praying for all player classes provided that they have enough
+	ability to cast or pray
+
+1.02 Gamma June 24, 85
+1)	gazing monsters have no effect when hero is invisible
+2)	reduced probability of losing disguise when moving about
+3)	leprechauns now attack
+
+1.02 Gamma July 7, 85
+1)	can't read scrolls when blind
+2)	test for null pointers when refering to weapons and armor
+	in do_minor() in artifact.c
+3)	taking off armor removes stone from shoe
+
+1.02 Gamma July 8, 85
+1)	corrected flag handling for nymphs and evil sorceresses
+	cursing an object that hero is carrying
+
+1.02 Gamma July 10, 85
+1)	handling of ring of wizardry and spell points for clerics and
+	magicians fixed
+
+1.02 Gamma July 12, 85
+1)	fixed handling of wizard spell points because of limitations in
+	certain C compilers.  thanx to dan@ciprico
+2)	reset CBREAK mode in rip.c routine score() so that showpack() can 
+	prompt and wait for a blank to continue displaying items
+3)	reduced slightly the probability of a monster hitting back to
+	original values as received from edjames@ucbshadow
+4)	incomplete changes to handle the ring of wizardry in casting
+	and praying
+
+1.02 Gamma July 18, 85
+1)	make dexterity of a monster level dependent past level 60 of
+	dungeon
+
+1.02 Gamma July 21, 85
+1)	silver weapons can't rust no matter what
+2)	hitting a rusting monster with a non-metallic weapon no longer
+	tells you the rust vanishes
+3)	no message of rust vanishing from your armor if it is
+	inherently rustproof
+4)	fixed grammar on messages about falling through various traps
+
+1.02 Gamma July 23, 85
+1)	changed code to ensure quartermasters sell things at positive
+	cost only
+2)	quaffing a blessed potion of gain ability sometimes increases
+	the player's body AC as well
+3)	fixed initialization code for fighters to give them extra
+	body AC and also more damage from bare handed attack
+
+1.02 Gamma July 26, 85
+1)	wearing a ring of adornment also causes greedy monsters to run
+	after you
+2)	monster's level dependent attributes are dependent upon the maximum
+	level you have been
+3)	a blessed scroll of magic mapping show traps and such too
+4)	monsters stepping into firetraps while hero isn't in room
+	also marks the room as lit
+
+1.02 Delta July 28, 85
+1)	sys3 support added, courtesy dan@ciprico
+2)	new random number routines added to the optional files
+	for people without srandom and random
+
+1.02 Delta, July 29, 85
+1)	teleporting turns off being held by a bear trap
+2)	being hit by a breath weapon while running stops you running
+3)	replaced Makefile.install with one supplied by jason@ucblilac
+4)	fighting mummies with no weapon usually causes seg faults so
+	pointer must be checked  (dan@ciprico)
+5)	entering a room through a secret door while phased is supposed to
+	light the room (dan@ciprico)
+6)	trying to dip where there's no pool gives wrong message
+
+1.02 Delta, July 30, 85
+1)	added support for news option in command line
+2)	quit signals produce core files only in wizard mode
+3)	wearing a ring of adornment adds 4 to number of transactions
+	allowed in trading posts
+4)	ring of burden deleted and replaced by ring of vampiric regeneration
+5)	ring of carrying comes in various degrees now and cursed is like
+	the ring of burden used to be
+6)	ring of vampiric regeneration restores amount of damage done to
+	monster to player, sort of like a vampire does
+7)	ring of regeneration hit points now made somewhat experience
+	level dependent
+8)	food consumption of the regeneration rings make experience
+	level dependent
+9)	wand of blasting and grenades implemented
+
+1.02	August 9, 85
+1)	baseline release for urogue
+2)	friendly fiend wants a ring of adornment
+3)	player startup body AC initialized wrong
+4)	negative transaction count after selling ring of adornment fixed
+5)	fixed opening of authors file
+
+1.02	August 11, 85
+1)	inventory name of a claimed ring had blanks in wrong place
+2)	fixed printing of inventory and counting of things inside
+	the Magic Purse of Yendor
+
+1.02	August 12, 85
+1)	Closes PERMOK and PASSCTL after they are no longer needed.  This is
+	a good practice, and was part of the reason for screwing up our server.
+2)	Quaffing a restoration after superheroism had nasty effects.
+3)	Screen no longer clears right after score file is displayed on death.
+4)	Changing your Ac from 10 would not affect status line.
+5)	Expression tree overflowed on trader.c using the 4.1 compiler.
+
+	above changes by tecot@cmu-cs-k.arpa.  the system they run has
+	a "networked" filesystem under 4.1 bsd.
+
+6)	a thrown grenade hitting a monster also explodes and makes a lot
+	of noise
+7)	probabilities of magic items of various kinds changed to make
+	things harder
+8)	costs of things re-arranged to reflect value to player more
+	accurately
+
+1.02	August 13, 85
+1)	being zapped by a breath weapon while not wearing armor causes
+	core dumps

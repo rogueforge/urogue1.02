@@ -1,8 +1,18 @@
- /*
-  * This file contains functions for dealing with special player abilities
-  * @(#)player.c	7.0 (Indian Hill) 10/5/82
-  */
- 
+/*
+    player.c  -  This file contains functions for dealing with special player
+	             abilities
+   
+    UltraRogue
+    Copyright (C) 1985 Herb Chong
+    All rights reserved.
+    
+    Based on "Advanced Rogue"
+    Copyright (C) 1982, 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+    All rights reserved.
+   
+    See the file LICENSE.TXT for full copyright and licensing information.
+*/
+
 #include "curses.h"
 #include "rogue.h"
  

@@ -1,8 +1,20 @@
 /*
- * Functions for dealing with linked lists of goodies
- *
- * @(#)list.c	8.0	(Bell Labs)	12/16/82
- */
+    list.c  -  Functions for dealing with linked lists of goodies
+   
+    UltraRogue
+    Copyright (C) 1985 Herb Chong
+    All rights reserved.
+    
+    Based on "Advanced Rogue"
+    Copyright (C) 1982, 1984, 1985 Michael Morgan, Ken Dalka and AT&T
+    All rights reserved.
+
+    Based on "Rogue: Exploring the Dungeons of Doom"
+    Copyright (C) 1980, 1981 Michael Toy, Ken Arnold and Glenn Wichman
+    All rights reserved.
+    
+    See the file LICENSE.TXT for full copyright and licensing information.
+*/
 
 #include <stdlib.h>
 #include "curses.h"
