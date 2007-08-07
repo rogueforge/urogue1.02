@@ -16,6 +16,7 @@
     See the file LICENSE.TXT for full copyright and licensing information.
 */
 
+#include <stdlib.h>
 #include "curses.h"
 #include <ctype.h>
 #include "rogue.h"
@@ -214,8 +215,8 @@
  	{
  	    op->o_count += obj->o_count;
  	    inpack--;			/* adjust for previous addition */
- 	    discard(item);
  	    freeletter(item);
+ 	    discard(item);
  	    item = ip;
  	    goto picked_up;
  	}
@@ -389,7 +390,7 @@
      {
  	msg(terse ? "Item: " : "Which item do you wish to inventory: ");
  	mpos = 0;
- 	if ((mch = readchar()) == ESCAPE)
+ 	if ((mch = readchar(msgw)) == ESCAPE)
  	{
  	    msg("");
  	    return;
@@ -443,7 +444,7 @@
  		    struct object *opb;
  		    opb = OBJPTR(savepit);
  		    msg("%s what (* for the item)?",purpose);
- 		    och = readchar();
+ 		    och = readchar(msgw);
  		    if (isupper(och))
  			och = (char) tolower(och);
  		    if (och == '*') {
@@ -476,7 +477,7 @@
  	}
  	for (;;) {
  	    msg("%s what? (* for list): ",purpose);
- 	    ch = readchar();
+ 	    ch = readchar(msgw);
  	    mpos = 0;
  	    if (ch == ESCAPE) {		/* abort if escape hit */
  		after = FALSE;
@@ -504,7 +505,7 @@
  		draw(hw);		/* write screen */
  		anr = FALSE;
  		do {
- 		    ch = readchar();
+ 		    ch = readchar(hw);
  		    if (isupper(ch))
  			ch = (char) tolower(ch);
  		    if (isalpha(ch) || ch == ESCAPE)
@@ -577,8 +578,8 @@
  	}
  	else {
  	    detach(pack,what);
- 	    discard(what);
  	    freeletter(what);
+ 	    discard(what);
  	    inpack--;
  	}
  	updpack(FALSE);
