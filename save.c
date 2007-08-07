@@ -54,7 +54,7 @@ save_game(void)
 	msg("Save file (%s)? ", file_name);
 	do
 	{
-	    c = getchar() & 0177;
+	    c = readchar(msgw) & 0177;
 	    if (c == ESCAPE) return(0);
 	} while (c != 'n' && c != 'N' && c != 'y' && c != 'Y');
 	mpos = 0;
@@ -70,7 +70,7 @@ save_game(void)
 	msg("File name: ");
 	mpos = 0;
 	buf[0] = '\0';
-	if (get_str(buf, cw) == QUIT)
+	if (get_str(buf, msgw) == QUIT)
 	{
 	    msg("");
 	    return FALSE;

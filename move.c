@@ -179,7 +179,7 @@ do_move(int dy, int dx)
     {
         if (rnd(pstats.s_str) > 14) {
 	    msg("You break free of the hold.");
-	    if (--hold_count == 0)
+	    if (--hold_count <= 0)
 		turn_off(player, ISHELD);
 	}
 	else {
@@ -1138,7 +1138,7 @@ set_trap(struct thing *tp, int y, int x)
 	mvwaddstr(hw, 0, 0, "Which kind of trap do you wish to set? ");
 	draw(hw);
 
-	selection = (short) ((getchar() & 0177) - '0');
+	selection = (short) ((readchar(hw) & 0177) - '0');
 	while (selection < 1 || selection > 7) {
 	    if (selection == (short) ESCAPE - (short) '0') {
 		after = FALSE;
@@ -1146,7 +1146,7 @@ set_trap(struct thing *tp, int y, int x)
 	    }
 	    mvwaddstr(hw, 0, 0, "Please enter a selection between 1 and 7:  ");
 	    draw(hw);
-	    selection = (short) ((getchar() & 0177) - '0');
+	    selection = (short) ((readchar(hw) & 0177) - '0');
 	}
     }
 

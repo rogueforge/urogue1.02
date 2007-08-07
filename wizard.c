@@ -115,7 +115,7 @@ create_obj(bool which_item, int which_type, int cursed)
 	wprintw(hw,"\n\nWhat do you want to create? ");
 	draw(hw);
 	do {
-	    ch = readchar();
+	    ch = readchar(hw);
 	    if (ch == ESCAPE) {
 		restscr(cw);
 		return;
@@ -355,7 +355,7 @@ getbless(void)
 	reg char bless;
 
 	msg("Blessing? (+,-,n)");
-	bless = readchar();
+	bless = readchar(msgw);
 	if (bless == '+')
 		return (rnd(3) + 1);
 	else if (bless == '-')
@@ -454,7 +454,7 @@ teleport(void)
 	msg("Where do you wish to teleport to? (* for help)");
 	wmove(cw, hero.y, hero.x);
 	draw(cw);
-	which = (short) (getchar() & 0177);
+	which = (short) (readchar(cw) & 0177);
 	while (which != (short)ESCAPE 
 		&& which != (short)LINEFEED
 		&& which != (short)CARRIAGE_RETURN) {
@@ -472,7 +472,7 @@ teleport(void)
 	    c.x = min(c.x, COLS - 1);
 	    wmove(cw, c.y, c.x);
 	    draw(cw);
-	    which = (short) (getchar() & 0177);
+	    which = (short) (readchar(cw) & 0177);
 	} 
 	which = winat(c.y, c.x);
 	if ((which == FLOOR || which == PASSAGE || which == DOOR) &&
@@ -548,7 +548,7 @@ passwd(void)
     msg("Wizard's Password:");
     mpos = 0;
     sp = buf;
-    while ((c = readchar()) != '\n' && c != '\r' && c != '\033')
+    while ((c = readchar(msgw)) != '\n' && c != '\r' && c != '\033')
 	if (c == md_killchar())
 	    sp = buf;
 	else if (c == md_erasechar() && sp > buf)

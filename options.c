@@ -184,7 +184,7 @@
      {
  	wmove(win, oy, ox);
  	draw(win);
- 	switch (readchar())
+ 	switch (readchar(win))
  	{
  	    case 't':
  	    case 'T':
@@ -225,14 +225,16 @@
      register char *sp;
      register int c, oy, ox;
      char buf[LINELEN];
- 
-     draw(win);
+     
+	 *opt = 0;
+     
+	 draw(win);
      getyx(win, oy, ox);
      /*
       * loop reading in the string, and put it in a temporary buffer
       */
      for (sp = buf;
- 	(c = readchar()) != '\n'	&& 
+ 	(c = readchar(win)) != '\n'	&& 
  	c != '\r'			&& 
  	c != '\033'			&& 
  	c != '\007'			&&
@@ -307,7 +309,7 @@
      {
  	wmove(win, oy, ox);
  	draw(win);
- 	switch (readchar())
+ 	switch (readchar(win))
  	{
  	    case '\n':
  	    case '\r':

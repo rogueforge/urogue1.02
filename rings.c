@@ -113,13 +113,13 @@ ring_on(void)
 	     r_guess[obj->o_which] == NULL) {
 	mpos = 0;
 	msg(terse ? "Call it: " : "What do you want to call it? ");
-	if (get_str(buf, cw) == NORM)
+	if (get_str(buf, msgw) == NORM)
 	{
 	    r_guess[obj->o_which] = new((unsigned int) strlen(buf) + 1);
 	    strcpy(r_guess[obj->o_which], buf);
 	}
-	msg("");
     }
+	msg("");
 }
 
 void

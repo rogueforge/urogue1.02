@@ -176,7 +176,7 @@ score(long amount, int flags, short monst)
 	    packend = "at your untimely demise";
 	mvaddstr(LINES - 1, 0, retstr);
 	refresh();
-	gets(prbuf);
+	getstr(prbuf);
 	showpack(packend);
     }
 
@@ -210,7 +210,7 @@ score(long amount, int flags, short monst)
 	mvaddstr(LINES - 1, 0, retstr);
 	refresh();
 	fflush(stdout);
-	gets(prbuf);
+	getstr(prbuf);
     }
     if (wizard) {
 	if (strncmp(prbuf, "edit", 4) == 0)

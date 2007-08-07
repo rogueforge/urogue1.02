@@ -45,7 +45,7 @@ apply(void)
 	    chance = rnd(100);
 	    if (wizard) {
 		msg("What roll? ");
-		if(get_str(prbuf,cw) == NORM) {
+		if(get_str(prbuf,msgw) == NORM) {
 		    chance = atoi(prbuf);
 		    if(chance < 0 || chance > 99) {
 			msg("Invalid selection.");
@@ -180,7 +180,7 @@ do_minor(struct object *tr)
     which = rnd(110);
     if (wizard) {
 	msg("Which minor effect? (%d)", which);
-	if(get_str(prbuf,cw) == NORM) {
+	if(get_str(prbuf,msgw) == NORM) {
 	    which = atoi(prbuf);
 	    if(which < 0 || which > 109) {
 		msg("Invalid selection.");
@@ -618,7 +618,7 @@ do_major(void)
     which = rnd(12);
     if (wizard) {
 	msg("Which major effect? (%d)", which);
-	if(get_str(prbuf,cw) == NORM) {
+	if(get_str(prbuf,msgw) == NORM) {
 	    which = atoi(prbuf);
 	    if(which < 0 || which > 11) {
 		msg("Invalid selection.");
@@ -785,7 +785,7 @@ do_phial(void)
     /* Prompt for action */
     msg("How do you wish to apply the Phial of Galadriel? (* for list): ");
 
-    which = (short) ((getchar() & 0177) - 'a');
+    which = (short) ((readchar(msgw) & 0177) - 'a');
     if (which == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -802,7 +802,7 @@ do_phial(void)
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which power do you wish to use?");
 	draw(hw);
-	which = (short) ((getchar() & 0177) - 'a');
+	which = (short) ((readchar(hw) & 0177) - 'a');
 	while (which < 0 || which > 1) {
 	    if (which == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -813,7 +813,7 @@ do_phial(void)
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed powers. ");
 	    draw(hw);
-	    which = (short) ((getchar() & 0177) - 'a');
+	    which = (short) ((readchar(hw) & 0177) - 'a');
 	}
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
@@ -849,7 +849,7 @@ do_palantir(void)
     if (is_carrying(TR_CROWN))
 	limit += 1;
 
-    which = (short) ((getchar() & 0177) - 'a');
+    which = (short) ((readchar(msgw) & 0177) - 'a');
     if (which == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -872,7 +872,7 @@ do_palantir(void)
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which power do you wish to use?");
 	draw(hw);
-	which = (short) ((getchar() & 0177) - 'a');
+	which = (short) ((readchar(hw) & 0177) - 'a');
 	while (which < 0 || which > limit) {
 	    if (which == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -883,7 +883,7 @@ do_palantir(void)
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed powers. ");
 	    draw(hw);
-	    which = (short) ((getchar() & 0177) - 'a');
+	    which = (short) ((readchar(hw) & 0177) - 'a');
 	}
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
@@ -915,7 +915,7 @@ do_silmaril(void)
     /* Prompt for action */
     msg("How do you wish to apply the Silamril of Ea? (* for list): ");
 
-    which = (short) ((getchar() & 0177) - 'a');
+    which = (short) ((readchar(msgw) & 0177) - 'a');
     if (which == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -933,7 +933,7 @@ do_silmaril(void)
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which power do you wish to use?");
 	draw(hw);
-	which = (short) ((getchar() & 0177) - 'a');
+	which = (short) ((readchar(hw) & 0177) - 'a');
 	while (which < 0 || which > 2) {
 	    if (which == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -944,7 +944,7 @@ do_silmaril(void)
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed powers. ");
 	    draw(hw);
-	    which = (short) ((getchar() & 0177) - 'a');
+	    which = (short) ((readchar(hw) & 0177) - 'a');
 	}
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
@@ -979,7 +979,7 @@ do_amulet(void)
     limit = 0;
     if (is_carrying(TR_PURSE))
 	limit += 1;
-    which = (short) ((getchar() & 0177) - 'a');
+    which = (short) ((readchar(msgw) & 0177) - 'a');
     if (which == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -997,7 +997,7 @@ do_amulet(void)
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which power do you wish to use?");
 	draw(hw);
-	which = (short) ((getchar() & 0177) - 'a');
+	which = (short) ((readchar(hw) & 0177) - 'a');
 	while (which < 0 || which > limit) {
 	    if (which == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -1008,7 +1008,7 @@ do_amulet(void)
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed powers. ");
 	    draw(hw);
-	    which = (short) ((getchar() & 0177) - 'a');
+	    which = (short) ((readchar(hw) & 0177) - 'a');
 	}
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
@@ -1092,7 +1092,7 @@ do_bag(struct object *obj)
     /* Prompt for action */
     msg("How do you wish to apply the Magic Purse of Yendor? (* for list): ");
 
-    which = (short) ((getchar() & 0177) - 'a');
+    which = (short) ((readchar(msgw) & 0177) - 'a');
     if (which == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -1117,7 +1117,7 @@ do_bag(struct object *obj)
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which power do you wish to use?");
 	draw(hw);
-	which = (short) ((getchar() & 0177) - 'a');
+	which = (short) ((readchar(hw) & 0177) - 'a');
 	while (which < 0 || which > limit) {
 	    if (which == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -1128,7 +1128,7 @@ do_bag(struct object *obj)
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed powers. ");
 	    draw(hw);
-	    which = (short) ((getchar() & 0177) - 'a');
+	    which = (short) ((readchar(hw) & 0177) - 'a');
 	}
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
@@ -1175,7 +1175,7 @@ do_sceptre(void)
     /* Prompt for action */
     msg("How do you wish to apply the Sceptre of Might? (* for list): ");
 
-    which = (short) ((getchar() & 0177) - 'a');
+    which = (short) ((readchar(msgw) & 0177) - 'a');
     if (which == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -1207,7 +1207,7 @@ do_sceptre(void)
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which power do you wish to use?");
 	draw(hw);
-	which = (short) ((getchar() & 0177) - 'a');
+	which = (short) ((readchar(hw) & 0177) - 'a');
 	while (which < 0 || which > limit) {
 	    if (which == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -1218,7 +1218,7 @@ do_sceptre(void)
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed powers. ");
 	    draw(hw);
-	    which = (short) ((getchar() & 0177) - 'a');
+	    which = (short) ((readchar(hw) & 0177) - 'a');
 	}
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
@@ -1233,7 +1233,7 @@ do_sceptre(void)
 	which = rnd(6);
 	if (wizard) {
 	    msg("What wand? (%d)", which);
-	    if(get_str(prbuf,cw) == NORM) {
+	    if(get_str(prbuf,msgw) == NORM) {
 		which = atoi(prbuf);
 		if(which < 0 || which > 5) {
 		msg("Invalid selection.");
@@ -1276,7 +1276,7 @@ do_wand(void)
     /* Prompt for action */
     msg("How do you wish to apply the Wand of Orcus? (* for list): ");
 
-    which = (short) ((getchar() & 0177) - 'a');
+    which = (short) ((readchar(msgw) & 0177) - 'a');
     if (which == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -1296,7 +1296,7 @@ do_wand(void)
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which power do you wish to use?");
 	draw(hw);
-	which = (short) ((getchar() & 0177) - 'a');
+	which = (short) ((readchar(hw) & 0177) - 'a');
 	while (which < 0 || which >= MAXSTICKS) {
 	    if (which == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -1307,7 +1307,7 @@ do_wand(void)
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed powers. ");
 	    draw(hw);
-	    which = (short) ((getchar() & 0177) - 'a');
+	    which = (short) ((readchar(hw) & 0177) - 'a');
 	}
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
@@ -1322,7 +1322,7 @@ do_wand(void)
 	which = rnd(MAXSTICKS);
 	if (wizard) {
 	    msg("What wand? (%d)", which);
-	    if(get_str(prbuf,cw) == NORM) {
+	    if(get_str(prbuf,msgw) == NORM) {
 		which = atoi(prbuf);
 		if(which < 0 || which >= MAXSTICKS) {
 		    msg("Invalid selection.");
@@ -1348,7 +1348,7 @@ do_crown(void)
     /* Prompt for action */
     msg("How do you wish to apply the Crown of Might? (* for list): ");
 
-    which = (short) ((getchar() & 0177) - 'a');
+    which = (short) ((readchar(msgw) & 0177) - 'a');
     if (which == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -1384,7 +1384,7 @@ do_crown(void)
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which power do you wish to use?");
 	draw(hw);
-	which = (short) ((getchar() & 0177) - 'a');
+	which = (short) ((readchar(hw) & 0177) - 'a');
 	while (which < 0 || which > limit) {
 	    if (which == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -1395,7 +1395,7 @@ do_crown(void)
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed powers. ");
 	    draw(hw);
-	    which = (short) ((getchar() & 0177) - 'a');
+	    which = (short) ((readchar(hw) & 0177) - 'a');
 	}
 	mvwaddstr(hw, 0, 0, "Your attempt is successful.--More--");
 	wclrtoeol(hw);
@@ -1621,7 +1621,7 @@ get_bag(struct linked_list **bag)
     }
     for(;;) {
 	msg("remove what? (* for list): ");
-	ch = readchar();
+	ch = readchar(msgw);
 	mpos = 0;
 	if (ch == ESCAPE) {		/* abort if escape hit */
 	    after = FALSE;
@@ -1646,7 +1646,7 @@ get_bag(struct linked_list **bag)
 	    draw(hw);		/* write screen */
 	    anr = FALSE;
 	    do {
-		ch = readchar();
+		ch = readchar(hw);
 		if (isupper(ch))
 		    ch = (char) tolower(ch);
 		if (isalpha(ch) || ch == ESCAPE)

@@ -192,10 +192,10 @@ quaff(int which, bool blessed)
 			ch = 'A' + (char) rnd(26);
 		    mvwaddch(hw, pos.y, pos.x, ch);
 		}
-		waddstr(cw, morestr);
+	    waddstr(msgw, morestr);
 		overlay(hw, cw);
 		draw(cw);
-		wait_for(cw, ' ');
+		wait_for(msgw, ' ');
 		msg("");
 		if (is_potion) 
 		    p_know[P_MFIND] = TRUE;
@@ -203,10 +203,10 @@ quaff(int which, bool blessed)
 	    }
 	    if (mlist != NULL) {
 		msg("You begin to sense the presence of monsters.");
-		waddstr(cw, morestr);
+		waddstr(msgw, morestr);
 		overlay(mw, cw);
 		draw(cw);
-		wait_for(cw, ' ');
+		wait_for(msgw, ' ');
 		msg("");
 		if (is_potion) 
 		    p_know[P_MFIND] = TRUE;
@@ -239,10 +239,10 @@ quaff(int which, bool blessed)
 			ch = MAGIC;
 		    mvwaddch(hw, pos.y, pos.x, ch);
 		}
-		waddstr(cw, morestr);
+		waddstr(msgw, morestr);
 		overlay(hw, cw);
 		draw(cw);
-		wait_for(cw, ' ');
+		wait_for(msgw, ' ');
 		msg("");
 		if (is_potion) 
 		    p_know[P_TFIND] = TRUE;
@@ -283,10 +283,10 @@ quaff(int which, bool blessed)
 		    msg("You sense the presence of magic on this level.");
 		    if (is_potion) 
 			p_know[P_TFIND] = TRUE;
-		    waddstr(cw, morestr);
+		    waddstr(msgw, morestr);
 		    overlay(hw,cw);
 		    draw(cw);
-		    wait_for(cw, ' ');
+		    wait_for(msgw, ' ');
 		    msg("");
 		    break;
 		}
@@ -562,7 +562,7 @@ quaff(int which, bool blessed)
 	     p_guess[which] == NULL)
     {
 	msg(terse ? "Call it: " : "What do you want to call it? ");
-	if (get_str(buf, cw) == NORM)
+	if (get_str(buf, msgw) == NORM)
 	{
 	    p_guess[which] = new((unsigned int) strlen(buf) + 1);
 	    strcpy(p_guess[which], buf);

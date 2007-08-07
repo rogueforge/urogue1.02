@@ -186,7 +186,7 @@
      msg("Which prayer are you offering [%d points left]? (* for list): ",
  			pstats.s_wisdom * pstats.s_lvl - pray_time);
  
-     which_prayer = (short) ((getchar() & 0177) - 'a');
+     which_prayer = (short) ((readchar(msgw) & 0177) - 'a');
      if (which_prayer == (short) ESCAPE - (short) 'a') {
  	after = FALSE;
  	return;
@@ -211,7 +211,7 @@
  	    waddstr(cw, morestr);
  	    draw(cw);
  	    do {
- 		c = readchar();
+ 		c = readchar(cw);
  	    } while (c != ' ' && c != ESCAPE);
  	    if (c == ESCAPE)
  		break;
@@ -247,7 +247,7 @@
      }
  
      if (!nohw) {
- 	which_prayer = (short) ((getchar() & 0177) - 'a');
+ 	which_prayer = (short) ((readchar(hw) & 0177) - 'a');
  	while (which_prayer < 0 || which_prayer >= num_prayers) {
  	    if (which_prayer == (short) ESCAPE - (short) 'a') {
  		after = FALSE;
@@ -257,7 +257,7 @@
  	    wclrtoeol(hw);
  	    waddstr(hw, "Please enter one of the listed prayers. ");
  	    draw(hw);
- 	    which_prayer = (short) ((getchar() & 0177) - 'a');
+ 	    which_prayer = (short) ((readchar(hw) & 0177) - 'a');
  	}
      }
  
@@ -399,7 +399,7 @@
     msg("Which spell are you casting [%d points left]? (* for list): ",
 			pstats.s_intel * pstats.s_lvl - spell_power);
 
-    which_spell = (short) ((getchar() & 0177) - 'a');
+    which_spell = (short) ((readchar(msgw) & 0177) - 'a');
     if (which_spell == (short) ESCAPE - (short) 'a') {
 	after = FALSE;
 	return;
@@ -424,7 +424,7 @@
 	    waddstr(cw, morestr);
 	    draw(cw);
 	    do {
-		c = readchar();
+		c = readchar(cw);
 	    } while (c != ' ' && c != ESCAPE);
 	    if (c == ESCAPE)
 		break;
@@ -460,7 +460,7 @@
     }
 
     if (!nohw) {
-	which_spell = (short) ((getchar() & 0177) - 'a');
+	which_spell = (short) ((readchar(hw) & 0177) - 'a');
 	while (which_spell < 0 || which_spell >= num_spells) {
 	    if (which_spell == (short) ESCAPE - (short) 'a') {
 		after = FALSE;
@@ -471,7 +471,7 @@
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed spells. ");
 	    draw(hw);
-	    which_spell = (short) ((getchar() & 0177) - 'a');
+	    which_spell = (short) ((readchar(hw) & 0177) - 'a');
 	}
     }
 

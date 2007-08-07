@@ -134,7 +134,7 @@ buy_it(void)
 		return;
 	    msg("Do you want to buy it? ");
 	    do {
-		wh = readchar();
+		wh = readchar(msgw);
 		if (isupper(wh))
 		    wh = tolower(wh);
 		if (wh == ESCAPE || wh == 'n') {
@@ -195,7 +195,7 @@ sell_it(void)
 	msg("Your %s is worth %d pieces of gold.",typ_name(obj),wo);
 	msg("Do you want to sell it? ");
 	do {
-	    ch = readchar();
+	    ch = readchar(msgw);
 	    if (isupper(ch))
 		ch = tolower(ch);
 	    if (ch == ESCAPE || ch == 'n') {
