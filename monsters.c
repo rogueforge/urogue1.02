@@ -79,6 +79,7 @@ new_monster(struct linked_list *item, short type, coord *cp, bool max_monster)
 
     attach(mlist, item);
     tp = THINGPTR(item);
+	tp->t_dest = NULL;
     tp->t_index = type;
     tp->t_wasshot = FALSE;
     tp->t_type = monsters[type].m_appear;
@@ -128,6 +129,7 @@ new_monster(struct linked_list *item, short type, coord *cp, bool max_monster)
 
     /* Set the initial flags */
     for (i=0; i<4; i++) tp->t_flags[i] = 0;
+	turn_on(*tp, ISREADY); /* ready for action this turn! */
     for (i=0; i<10; i++)
 	turn_on(*tp, mp->m_flags[i]);
 
@@ -792,7 +794,6 @@ sell(struct thing *tp)
 			monsters[NUMMONST].m_name);
 	/* Get rid of the monster */
 	killed(item, FALSE, FALSE);
-	monst_dead = TRUE;
 	return;
     }
 
@@ -838,16 +839,15 @@ sell(struct thing *tp)
     draw(hw);
     /* Get rid of the monster */
     killed(item, FALSE, FALSE);
-    monst_dead = TRUE;
-
-    which_item = (short) ((getchar() & 0177) - 'a');
+    
+    which_item = (short) ((readchar(hw) & 0177) - 'a');
     while (which_item < 0 || which_item >= nitems) {
 	if (which_item == (short) ESCAPE - (short) 'a') {
 	    return;
 	}
 	mvwaddstr(hw, 0, 0, "Please enter one of the listed items. ");
 	draw(hw);
-	which_item = (short) ((getchar() & 0177) - 'a');
+	which_item = (short) ((readchar(hw) & 0177) - 'a');
     }
 
     if (selection[which_item].worth > purse) {

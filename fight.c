@@ -1229,10 +1229,14 @@ m_bounce(struct object *weap, char *mname)
 void
 remove_monster(coord *mp, struct linked_list *item)
 {
+	struct thing *tp;
+
+	tp = THINGPTR(item);
     mvwaddch(mw, mp->y, mp->x, ' ');
-    mvwaddch(cw, mp->y, mp->x, ((struct thing *) ldata(item))->t_oldch);
+    mvwaddch(cw, mp->y, mp->x, tp->t_oldch);
     detach(mlist, item);
-    discard(item);
+    turn_on(*tp, ISDEAD);
+	attach(monst_dead, item);
 }
 
 /*
@@ -1270,6 +1274,10 @@ killed(struct linked_list *item, bool pr, bool points)
 
     fighting = FALSE;
     tp = (struct thing *) ldata(item);
+
+    if ( on(*tp, ISDEAD) )
+		return; /* already dead, can't kill it twice! */
+
     if (pr)
     {
 	addmsg(terse ? "Defeated " : "You have defeated ");
@@ -1303,7 +1311,6 @@ killed(struct linked_list *item, bool pr, bool points)
     /*
      * Get rid of the monster.
      */
-    remove_monster(&tp->t_pos, item);
     while (pitem != NULL)
     {
 	register struct object *obj;
@@ -1318,6 +1325,8 @@ killed(struct linked_list *item, bool pr, bool points)
 
 	pitem = nexti;
     }
+
+	remove_monster(&tp->t_pos, item);
 }
 
 

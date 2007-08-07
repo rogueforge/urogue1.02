@@ -344,7 +344,8 @@ do_zap(bool gotdir, int which, bool blessed)
 			    if (off(*lt, CANINWALL)) {
 				check_residue(lt);
 				detach(mlist,ll);
-				discard(ll);
+				attach(monst_dead,ll);
+				turn_on(*lt, ISDEAD);
 				mvwaddch(mw,m2,m1,' ');
 			    }
 			}
@@ -797,7 +798,7 @@ shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, short
 		}
 		else if (pos.y == hero.y && pos.x == hero.x) {
 at_hero: 
-		    if (!save(VS_MAGIC-(cur_armor->o_which==MITHRIL ? -5:0))) {
+		    if (!save(VS_MAGIC-(cur_armor != NULL && cur_armor->o_which==MITHRIL ? -5:0))) {
 			if (terse)
 			    msg("The %s hits you.", name);
 			else

@@ -2178,7 +2178,7 @@ rs_save_file(FILE *savef)
     rs_write_thing(savef, &player);
     rs_write_thing_list(savef, mlist);
     rs_write_thing_list(savef, tlist);
-    rs_write_thing_list(savef, dlist);
+    rs_write_thing_list(savef, monst_dead);
     
     rs_write_traps(savef, traps, MAXTRAPS);             
     rs_write_rooms(savef, rooms, MAXROOMS);
@@ -2281,12 +2281,12 @@ rs_restore_file(FILE *inf)
     rs_read_thing(inf, &player);
     rs_read_thing_list(inf, &mlist);
     rs_read_thing_list(inf, &tlist);
-    rs_read_thing_list(inf, &dlist);
+    rs_read_thing_list(inf, &monst_dead);
 
     rs_fix_thing(&player);
     rs_fix_thing_list(mlist);
     rs_fix_thing_list(tlist);
-    rs_fix_thing_list(dlist);
+    rs_fix_thing_list(monst_dead);
 
     rs_read_traps(inf, traps, MAXTRAPS);             
     rs_read_rooms(inf, rooms, MAXROOMS);

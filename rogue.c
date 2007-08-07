@@ -29,7 +29,7 @@ struct object *cur_ring[8];		/* Which rings are being worn */
 struct linked_list *lvl_obj = NULL; 
 struct linked_list *mlist = NULL;
 struct linked_list *tlist = NULL;
-struct linked_list *dlist = NULL;
+struct linked_list *monst_dead = NULL;
 struct object *cur_weapon = NULL;
 struct real_pass rpass;			/* For protection's sake! */
 int def_array[MAXPDEF][MAXPATT];	/* Pre-def'd chars */
@@ -116,7 +116,6 @@ bool firstmove = FALSE;
 bool askme = FALSE;
 bool moving = FALSE;
 bool in_shell = FALSE; 
-bool monst_dead = FALSE;
 coord delta;				/* Change indicated to get_dir() */
 LEVTYPE levtype;			/* type of level i'm on */
 

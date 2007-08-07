@@ -54,6 +54,7 @@
       * Free up the monsters on the last level
       */
      free_list(mlist);
+	 free_list(monst_dead);
      free_list(lvl_obj);		/* Free up previous objects (if any) */
      levtype = ltype;
      if (ltype == THRONE) {
@@ -235,7 +236,7 @@
  	}
      }
  
-     if (cur_armor->o_which == MITHRIL) {
+     if (cur_armor != NULL && cur_armor->o_which == MITHRIL) {
  	register bool greed = FALSE;
  	for (item = mlist; item != NULL; item = next(item)) {
  	    tp = (struct thing *) ldata(item);

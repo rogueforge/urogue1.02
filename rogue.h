@@ -30,7 +30,7 @@
 #define	MAXDOORS	4	/* Maximum doors to a room */
 #define	MAXPRAYERS	12	/* Maximum number of prayers for cleric */
 #define	MAXSPELLS	21	/* Maximum number of spells (for magician) */
-#define	NUMMONST	125	/* Current number of monsters */
+#define	NUMMONST	124	/* Current number of monsters */
 #define NUMUNIQUE	17	/* number of UNIQUE creatures */
 #define	NLEVMONS	2	/* Number of new monsters per level */
 #define MAXPURCH	8	/* max purchases per trading post visit */
@@ -426,6 +426,9 @@
 #define POWERCONST   030001000000
 #define SUPERHERO    030002000000
 #define ISUNHERO     030004000000
+
+#define ISREADY      040000000001
+#define ISDEAD       040000000002
 
 /* Masks for choosing the right flag */
 #define FLAGMASK     030000000000
@@ -956,7 +959,7 @@ coord *can_shoot(coord *er, coord *ee);
 struct linked_list *get_hurl(struct thing *tp);
 bool straight_shot(int ery, int erx, int eey, int eex, coord *shooting);
 void do_chase(struct thing *th, bool flee);
-int chase(struct thing *tp, coord *ee, bool flee);
+int chase(struct thing *tp, coord *ee, bool flee, int *mdead);
 
 void quit(int sig); /* command.c */
 void command(void);
@@ -1056,7 +1059,7 @@ void doadd(char *fmt, va_list ap); /* io.c */
 void msg(char *fmt, ...);
 void addmsg(char *fmt, ...);
 void endmsg(void);
-char readchar(void);
+char readchar(WINDOW *win);
 void restscr(WINDOW *scr);
 void wait_for(WINDOW *win, char ch);
 int shoot_ok(int ch);
@@ -1245,7 +1248,7 @@ char *typ_name(struct object *obj);
 int get_worth(struct object *obj);
 void trans_line(void);
 
-void fall(struct linked_list *item, bool pr); /* weapons.c */
+int fall(struct linked_list *item, bool pr); /* weapons.c */
 void init_weapon(struct object *weap, char type);
 void missile(int ydelta, int xdelta, struct linked_list *item, struct thing *tp);
 void do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp);
@@ -1271,7 +1274,7 @@ extern struct room rooms[];		/* One for each room -- A level */
 extern struct room *oldrp;		/* Roomin(&oldpos) */
 extern struct linked_list *mlist;	/* List of monsters on the level */
 extern struct linked_list *tlist;
-extern struct linked_list *dlist;
+extern struct linked_list *monst_dead;
 extern struct thing player;		/* The rogue */
 extern struct thing *beast;		/* The last monster attacking */
 extern struct monster monsters[];	/* The initial monster states */
@@ -1377,7 +1380,6 @@ extern bool p_know[];			/* Does he know what a potion does */
 extern bool r_know[];			/* Does he know what a ring does */
 extern bool ws_know[];			/* Does he know what a stick does */
 extern bool in_shell;			/* True if executing a shell */
-extern bool monst_dead;			/* Indicates if monster got killed */
 extern coord oldpos;			/* Position before last look() call */
 extern coord delta;			/* Change indicated to get_dir() */
 extern char *spacemsg;

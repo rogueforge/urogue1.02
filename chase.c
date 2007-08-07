@@ -33,12 +33,28 @@ coord ch_ret;				/* Where chasing takes you */
 void
 runners(void)
 {
-    register struct linked_list *item, *nitem;
-    register struct thing *tp;
+    register struct linked_list *item;
+    register struct thing *tp = NULL;
 
-    for (item = mlist; item != NULL; item = nitem) {
-	nitem = next(item); /* Get next item now since monster may disappear */
-	tp = (struct thing *) ldata(item);
+	for(item = mlist; item != NULL; item = next(item)) {
+		tp = THINGPTR(item);
+		turn_on(*tp, ISREADY);
+	}
+
+	for (;;) {
+		
+	for (item = mlist; item != NULL; item = next(item)) {
+		tp = THINGPTR(item);
+
+		if (on(*tp, ISREADY))
+			break;
+	}
+
+	if (item == NULL)
+		break;
+
+	turn_off(*tp, ISREADY);
+
 	if (on(*tp, ISHELD) && rnd(tp->t_stats.s_lvl) > 11) {
 	    turn_off(*tp, ISHELD);
 	    turn_on(*tp, ISRUN);
@@ -53,8 +69,6 @@ runners(void)
 	if (off(*tp, ISHELD) && on(*tp, ISRUN)) {
 	    register bool flee;
 
-	    monst_dead = FALSE; /* Indicate that this monster is alive */
-
 	    /* Should monster run away? */
 	    flee = (bool)(on(*tp, ISFLEE) ||
 		((tp->t_dest == &hero) && on(player, ISINWALL) &&
@@ -64,11 +78,11 @@ runners(void)
 		doctor(tp);
 		do_chase(tp, flee);
 	    }
-	    if (!monst_dead && on(*tp, ISHASTE)) {
+	    if (off(*tp, ISDEAD) && on(*tp, ISHASTE)) {
 		doctor(tp);
 		do_chase(tp, flee);
 	    }
-	    if (!monst_dead) {
+	    if (off(*tp, ISDEAD)) {
 		tp->t_turn ^= TRUE;
 		tp->t_wasshot = FALSE;	/* Not shot anymore */
 	    }
@@ -90,6 +104,7 @@ do_chase(struct thing *th, bool flee)
 		 last_door = -1;	/* Door we just came from */
     register bool stoprun = FALSE,	/* TRUE means we are there */
 		  rundoor;		/* TRUE means run to a door */
+	int mdead = 0;
     register char sch;
     coord this;				/* Temporary destination for chaser */
 
@@ -180,7 +195,7 @@ do_chase(struct thing *th, bool flee)
      * so we run to it.  If we hit it we either want to fight it
      * or stop running
      */
-    if (!chase(th, &this, flee)) {
+    if (!chase(th, &this, flee, &mdead)) {
 	if (ce(ch_ret, hero)) {
 	    /* merchants try to sell something */
 	    if (on(*th, CANSELL)) 
@@ -197,7 +212,8 @@ do_chase(struct thing *th, bool flee)
 	    stoprun = TRUE;
     }
 
-    if (monst_dead) return;	/* Did monster get itself killed? */
+    if (on(*th, ISDEAD))
+		return;	/* Did monster get itself killed? */
 
     if (on(*th, NOMOVE)) 
 	return;
@@ -322,7 +338,7 @@ runto(coord *runner, coord *spot)
  *	FALSE if we reach the goal.
  */
 int
-chase(struct thing *tp, coord *ee, bool flee)
+chase(struct thing *tp, coord *ee, bool flee, int *mdead)
 {
     register int x, y;
     register int dist, thisdist, monst_dist = MAXINT;
@@ -330,6 +346,10 @@ chase(struct thing *tp, coord *ee, bool flee)
     register coord *er = &tp->t_pos, *shoot_dir;
     register char ch, mch;
     register bool next_player = FALSE;
+    int deadflg;
+
+	if (mdead != NULL)
+		*mdead = 0;
 
 	shoot_dir = can_shoot(er, ee);
     weapon = get_hurl(tp);
@@ -443,14 +463,17 @@ chase(struct thing *tp, coord *ee, bool flee)
 		}
 
 		/* Now breathe -- returns TRUE if kills itself */
-		monst_dead =
+		deadflg =
 		    shoot_bolt(tp, *er, *shoot_dir, FALSE, tp->t_index, breath,
 			       (save(VS_BREATH) ? tp->t_stats.s_hpt/2
 					        : tp->t_stats.s_hpt));
 
+		if (deadflg && mdead != NULL)
+			*mdead = 1;
+
 		ch_ret = *er;
 		dist = DISTANCE(ch_ret.y, ch_ret.x, ee->y, ee->x);
-		if (monst_dead) return(TRUE);
+		if (deadflg) return(TRUE);
 	}
 
     /* 
