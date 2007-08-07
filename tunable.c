@@ -8,8 +8,6 @@
     See the file LICENSE.TXT for full copyright and licensing information.
 */
 
-#define ROGUEPATH(FILE) "/usr/games/lib/urogue/FILE"
-
 /*
  * Wizard's identity.
  */
@@ -23,27 +21,27 @@ char	LOGIN[]		=	"games";		/* his login name */
 /*
  * File containing uids of people considered authosafe.rs.
  */
-char	PERMOK[]	=	ROGUEPATH(permok);
+char	PERMOK[]	=	"permok";
 
 /*
  * File containing wizard's password and password key.
  */ 
-char	PASSCTL[]	=	ROGUEPATH(passctl);
+char	PASSCTL[]	=	"passctl";
 
 /*
  * Directory where the scores are stored.
  */
-char	SCOREDIR[]	=	ROGUEPATH(urogue_roll);
+char	SCOREDIR[]	=	"urogue_roll";
 
 /*
  * Location of lav program to print load averages
  */
-char	LOADAV_PROG[]	=	"/usr/local/la";
+char	LOADAV_PROG[]	=	"";
 
 /*
  * Location of utmp
  */
-char	UTMP[]		=	"/etc/utmp";
+char	UTMP[]		=	"";
 
 /*
  * Load control constants
