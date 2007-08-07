@@ -17,6 +17,7 @@
     See the file LICENSE.TXT for full copyright and licensing information.
 */
 
+#include <stdlib.h>
 #include "curses.h"
 #include <string.h>
 #include <ctype.h>
@@ -31,6 +32,11 @@ char *
 inv_name(struct object *obj, bool drop)
 {
     register char *pb;
+
+	if (obj == NULL) {
+		abort();
+		return("[NULL Object]");
+	}
 
     switch(obj->o_type)
     {
@@ -283,8 +289,8 @@ dropcheck(struct object *op)
 	cur_weapon = NULL;
     else if (op == cur_armor)
     {
-	waste_time();
 	cur_armor = NULL;
+	waste_time();
     }
     else if (op == cur_ring[LEFT_1] || op == cur_ring[LEFT_2] ||
 	op == cur_ring[LEFT_3] || op == cur_ring[LEFT_4] ||
