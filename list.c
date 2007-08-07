@@ -83,6 +83,8 @@ _free_list(struct linked_list **ptr)
 void
 discard(struct linked_list *item)
 {
+	if (item == NULL)
+		abort();
     total -= 2;
     FREE(item->l_data);
     FREE(item);
