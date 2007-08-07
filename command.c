@@ -100,7 +100,7 @@ command(void)
 	    else if (count) ch = countch;
 	    else
 	    {
-		ch = readchar();
+		ch = readchar(cw);
 		if (mpos != 0 && !running)
 		    msg("");	/* Erase message if its there */
 	    }
@@ -126,7 +126,7 @@ command(void)
 		while (isdigit(ch))
 		{
 		    count = count * 10 + (ch - '0');
-		    ch = readchar();
+		    ch = readchar(cw);
 		}
 		countch = ch;
 		/*
@@ -347,7 +347,7 @@ command(void)
 			    int tlev;
 			    prbuf[0] = 0;
 			    msg("Which level? ");
-			    if(get_str(prbuf,cw) == NORM) {
+			    if(get_str(prbuf,msgw) == NORM) {
 				msg("");
 				tlev = atoi(prbuf);
 				if(tlev < 1) {
@@ -512,10 +512,11 @@ command(void)
     }
     if (on(player, ISELECTRIC)) {
 	register int lvl;
-	register struct linked_list *item;
+	register struct linked_list *item, *nitem;
 	register struct thing *tp;
 
-	for (item = mlist; item != NULL; item = next(item)) {
+	for (item = mlist; item != NULL; item = nitem) {
+		nitem = next(item);
 	    tp = (struct thing *) ldata(item);
 	    if (DISTANCE(tp->t_pos.y, tp->t_pos.x, hero.y, hero.x) < 5) {
 		if ((tp->t_stats.s_hpt -= roll(2,4)) <= 0) {
@@ -572,6 +573,7 @@ command(void)
 	new_level(THRONE);
 	fighting = running = after = FALSE;
     }
+	free_list(monst_dead);
 }
 
 /*
@@ -589,7 +591,7 @@ quit(int sig)
 	mpos = 0;
     msg("Really quit?");
     draw(cw);
-    if (readchar() == 'y')
+    if (readchar(msgw) == 'y')
     {
 	clear();
 	move(LINES-1, 0);
@@ -671,7 +673,7 @@ help(void)
     register int cnt;
 
     msg("Character you want help for (* for all): ");
-    helpch = readchar();
+    helpch = readchar(msgw);
     mpos = 0;
     /*
      * If its not a *, print the right help string
@@ -751,7 +753,7 @@ identify(void)
     register char ch, *str;
 
     msg("What do you want identified? ");
-    ch = readchar();
+    ch = readchar(msgw);
     mpos = 0;
     if (ch == ESCAPE)
     {
@@ -961,7 +963,7 @@ call(bool mark)
 	    free(guess[obj->o_which]);
 	strcpy(prbuf, elsewise);
     }
-    if (get_str(prbuf, cw) == NORM) {
+    if (get_str(prbuf, msgw) == NORM) {
 	if (mark) {
 	    strncpy(obj->o_mark, prbuf, MARKLEN-1);
 	    obj->o_mark[MARKLEN-1] = '\0';
