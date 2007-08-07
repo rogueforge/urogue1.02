@@ -1,6 +1,12 @@
 #include	<stdio.h>
+#include	<stdlib.h>
+#include	<string.h>
+#include	<time.h>
 #include 	"tunable.h"
+#include	"mdport.h"
+#ifndef _WIN32
 #include	<pwd.h>
+#endif
 
 #define	MAXAUTH		10
 #define	TRUE		1
@@ -14,22 +20,27 @@ static struct  real_pass {
 static char	password[20],passkey[2];
 static int	auth_or[10];
 static char	found;
+int author(void);
+void areuok(char *file);
+size_t encwrite (void *start, size_t size, FILE *outf);
+size_t encread (void *start, size_t size, FILE *infd);
+int putword (int word, FILE *file);
+int getword (FILE *fd);
 
-main(argc, argv)
-char **argv;
+int
+main(int argc, char *argv[])
 {
+#ifndef _WIN32
     register struct passwd *pw;
-    struct passwd *getpwuid();
-    char *getpass(), *crypt();
-    char *getlogin();
-    char *gets();
+#endif
     char *user,ubuf[80];
     char *opt;
     FILE *perm,*pass;
-    int  fdperm,fdpass;
     int	 i, j;
-    int  iflag,pflag,aflag,dflag,cflag;
-    areuok();  /**line begins with void**/
+    int  iflag=0,pflag=0,aflag=0,dflag=0,cflag=0;
+#if 0
+    areuok(PERMOK);  /**line begins with void**/
+#endif
 
 	if (argc < 2 || argv[1][0] != '-') {
 	    fprintf(stderr, "usage: %s -{capid}\n", *argv);
@@ -38,6 +49,7 @@ char **argv;
 
 	user = ubuf;
 
+#ifndef _WIN32
 	pw = getpwuid(getuid());
 	if (pw == NULL) {
 		fprintf(stderr, "Say, who the hell are you?\n");
@@ -49,15 +61,20 @@ char **argv;
 		fprintf(stderr, "You are not empowered to run this program\n");
 		exit(1);
 	}
+#endif
 
-	if ((perm = fopen(PERMOK, "r")) == NULL) {
-		perror(PERMOK);
-		exit(1);
+	if ((perm = fopen(PERMOK, "rb+")) == NULL) {
+		if ((perm = fopen(PERMOK, "wb+")) == NULL) {
+			perror(PERMOK);
+			exit(1);
+		}
 	}
 
-	if ((pass = fopen(PASSCTL,"r")) == NULL) {
-		perror(PASSCTL);
-		exit(1);
+	if ((pass = fopen(PASSCTL,"rb+")) == NULL) {
+		if ((pass = fopen(PASSCTL,"wb+")) == NULL) {
+			perror(PASSCTL);
+			exit(1);
+		}
 	}
 
 	opt = argv[1];
@@ -85,11 +102,9 @@ char **argv;
 	}
 
 	if(!iflag) {
-		fdperm = fileno(perm);
-		fdpass = fileno(pass);
-		encread(rpass.rp_pkey, sizeof(rpass.rp_pkey), fdpass);
-		encread(rpass.rp_pass, sizeof(rpass.rp_pass), fdpass);
-		encread(auth_or, sizeof(auth_or), fdperm);
+		encread(rpass.rp_pkey, sizeof(rpass.rp_pkey), pass);
+		encread(rpass.rp_pass, sizeof(rpass.rp_pass), pass);
+		encread(auth_or, sizeof(auth_or), perm);
 	}
 	else
 	    for(i=0;i<10;i++)
@@ -151,9 +166,9 @@ char **argv;
 			} while(*(gets(password)) == 'y');
 	}
 	if(pflag) {
-		strncpy(password,getpass("Enter password:"),20);
-		strncpy(rpass.rp_pkey,getpass("Enter key:"),2);
-		strncpy(rpass.rp_pass,crypt(password,rpass.rp_pkey),20);
+		strncpy(password,md_getpass("Enter password:"),20);
+		strncpy(rpass.rp_pkey,md_getpass("Enter key:"),2);
+		strncpy(rpass.rp_pass,md_crypt(password,rpass.rp_pkey),20);
 	}
 	if((cflag)||(pflag)) {
 		printf("Check of array:\n");
@@ -182,12 +197,13 @@ char **argv;
  *	See if a user is an author of the program
  *	or a user with the author's permission.
  */
-author()
+int
+author(void)
 {
 	int	id;
 	int	i;
 
-	id = getuid();
+	id = md_getuid();
 
 	for(i=0;i<MAXAUTH;i++)
 		if(id == auth_or[i])
@@ -195,15 +211,12 @@ author()
 	return FALSE;
 }
 
-areuok(file)  /**line begins w void**/
-char	*
-file;
+void
+areuok(char *file)  /**line begins w void**/
 {
-	register int	fd;
-	char	idbuf[10];
-	int	i;
+	register FILE	*fd;
 
-	if((fd = open(file,0)) < 0)
+	if((fd = fopen(file,"r")) == NULL)
 		return ;
 
 	encread(auth_or, sizeof(auth_or), fd);
@@ -248,55 +261,71 @@ file;
 # define INITCK		1232531
 # define CKMOD		6506347
 
+#ifndef min
 # define min(A,B)  	(((A)<(B)?(A):(B)))
+#endif
 
 struct wb { int w1, w2, w3, w4; };
 
 /*****************************************************************
  * Encwrite: write a buffer to a file using data encryption
  *****************************************************************/
-
-encwrite (start, size, outf)
-register char *start;
-int size;
-register FILE *outf;
+size_t
+encwrite (void *vstart, size_t size, FILE *outf)
 { register int cksum = INITCK, seed, ch;
+  size_t savsiz;
+  char *stsav, *start = vstart;
 
-  srand (time (0) + getpid () + getuid ());	/* Build a random seed */
-  seed = (rand () & 0x7fff);
+  srand ((int)time (0) + md_getpid () + md_getuid ());	/* Build a random seed */
+  seed = (md_rand () & 0x7fff);
   
   putword (seed, outf);				/* Write the random seed */
-  putword (size, outf);				/* Write the file length */
+  putword ((int)size, outf);				/* Write the file length */
 
 # ifdef DEBUG
   fprintf (stderr, "Encwrite: size %ld, seed %ld.\n", size, seed);
 # endif
 
   /* Now checksum, encrypt, and write out the buffer. */
+  /* This is the old way of doing it. */
+#if 0
   while (size--)
   { ch = *start++ & 0xff;			/* Get the next char */
     cksum = ((cksum << 8) + ch) % CKMOD;	/* Checksum clear text */
     putc (ch ^ ENCHAR, outf);			/* Write ciphertext */
   }
-
+#endif
+  
+  /* And here's the new (and hopefully faster) way. */
+  
+  savsiz = size;
+  stsav = start;
+  while (size--)
+  { ch = *start & 0xff;
+    cksum = ((cksum << 8) + ch) % CKMOD;
+    *start++ = (char)(ch ^ ENCHAR);
+  }
+  savsiz = fwrite(stsav, 1, savsiz, outf);
   putword (cksum, outf);			/* Write out the checksum */
   fflush (outf);				/* Flush the output */
 
 # ifdef DEBUG
   fprintf (stderr, "Checksum is %ld.\n", cksum);
 # endif
+  return(savsiz);
 }
 
 /*****************************************************************
  * Encread: read a block of encrypted text from a file descriptor
  *****************************************************************/
+size_t
+encread (void *vstart, size_t size, FILE *infd)
+{ register int cksum = INITCK, seed, cnt, ch;
+  size_t length, stored;
+  char *start = vstart;
 
-encread (start, size, infd)
-register char *start;
-int size;
-int infd;
-{ register int cksum = INITCK, seed, length, cnt, ch;
-  int stored, getword();
+  if (infd == NULL)
+	  return(0);
 
   seed = getword (infd); 
   stored = getword (infd);  
@@ -306,9 +335,10 @@ int infd;
 	   size, seed, stored);
 # endif
   
-  if ((length = read (infd, start, (int) min (size, stored))) > 0)
-  { for (cnt = length; cnt--; ) 
-    { ch = (*start++ ^= ENCHAR) & 0xff;
+  if ((length = fread (start, 1, min (size, stored), infd)) > 0)
+  { for (cnt = (int) length; cnt--; ) 
+    { ch = (*start ^= ENCHAR) & 0xff;
+      start++;
       cksum = ((cksum << 8) + ch) % CKMOD;
     }
   
@@ -330,9 +360,8 @@ int infd;
  * putword: Write out an encoded int word
  *****************************************************************/
 
-putword (word, file)
-int word;
-FILE *file;
+int
+putword (int word, FILE *file)
 { struct wb w;
 
   w.w1 = rand ();  
@@ -340,18 +369,23 @@ FILE *file;
   w.w3 = rand ();  
   w.w4 = w.w1 ^ w.w2 ^ w.w3 ^ word;
   
-  return (fwrite ((char *) &w, sizeof (struct wb), 1, file));
+  return (int)(fwrite ((char *) &w, sizeof (struct wb), 1, file));
 }
 
 /*****************************************************************
  * getword: Read in an encoded int word
  *****************************************************************/
 
-getword (fd)
-int fd;
+int
+getword (FILE *fd)
 { struct wb w;
+  size_t len;
+
+  len = sizeof(struct wb);
   
-  if (read (fd, (char *) &w, sizeof (struct wb)) == sizeof (struct wb))
+  len = fread ((char *) &w, 1, len ,fd);
+
+  if (len == sizeof (struct wb))
     return (w.w1 ^ w.w2 ^ w.w3 ^ w.w4);
   else
     return (0);
