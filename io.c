@@ -77,16 +77,26 @@ endmsg()
     msg_index = ++msg_index % 10;
     if (mpos)
     {
-	wmove(cw, 0, mpos);
-	waddstr(cw, morestr);
+	wmove(msgw, 0, mpos);
+	waddstr(msgw, morestr);
 	draw(cw);
-	wait_for(cw, ' ');
+	draw(msgw);
+	wait_for(msgw, ' ');
+	overwrite(cw,msgw);
+	wmove(msgw,0,0);
+	touchwin(cw);
     }
-    mvwaddstr(cw, 0, 0, mbuf);
-    wclrtoeol(cw);
+	else {
+		overwrite(cw,msgw);
+		wmove(msgw,0,0);
+	}
+    waddstr(msgw, mbuf);
+    wclrtoeol(msgw);
     mpos = newpos;
     newpos = 0;
     draw(cw);
+	clearok(msgw, FALSE);
+	draw(msgw);
 }
 
 void
@@ -131,7 +141,7 @@ step_ok(int y, int x, int can_on_monst, struct thing *flgptr)
 	     * If it is a scroll, it might be a scare monster scroll
 	     * so we need to look it up to see what type it is.
 	     */
-	    if (flgptr || flgptr->t_ctype == C_MONSTER) {
+	    if ((flgptr == NULL) || flgptr->t_ctype == C_MONSTER) {
 		item = find_obj(y, x);
 		if (item != NULL &&
 		    (OBJPTR(item))->o_which==S_SCARE &&
@@ -168,11 +178,11 @@ shoot_ok(int ch)
  *	getchar.
  */
 char
-readchar()
+readchar(WINDOW *win)
 {
 	char ch;
 
-	ch = (char) md_readchar(cw);
+	ch = (char) md_readchar(win);
 
 	if ((ch == 3) || (ch == 0))
 	{
@@ -370,7 +380,7 @@ wait_for(WINDOW *win, char ch)
         while ((c = (char) wgetch(win)) != '\n' && c != '\r')
 	    continue;
     else
-        while (readchar() != ch)
+        while (readchar(win) != ch)
 	    continue;
 }
 
