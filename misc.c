@@ -302,7 +302,6 @@ eat(void)
     if ((item = get_item("eat", FOOD)) == NULL)
 	return;
     obj = (struct object *) ldata(item);
-    del_pack(item);
     switch (obj->o_which) {
 	when FD_RATION:
 	    amount = HUNGERTIME + rnd(400) - 200;
@@ -344,6 +343,7 @@ eat(void)
 	no_command = HOLDTIME;
     }
     hungry_state = F_OK;
+    del_pack(item);
     updpack(TRUE);
     if (obj == cur_weapon)
 	cur_weapon = NULL;
@@ -518,7 +518,7 @@ get_dir(void)
     do
     {
 	gotit = TRUE;
-	switch (readchar())
+	switch (readchar(msgw))
 	{
 	    when 'h': case'H': delta.y =  0; delta.x = -1;
 	    when 'j': case'J': delta.y =  1; delta.x =  0;
