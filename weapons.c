@@ -84,7 +84,7 @@ missile(int ydelta, int xdelta, struct linked_list *item, struct thing *tp)
 		discard(item);
 	    }
 	    else {
-		fall(item, TRUE) ;
+		if (fall(item, TRUE))
 		if (obj->o_flags & CANRETURN)
 		    msg("You have %s.", inv_name(obj, TRUE));
 	    }
@@ -143,18 +143,19 @@ do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp)
  * fall:
  *	Drop an item someplace around here.
  */
-void
+int
 fall(struct linked_list *item, bool pr)
 {
 	register struct object *obj ;
 	register struct room *rp ;
 	static coord fpos ;
+	int ret;
 
 	obj = (struct object *) ldata(item) ;
 	rp = roomin(&hero);
 	if (obj->o_flags & CANRETURN) {
 	    add_pack(item, TRUE);
-	    return;
+	    return TRUE;
 	}
 	else if (fallpos(&obj->o_pos, &fpos, TRUE)) {
 		if (obj->o_flags & CANBURN && ntraps + 1 < MAXTRAPS) {
@@ -166,11 +167,14 @@ fall(struct linked_list *item, bool pr)
 		    traps[ntraps++].tr_pos.x = fpos.x;
 		    if (rp != NULL)
 			rp->r_flags &= ~ISDARK;
+			discard(item);
+			ret = FALSE;
 		}
 		else {
 		    mvaddch(fpos.y, fpos.x, obj->o_type) ;
 		    obj->o_pos = fpos ;
 		    attach(lvl_obj, item) ;
+			ret = TRUE;
 		}
 		if (rp != NULL &&
 		    (!(rp->r_flags & ISDARK) ||
@@ -178,7 +182,7 @@ fall(struct linked_list *item, bool pr)
 			light(&hero) ;
 			mvwaddch(cw, hero.y, hero.x, PLAYER) ;
 		}
-		return ;
+		return ret;
 	}
 	if (pr) {
 		if (obj->o_type == WEAPON)
@@ -188,6 +192,7 @@ fall(struct linked_list *item, bool pr)
 		msg(" vanishes as it hits the ground.");
 	}
 	discard(item) ;
+	return FALSE;
 }
 
 /*
