@@ -83,6 +83,11 @@
 #define HAVE_ALARM 1
 #endif
 
+#ifdef NO_MDPORT_CURSES
+#undef HAVE_CURSES_H
+#undef HAVE_TERM_H
+#endif
+
 #ifdef __DJGPP__
 #undef HAVE_GETPWUID /* DJGPP's limited version doesn't even work as documented */
 #endif

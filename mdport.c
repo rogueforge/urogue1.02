@@ -31,7 +31,7 @@
 
 #include <stdlib.h>
 #include <string.h>
-
+#include <stdio.h>
 #if defined(_WIN32)
 #include <Windows.h>
 #include <Lmcons.h>
@@ -44,7 +44,10 @@
 #undef MOUSE_MOVED
 #endif
 
-#include <curses.h>
+#ifdef HAVE_CURSES_H
+#include <curses.h> /* AIX requires curses.h be included before term.h */
+#endif
+
 #include "mdport.h"
 
 #if defined(HAVE_SYS_TYPES)
@@ -75,8 +78,6 @@
 #include <unistd.h>
 #endif
 
-#include <curses.h> /* AIX requires curses.h be included before term.h */
-
 #if defined(HAVE_TERM_H)
 #include <term.h>
 #elif defined(HAVE_NCURSES_TERM_H)
@@ -92,7 +93,7 @@
 #include <limits.h>
 #include <sys/stat.h>
 #include <signal.h>
-#include "rogue.h"
+/*#include "rogue.h"*/
 
 #if !defined(PATH_MAX) && defined(_MAX_PATH)
 #define PATH_MAX _MAX_PATH
@@ -207,6 +208,12 @@ md_onsignal_exit()
 #endif
 }
 
+#ifndef MDPORT_STANDALONE
+
+extern void auto_save(int sig);
+extern void endit(int sig);
+extern void quit(int sig);
+
 void
 md_onsignal_autosave()
 {
@@ -247,6 +254,7 @@ md_onsignal_autosave()
     signal(SIGINT, quit);
 #endif
 }
+#endif
 
 int
 md_hasclreol()
@@ -261,8 +269,10 @@ md_hasclreol()
     return((clr_eol != NULL) && (*clr_eol != 0));
 #elif defined(__PDCURSES__)
     return(TRUE);
-#else
+#elif defined(HAVE_TERM_H)
     return((CE != NULL) && (*CE != 0));
+#else
+	return(0);
 #endif
 }
 
@@ -748,8 +758,10 @@ md_erasechar()
     return(_tty.sg_erase); /* process erase character */
 #elif defined(USG5_0)
     return(_tty.c_cc[VERASE]); /* process erase character */
-#else /* USG5_2 .... curses */
+#elif defined(HAVE_CURSES_H) /* USG5_2 .... curses */
     return( erasechar() ); /* process erase character */
+#else
+	return(0);
 #endif
 }
 
@@ -760,8 +772,10 @@ md_killchar()
     return(_tty.sg_kill);
 #elif defined(USG5_0)
     return(_tty.c_cc[VKILL]);
-#else /* USG5_2 ..... curses */
+#elif defined(HAVE_CURSES_H) /* USG5_2 ..... curses */
     return( killchar() );
+#else
+	return(0);
 #endif
 }
 
@@ -1126,6 +1140,11 @@ md_setsuspchar(int c)
 #define M_KEYPAD 2
 #define M_TRAIL  3
 
+#ifndef	CTRL
+#define CTRL(ch) (ch & 037)
+#endif
+
+#ifdef HAVE_CURSES_H
 int
 md_readchar(WINDOW *win)
 {
@@ -1365,6 +1384,7 @@ md_readchar(WINDOW *win)
 
     return(ch & 0x7F);
 }
+#endif
 
 #if defined(LOADAV) && defined(HAVE_NLIST_H) && defined(HAVE_NLIST)
 /*
