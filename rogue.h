@@ -1273,7 +1273,6 @@ extern struct trap traps[];
 extern struct room rooms[];		/* One for each room -- A level */
 extern struct room *oldrp;		/* Roomin(&oldpos) */
 extern struct linked_list *mlist;	/* List of monsters on the level */
-extern struct linked_list *tlist;
 extern struct linked_list *monst_dead;
 extern struct thing player;		/* The rogue */
 extern struct thing *beast;		/* The last monster attacking */
@@ -1396,3 +1395,10 @@ extern int demoncnt;
 extern struct delayed_action d_list[MAXDAEMONS];
 extern int between;
 extern char prbuf[2*LINELEN];
+extern int inbag;
+extern char bag_letters[];
+extern char *bag_index;
+extern char *bag_end;
+extern char pack_letters[];
+extern char *pack_index;
+extern char *pack_end;

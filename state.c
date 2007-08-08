@@ -2177,12 +2177,10 @@ rs_save_file(FILE *savef)
     rs_write_object_list(savef, lvl_obj);
     rs_write_thing(savef, &player);
     rs_write_thing_list(savef, mlist);
-    rs_write_thing_list(savef, tlist);
     rs_write_thing_list(savef, monst_dead);
     
     rs_write_traps(savef, traps, MAXTRAPS);             
     rs_write_rooms(savef, rooms, MAXROOMS);
-    rs_write_room_reference(savef, oldrp);
 
     rs_write_object_reference(savef, player.t_pack, cur_armor);
 
@@ -2191,38 +2189,28 @@ rs_save_file(FILE *savef)
 
     rs_write_object_reference(savef, player.t_pack, cur_weapon); 
 
-    rs_write_int(savef, char_type);
     rs_write_int(savef, foodlev);
     rs_write_int(savef, ntraps);
     rs_write_int(savef, trader);
     rs_write_int(savef, curprice);
-    rs_write_int(savef, no_move);
     rs_write_int(savef, seed);
-    rs_write_int(savef, dnum);
     rs_write_int(savef, max_level);
     rs_write_int(savef, lost_dext);
-    rs_write_int(savef, no_command);
     rs_write_int(savef, level);
     rs_write_int(savef, purse);
     rs_write_int(savef, inpack);
-    rs_write_int(savef, total);
     rs_write_int(savef, no_food);
-    rs_write_int(savef, count);
     rs_write_int(savef, food_left);
     rs_write_int(savef, group);
     rs_write_int(savef, hungry_state);
     rs_write_int(savef, infest_dam);
     rs_write_int(savef, lost_str);
-    rs_write_int(savef, lastscore);
     rs_write_int(savef, hold_count);
     rs_write_int(savef, trap_tries);
     rs_write_int(savef, pray_time);
     rs_write_int(savef, spell_power);
     rs_write(savef, curpurch, 15);
     rs_write_char(savef, PLAYER);
-    rs_write_int(savef, take);
-    rs_write(savef, prbuf, 2*LINELEN);
-    rs_write_int(savef, runch);
     rs_write(savef, whoami, LINELEN);
     rs_write(savef, fruit, LINELEN);
     rs_write_scrolls(savef);
@@ -2233,21 +2221,13 @@ rs_save_file(FILE *savef)
     rs_write_window(savef, mw);
     rs_write_window(savef, stdscr);
     rs_write_boolean(savef, pool_teleport);
-    rs_write_boolean(savef, inwhgt);
-    rs_write_boolean(savef, after);
     rs_write_boolean(savef, waswizard);
-    rs_write_boolean(savef, playing);
-    rs_write_boolean(savef, running);
     rs_write_boolean(savef, wizard);
-    rs_write_boolean(savef, notify);
     rs_write_boolean(savef, fight_flush);
     rs_write_boolean(savef, terse);
-    rs_write_boolean(savef, door_stop);
     rs_write_boolean(savef, jump);
     rs_write_boolean(savef, slow_invent);
-    rs_write_boolean(savef, firstmove);
     rs_write_boolean(savef, askme);
-    rs_write_boolean(savef, in_shell);
     rs_write_coord(savef, delta);
     rs_write_levtype(savef, levtype);
 
@@ -2264,7 +2244,18 @@ rs_save_file(FILE *savef)
     rs_write_daemons(savef, d_list, MAXDAEMONS);
     rs_write_int(savef, between);
 
-    fflush(savef);
+	rs_write_int(savef, inbag);
+	rs_write_string(savef, bag_letters);
+	rs_write_int(savef, (int)(bag_index - bag_letters));
+    rs_write_int(savef, has_artifact);
+	rs_write_int(savef, luck);
+	rs_write_int(savef, msg_index);
+	rs_write_chars(savef,(char *)msgbuf,10*2*BUFSIZ);
+	rs_write_string(savef, pack_letters);
+	rs_write_int(savef, (int)(pack_index - pack_letters));
+	rs_write_int(savef, picked_artifact);
+	rs_write_int(savef, resurrect);
+	fflush(savef);
 
     return(WRITESTAT);
 }
@@ -2280,17 +2271,14 @@ rs_restore_file(FILE *inf)
     rs_read_object_list(inf, &lvl_obj);
     rs_read_thing(inf, &player);
     rs_read_thing_list(inf, &mlist);
-    rs_read_thing_list(inf, &tlist);
     rs_read_thing_list(inf, &monst_dead);
 
     rs_fix_thing(&player);
     rs_fix_thing_list(mlist);
-    rs_fix_thing_list(tlist);
     rs_fix_thing_list(monst_dead);
 
     rs_read_traps(inf, traps, MAXTRAPS);             
     rs_read_rooms(inf, rooms, MAXROOMS);
-    rs_read_room_reference(inf, &oldrp);
 
     rs_read_object_reference(inf, player.t_pack, &cur_armor);
 
@@ -2299,38 +2287,28 @@ rs_restore_file(FILE *inf)
 
     rs_read_object_reference(inf, player.t_pack, &cur_weapon);
 
-    rs_read_int(inf, &char_type);
     rs_read_int(inf, &foodlev);
     rs_read_int(inf, &ntraps);
     rs_read_int(inf, &trader);
     rs_read_int(inf, &curprice);
-    rs_read_int(inf, &no_move);
     rs_read_int(inf, &seed);
-    rs_read_int(inf, &dnum);
     rs_read_int(inf, &max_level);
     rs_read_int(inf, &lost_dext);
-    rs_read_int(inf, &no_command);
     rs_read_int(inf, &level);
     rs_read_int(inf, &purse);
     rs_read_int(inf, &inpack);
-    rs_read_int(inf, &total);
     rs_read_int(inf, &no_food);
-    rs_read_int(inf, &count);
     rs_read_int(inf, &food_left);
     rs_read_int(inf, &group);
     rs_read_int(inf, &hungry_state);
     rs_read_int(inf, &infest_dam);
     rs_read_int(inf, &lost_str);
-    rs_read_int(inf, &lastscore);
     rs_read_int(inf, &hold_count);
     rs_read_int(inf, &trap_tries);
     rs_read_int(inf, &pray_time);
     rs_read_int(inf, &spell_power);
     rs_read(inf, &curpurch, 15);
     rs_read_char(inf, &PLAYER);
-    rs_read_char(inf, &take);
-    rs_read_chars(inf, prbuf, 2*LINELEN);
-    rs_read_char(inf, &runch);
     rs_read(inf, &whoami, LINELEN);
     rs_read(inf, &fruit, LINELEN);
     rs_read_scrolls(inf);
@@ -2341,21 +2319,13 @@ rs_restore_file(FILE *inf)
     rs_read_window(inf, mw);
     rs_read_window(inf, stdscr);
     rs_read_boolean(inf, &pool_teleport);
-    rs_read_boolean(inf, &inwhgt);
-    rs_read_boolean(inf, &after);
     rs_read_boolean(inf, &waswizard);
-    rs_read_boolean(inf, &playing);
-    rs_read_boolean(inf, &running);
     rs_read_boolean(inf, &wizard);
-    rs_read_boolean(inf, &notify);
     rs_read_boolean(inf, &fight_flush);
     rs_read_boolean(inf, &terse);
-    rs_read_boolean(inf, &door_stop);
     rs_read_boolean(inf, &jump);
     rs_read_boolean(inf, &slow_invent);
-    rs_read_boolean(inf, &firstmove);
     rs_read_boolean(inf, &askme);
-    rs_read_boolean(inf, &in_shell);
     rs_read_coord(inf, &delta);
     rs_read_levtype(inf, &levtype);
 
@@ -2372,5 +2342,18 @@ rs_restore_file(FILE *inf)
     rs_read_daemons(inf, d_list, MAXDAEMONS);
     rs_read_int(inf, &between);
 
-    return(READSTAT);
+	rs_read_int(inf, &inbag);
+	rs_read_string(inf, bag_letters, 26);
+	rs_read_int(inf, &i);
+	bag_index = bag_letters + i;
+	rs_read_int(inf, &has_artifact);
+	rs_read_int(inf, &luck);
+	rs_read_int(inf, &msg_index);
+	rs_read_chars(inf,(char *)msgbuf,10*2*BUFSIZ);
+	rs_read_string(inf, pack_letters, 26);
+	rs_read_int(inf, &i);
+	pack_index = pack_letters + i;
+	rs_read_int(inf, &picked_artifact);
+	rs_read_int(inf, &resurrect);
+	return(READSTAT);
 }
