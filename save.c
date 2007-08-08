@@ -30,11 +30,7 @@
 #endif
 #include "rogue.h"
 
-typedef struct stat STAT;
-
 extern char version[];
-
-STAT sbuf;
 
 int sigdie = -1;
 
@@ -145,7 +141,7 @@ restore(char *file, char **envp)
     FILE *inf;
     extern char **environ;
     char buf[LINELEN];
-    STAT sbuf2;
+    struct stat sbuf2;
 	int oldcol, oldline;        /* Old number of columns and lines */
 
     makesure();
