@@ -674,7 +674,7 @@ char *pack_end	= pack_letters + SIZE(pack_letters) - 1;
 #endif !notdef
  }
  
- int
+ void
  freeletter(struct linked_list *item)
  {
 #ifdef notdef

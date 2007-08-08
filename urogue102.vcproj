@@ -39,7 +39,7 @@
 			/>
 			<Tool
 				Name="VCCLCompilerTool"
-				AdditionalOptions="/I.. /wd4033 /wd4716"
+				AdditionalOptions=""
 				Optimization="0"
 				AdditionalIncludeDirectories="../pdcurses"
 				PreprocessorDefinitions="WIN32;_DEBUG;_WINDOWS;_CRT_SECURE_NO_WARNINGS;WIZARD"
@@ -53,6 +53,7 @@
 				EnableFunctionLevelLinking="true"
 				DisableLanguageExtensions="false"
 				UsePrecompiledHeader="0"
+				BrowseInformation="1"
 				WarningLevel="4"
 				Detect64BitPortabilityProblems="true"
 				DebugInformationFormat="4"
@@ -69,7 +70,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalOptions="pdcurses.lib Ws2_32.lib"
+				AdditionalOptions="pdcurses.lib"
 				AdditionalDependencies="shfolder.lib pdcurses.lib"
 				OutputFile="$(OutDir)/urogue102.exe"
 				LinkIncremental="0"
@@ -277,7 +278,7 @@
 				>
 			</File>
 			<File
-				RelativePath=".\artifact.c"
+				RelativePath="artifact.c"
 				>
 			</File>
 			<File
@@ -305,7 +306,7 @@
 				>
 			</File>
 			<File
-				RelativePath=".\get_play.c"
+				RelativePath="get_play.c"
 				>
 			</File>
 			<File
@@ -337,7 +338,7 @@
 				>
 			</File>
 			<File
-				RelativePath=".\monsdata.c"
+				RelativePath="monsdata.c"
 				>
 			</File>
 			<File
@@ -413,7 +414,7 @@
 				>
 			</File>
 			<File
-				RelativePath=".\tunable.c"
+				RelativePath="tunable.c"
 				>
 			</File>
 			<File
@@ -442,7 +443,7 @@
 				>
 			</File>
 			<File
-				RelativePath=".\mdport.h"
+				RelativePath="mdport.h"
 				>
 			</File>
 			<File
@@ -450,7 +451,7 @@
 				>
 			</File>
 			<File
-				RelativePath=".\tunable.h"
+				RelativePath="tunable.h"
 				>
 			</File>
 		</Filter>
@@ -460,7 +461,7 @@
 			>
 		</Filter>
 		<File
-			RelativePath=".\BUGS.TXT"
+			RelativePath="BUGS.TXT"
 			>
 		</File>
 		<File
@@ -472,23 +473,23 @@
 			>
 		</File>
 		<File
-			RelativePath=".\Makefile.install"
+			RelativePath="Makefile.install"
 			>
 		</File>
 		<File
-			RelativePath=".\Makefile.top"
+			RelativePath="Makefile.top"
 			>
 		</File>
 		<File
-			RelativePath=".\Makeile.ur"
+			RelativePath="Makeile.ur"
 			>
 		</File>
 		<File
-			RelativePath=".\new.things"
+			RelativePath="new.things"
 			>
 		</File>
 		<File
-			RelativePath=".\README"
+			RelativePath="README"
 			>
 		</File>
 	</Files>

@@ -155,7 +155,7 @@
  
  /* Routines for clerics */
  
- int 
+ void  
  pray(void)
  {
      register short i, num_prayers, which_prayer;

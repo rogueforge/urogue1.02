@@ -926,7 +926,7 @@ void waste_time(void); /* armor.c */
 void wear(void);
 void take_off(void);
 
-struct object *new_artifact(int which, struct object *cur); /* artifact.c */
+void new_artifact(int which, struct object *cur); /* artifact.c */
 bool make_artifact(void);
 void apply(void);
 bool possessed(int artifact);
@@ -1154,7 +1154,7 @@ void parse_opts(char *str);
 void strucpy(char *s1, char *s2, size_t len);
 void put_abil(void *ability, WINDOW *win);
  
-int freeletter(struct linked_list *item); /* pack.c */
+void freeletter(struct linked_list *item); /* pack.c */
 void idenpack(void);
 bool add_pack(struct linked_list *item, bool silent);
 int inventory(struct linked_list *list, int type);
@@ -1176,7 +1176,7 @@ void gsense(void);
 void affect(void);
 void cast(void);
 void steal(void);
-int pray(void);
+void pray(void);
    
 void quaff(int which, bool blessed); /* potions.c */
 void add_intelligence(bool cursed);

@@ -135,7 +135,7 @@ make_artifact(void)
 /* 
  * make a specified artifact
  */
-struct object *
+void
 new_artifact(int which, struct object *cur)
 {
 	if (which >= MAXARTIFACT) {
