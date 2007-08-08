@@ -37,10 +37,11 @@ geta_player(void)
 	strcpy(char_file,home);
 	strcat(char_file, ".rog_defs");
 
-	if ((fd = fopen(char_file, "r")) == NULL)
-	{
-	    return(FALSE);
-	}
+	if ((fd = fopen(char_file, "r+")) == NULL)
+		if ((fd = fopen(char_file, "w+")) == NULL)
+		{
+			return(FALSE);
+		}
 
 	/*
 	 * It's OK.  Get the info!
