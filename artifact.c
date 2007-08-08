@@ -20,11 +20,10 @@
 
 #define SIZE(array)	(sizeof (array) / sizeof (*(array)))
 
-static int inbag;
-static char bag_letters[] = "zyxwvutsrqponmlkjihgfedcba";
-static char *bag_index	= bag_letters + SIZE(bag_letters) - 1;
-static char *bag_end	= bag_letters + SIZE(bag_letters) - 1;
-struct linked_list *get_bag();
+int inbag;
+char bag_letters[] = "zyxwvutsrqponmlkjihgfedcba";
+char *bag_index	= bag_letters + SIZE(bag_letters) - 1;
+char *bag_end	= bag_letters + SIZE(bag_letters) - 1;
 
 /* 
  * apply an artifact
