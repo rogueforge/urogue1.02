@@ -59,7 +59,7 @@ main(int argc, char *argv[], char **envp)
      * Grab a file descriptor to the score file before the
      * effective uid and gid are reset to the real ones.
      */
-    if ( (fd_score = fopen(score_file, "r")) == NULL)
+    if ( (fd_score = fopen(score_file, "r+")) == NULL)
 		fd_score = fopen(score_file, "w+");
 
     if ((env = getenv("SROGUEOPTS")) != NULL)

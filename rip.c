@@ -126,12 +126,11 @@ death(short monst)
     mvaddstr(15, 28-(((int)strlen(buf)+1)/2), buf);
     killer = killname(monst);
     mvaddstr(17, 28-(((int)strlen(killer)+1)/2), killer);
-    mvaddstr(18, 28, (sprintf(prbuf, "%2d", lt->tm_year), prbuf));
+    mvaddstr(18, 26, (sprintf(prbuf, "%4d", 1900+lt->tm_year), prbuf));
     move(LINES-1, 0);
     idenpack();
     refresh();
     score(pstats.s_exp, KILLED, monst);
-    endwin();
     exit(0);
 }
 
@@ -180,8 +179,6 @@ score(long amount, int flags, short monst)
 	showpack(packend);
     }
 
-    if (flags != SCOREIT)
-	endwin();
     /*
      * Open file and read list
      */
@@ -281,6 +278,7 @@ score(long amount, int flags, short monst)
     if (flags != SCOREIT) {
 	clear();
 	refresh();
+	endwin();
     }
     /*
      * Print the list
