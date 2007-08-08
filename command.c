@@ -237,7 +237,7 @@ command(void)
 		when 'T' : take_off();
 		when 'P' : ring_on();
 		when 'R' : ring_off();
-		when 'o' : option(); strcpy(fd_data[1].mi_name, fruit);
+		when 'o' : option(); fd_data[1].mi_name = fruit;
 		when 'c' : call(FALSE);
 		when 'M' : call(TRUE);
 		when '>' : after = FALSE; d_level();

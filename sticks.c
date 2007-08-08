@@ -149,7 +149,7 @@ do_zap(bool gotdir, int which, bool blessed)
 		/* Unhold player */
 		if (on(*tp, DIDHOLD)) {
 		    turn_off(*tp, DIDHOLD);
-		    if (--hold_count == 0) turn_off(player, ISHELD);
+		    if (--hold_count <= 0) turn_off(player, ISHELD);
 		}
 		/* unsuffocate player */
 		if (on(*tp, DIDSUFFOCATE)) {
