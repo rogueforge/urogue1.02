@@ -35,9 +35,6 @@ command(void)
     static char countch, direction, newcount = FALSE;
     bool an_after = FALSE;
     static coord dta;
-#ifndef unctrl
-    char *unctrl();
-#endif
 
     if (on(player, ISHASTE)) 
 	ntimes++;
