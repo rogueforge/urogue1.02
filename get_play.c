@@ -31,8 +31,8 @@ geta_player(void)
 	char char_file[LINELEN];	/* Where the file should be! */
 	FILE *fd;
 	int	arm,wpt,hpadd,dmadd;
-	char	pbuf[LINELEN];
-	short    cnt,i;
+	char	pbuf[2*LINELEN];
+	short    cnt = 0,i = 0;
 
 	strcpy(char_file,home);
 	strcat(char_file, ".rog_defs");
