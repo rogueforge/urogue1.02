@@ -208,7 +208,7 @@ state.$(O): state.c rogue.h
 sticks.$(O): sticks.c rogue.h
 things.$(O): things.c rogue.h
 trader.$(O): trader.c rogue.h
-tunable.$(O): util.c rogue.h
+tunable.$(O): tunable.c rogue.h
 weapons.$(O): weapons.c rogue.h
 wizard.$(O): wizard.c rogue.h
 xcrypt.$(O): xcrypt.c
