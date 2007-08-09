@@ -89,8 +89,7 @@ main(int argc, char *argv[], char **envp)
      }
 
      /* put a copy of fruit in the right place */
-     // strcpy(fd_data[1].mi_name, fruit);
-	 fd_data[1].mi_name = fruit;
+     fd_data[1].mi_name = fruit;
 
     /*
      * check for print-score option
