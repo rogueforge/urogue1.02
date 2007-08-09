@@ -300,7 +300,7 @@ line_two:
 	for (hpwidth = 0; temp; hpwidth++)
 	    temp /= 10;
     }
-    sprintf(buf, "Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%ld  %s",
+    sprintf(buf, "Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%d  %s",
 	level, purse, hpwidth, stat_ptr->s_hpt, hpwidth, max_ptr->s_hpt,
 	(cur_armor != NULL ? cur_armor->o_ac : stat_ptr->s_arm) -
 	ring_value(R_PROTECT), stat_ptr->s_lvl, stat_ptr->s_exp,
