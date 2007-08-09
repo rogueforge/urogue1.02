@@ -74,7 +74,8 @@ void
 endmsg()
 {
     strcpy(msgbuf[msg_index], mbuf);
-    msg_index = ++msg_index % 10;
+    msg_index++;
+    msg_index = msg_index % 10;
     if (mpos)
     {
 	wmove(msgw, 0, mpos);

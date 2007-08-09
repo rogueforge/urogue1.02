@@ -1734,10 +1734,12 @@ void
 bagletter(struct linked_list *item)
 {
 	if (item != NULL)
+	{
 		if (bag_index > bag_letters && islower(bag_index[-1]))
 			item->l_letter = *--bag_index;
 		else
 			item->l_letter = '?';
+	}
 }
 
 void

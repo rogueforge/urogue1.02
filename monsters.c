@@ -355,9 +355,9 @@ wake_monster(int y, int x)
      * Every time he sees mean monster, it might start chasing him
      * unique monsters always do
      */
-    if (on(*tp, ISUNIQUE) || rnd(100) > 33 && on(*tp, ISMEAN) && 
+    if (on(*tp, ISUNIQUE) || (rnd(100) > 33 && on(*tp, ISMEAN) && 
 	off(*tp, ISHELD) && off(*tp, ISRUN) && !is_stealth(&player) &&
-	(off(player, ISINVIS) || on(*tp, CANSEE)))
+	(off(player, ISINVIS) || on(*tp, CANSEE))))
     {
 	tp->t_dest = &hero;
 	turn_on(*tp, ISRUN);

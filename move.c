@@ -142,7 +142,7 @@ do_move(int dy, int dx)
      */
     if ((rnd(100) < 80 && on(player, ISHUH)) || 
 	(ISWEARING(R_DELUSION) && rnd(100) < 25) ||
-	on(player, STUMBLER) && rnd(40) == 0)
+	(on(player, STUMBLER) && rnd(40) == 0))
 	nh = *rndmove(&player);
     else {
 	nh.y = hero.y + dy;
@@ -532,10 +532,10 @@ be_trapped(struct thing *th, coord *tc)
 	    thief_bonus = 10;
 	if ((ISWEARING(R_LEVITATION) && (ch != FIRETRAP || 
 		(ch == FIRETRAP && !(tp->tr_flags & ISFOUND))))
-		|| (moving && (tp->tr_flags & ISFOUND) && rnd(100) <
+		|| ((moving && (tp->tr_flags & ISFOUND) && rnd(100) <
 		thief_bonus + 2*pstats.s_dext + 5*pstats.s_lvl) &&
 		(ch == BEARTRAP || ch == MAZETRAP || ch == TRAPDOOR
-			|| ch == ARROWTRAP || ch == DARTTRAP)) {
+			|| ch == ARROWTRAP || ch == DARTTRAP))) {
 	    msg(tr_name(ch));
 	    return (ch); 
 	}

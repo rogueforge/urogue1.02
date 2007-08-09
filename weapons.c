@@ -204,7 +204,7 @@ init_weapon(struct object *weap, char type)
 {
 	register struct init_weps *iwp ;
 
-	iwp = &weaps[type] ;
+	iwp = &weaps[(int)type] ;
 	strcpy(weap->o_damage,iwp->w_dam);
 	strcpy(weap->o_hurldmg,iwp->w_hrl) ;
 	weap->o_launch = iwp->w_launch ;

@@ -717,12 +717,12 @@ attack(struct thing *mp, struct object *weapon, bool thrown)
 		for (list = pack; list != NULL; list = next(list))
 		{
 		    obj = (struct object *) ldata(list);
-		    if ((obj != cur_armor && obj != cur_weapon &&
+		    if (((obj != cur_armor && obj != cur_weapon &&
 			obj != cur_ring[LEFT_1] && obj != cur_ring[LEFT_2] &&
 			obj != cur_ring[LEFT_3] && obj != cur_ring[LEFT_4] &&
 			obj != cur_ring[RIGHT_1] && obj != cur_ring[RIGHT_2] &&
 			obj != cur_ring[RIGHT_3] && obj != cur_ring[RIGHT_4] &&
-			!(obj->o_flags & ISPROT) && is_magic(obj) 
+			!(obj->o_flags & ISPROT) && is_magic(obj))
 				|| level > 95)
 			&& get_worth(obj) > worth) {
 			    steal = list;

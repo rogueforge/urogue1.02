@@ -74,7 +74,7 @@ save_game(void)
 	strcpy(file_name, buf);
 gotfile:
 	if ((savef = fopen(file_name, "w")) == NULL)
-	    msg(sys_errlist[errno]);	/* fake perror() */
+	    msg(strerror(errno));	/* fake perror() */
     } while (savef == NULL);
 
     /*
@@ -290,13 +290,14 @@ encwrite (void *vstart, size_t size, FILE *outf)
 # endif
 
   /* Now checksum, encrypt, and write out the buffer. */
-  /* This is the old way of doing it.
+#if 0
+  /* This is the old way of doing it. */
   while (size--)
-  { ch = *start++ & 0xff;			/* Get the next char *
-    cksum = ((cksum << 8) + ch) % CKMOD;	/* Checksum clear text *
-    putc (ch ^ ENCHAR, outf);			/* Write ciphertext *
+  { ch = *start++ & 0xff;			/* Get the next char */
+    cksum = ((cksum << 8) + ch) % CKMOD;	/* Checksum clear text */
+    putc (ch ^ ENCHAR, outf);			/* Write ciphertext */
   } */
-
+#endif
   /* And here's the new (and hopefully faster) way. */
   
   savsiz = size;

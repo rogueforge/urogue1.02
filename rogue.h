@@ -1090,7 +1090,7 @@ int too_much(void);
 int holiday(void);
 int ucount(void);
 void endit(void);
-void checkout(void);
+void checkout(int sig);
 void chmsg(char *fmt, ...);
 void loadav(double *avg);
 void tstp(int sig);
@@ -1145,7 +1145,7 @@ void new_level(LEVTYPE ltype);
 void put_things(LEVTYPE ltype);
 void do_throne(void);
 
-int get_str(char *opt, WINDOW *win); /* options.c */
+int get_str(void *opt, WINDOW *win); /* options.c */
 void option(void);
 void put_bool(void *b, WINDOW *win);
 void put_str(void *str, WINDOW *win);

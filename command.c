@@ -32,7 +32,7 @@ command(void)
 {
     register char ch = 0;
     register int ntimes = 1;			/* Number of player moves */
-    static char countch, direction, newcount = FALSE;
+    static char countch, newcount = FALSE;
     bool an_after = FALSE;
     static coord dta;
 
@@ -463,10 +463,12 @@ command(void)
 	 * unless its a trading post
 	 */
 	if (take != 0 && levtype != POSTLEV)
+	{
 	    if (!moving)
 	        pick_up(take);
 	    else
 		show_floor();
+	}
 	if (!running)
 	    door_stop = FALSE;
 
@@ -682,12 +684,14 @@ help(void)
 	while (strp->h_ch)
 	{
 	    if (strp->h_desc == 0)
+	    {
 		if (!wizard) {
 		    break;
 		} else {
 		    strp++;
 		    continue;
 		}
+            }
 
 	    if (strp->h_ch == helpch)
 	    {
@@ -708,13 +712,14 @@ help(void)
     cnt = 0;
     while (strp->h_ch) {
 	if (strp->h_desc == 0)
+	{
 	    if (!wizard) {
 		break;
 	    } else {
 		strp++;
 		continue;
 	    }
-
+        }
 	mvwaddstr(hw, cnt % 23, cnt > 22 ? 40 : 0, unctrl(strp->h_ch));
 	waddstr(hw, strp->h_desc);
 	strp++;

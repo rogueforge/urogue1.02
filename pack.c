@@ -629,13 +629,13 @@
  
 #ifdef SORTED
  static char pack_chars[] = "abcdefghijklmnopqrstuvwxyz";
-#else !SORTED
+#else /* !SORTED */
 #define SIZE(array)	(sizeof (array) / sizeof (*(array)))
  
 char pack_letters[] = "zyxwvutsrqponmlkjihgfedcba";
 char *pack_index	= pack_letters + SIZE(pack_letters) - 1;
 char *pack_end	= pack_letters + SIZE(pack_letters) - 1;
-#endif !SORTED
+#endif /* !SORTED */
  
  void
  getletter(struct linked_list *item)
@@ -650,7 +650,7 @@ char *pack_end	= pack_letters + SIZE(pack_letters) - 1;
  		item->l_letter = free_slots[indx-1];
  		free_slots[indx-1] = '\0';
  	}
-#else !notdef
+#else /* !notdef */
 #ifdef SORTED
  	register char *p;
  
@@ -664,14 +664,16 @@ char *pack_end	= pack_letters + SIZE(pack_letters) - 1;
  				break;
  			}
  	}
-#else !SORTED
+#else /* !SORTED */
  	if (item != NULL)
+	{
  		if (pack_index > pack_letters && islower(pack_index[-1]))
  			item->l_letter = *--pack_index;
  		else
  			item->l_letter = '?';
-#endif !SORTED
-#endif !notdef
+	}
+#endif /* !SORTED */
+#endif /* !notdef */
  }
  
  void
@@ -683,7 +685,7 @@ char *pack_end	= pack_letters + SIZE(pack_letters) - 1;
  	indx = strlen(free_slots);
  	free_slots[indx] = item->l_letter;
  	free_slots[indx+1] = '\0';
-#else !notdef
+#else /* !notdef */
 #ifdef SORTED
  	register char *p, c;
  
@@ -698,12 +700,12 @@ char *pack_end	= pack_letters + SIZE(pack_letters) - 1;
  				break;
  			}
  	}
-#else !SORTED
+#else /* !SORTED */
  	if (item != NULL && islower(item->l_letter))
  		if (pack_index < pack_end)
  			*pack_index++ = item->l_letter;
-#endif !SORTED
-#endif !notdef
+#endif /* !SORTED */
+#endif /* !notdef */
  }
  
  /*

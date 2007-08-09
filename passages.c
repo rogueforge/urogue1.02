@@ -166,7 +166,7 @@
      if (direc == 'd')
      {
  	rmt = (char) rm + 3;				/* room # of dest */
- 	rpt = &rooms[rmt];			/* room pointer of dest */
+ 	rpt = &rooms[(int)rmt];			/* room pointer of dest */
  	delta.x = 0;				/* direction of move */
  	delta.y = 1;
  	spos.x = rpf->r_pos.x;			/* start of move */
@@ -189,7 +189,7 @@
      else if (direc == 'r')			/* setup for moving right */
      {
  	rmt = (char)rm + 1;
- 	rpt = &rooms[rmt];
+ 	rpt = &rooms[(int)rmt];
  	delta.x = 1;
  	delta.y = 0;
  	spos.x = rpf->r_pos.x;

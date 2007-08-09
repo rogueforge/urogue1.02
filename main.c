@@ -24,6 +24,9 @@
 #include <time.h>
 #include "mach_dep.h"
 #include "rogue.h"
+#ifdef SIGALRM
+#include <unistd.h>
+#endif
 
 static int num_checks;		/* times we've gone over in checkout() */
 static double avec[3];		/* load average vector */
@@ -281,6 +284,7 @@ get_food:
     start_daemon(stomach, 0, AFTER);
     start_daemon(runners, 0, AFTER);
     playit();
+    return(0);
 }
 
 /*
@@ -444,7 +448,7 @@ makesure(void)
 	int	i;
 
 	canwizard = FALSE;
-	if ((fd = fopen(PASSCTL, "r")) < 0) return (FALSE);
+	if ((fd = fopen(PASSCTL, "r")) == NULL) return (FALSE);
 
 	for ( i=0; i<20;i++)
 		rpass.rp_pass[i] = 0;
@@ -471,7 +475,7 @@ areuok(char *file)
 }
 
 void
-checkout(void)
+checkout(int sig)
 {
 	static char *msgs[] = {
 	"The system is too loaded for games. Please leave in %d minutes.",
@@ -479,6 +483,9 @@ checkout(void)
 	"This is your last chance. You had better leave in %d minutes.",
 	};
 	int checktime;
+
+	NOOP(sig);
+
 #ifdef SIGALRM
 	signal(SIGALRM, checkout);
 #endif

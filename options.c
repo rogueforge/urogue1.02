@@ -97,6 +97,7 @@
  	waddstr(hw, op->o_prompt);
  	retval = (*op->o_getfunc)(op->o_opt, hw);
  	if (retval)
+	{
  	    if (retval == QUIT)
  		break;
  	    else if (op > optlist) {	/* MINUS */
@@ -109,6 +110,7 @@
  		wmove(hw, 0, 0);
  		op--;
  	    }
+         }
      }
      /*
       * Switch back to original screen
@@ -220,8 +222,9 @@
   * set a string option
   */
  int
- get_str(char *opt, WINDOW *win)
+ get_str(void *vp, WINDOW *win)
  {
+     char *opt = (char *) vp;
      register char *sp;
      register int c, oy, ox;
      char buf[LINELEN];
@@ -262,6 +265,7 @@
  	    continue;
  	}
  	else if (sp == buf)
+	{
  	    if (c == '-' && win == hw)	/* To move back a line in hw */
  		break;
  	    else if (c == '~')
@@ -271,7 +275,8 @@
  		sp += strlen(home);
  		continue;
  	    }
- 	*sp++ = (char) c;
+ 	}
+	*sp++ = (char) c;
  	waddstr(win, unctrl(c));
      }
      *sp = '\0';
@@ -386,7 +391,7 @@
  		     */
  		    for (sp = str + 1; *sp && *sp != ','; sp++)
  			continue;
- 		    strucpy(start, str, sp - str);
+ 		    strucpy(start, str, (int)(sp - str));
  
  		    /* Put the value into the option field */
  		    if (op->o_putfunc != put_abil) 
@@ -433,7 +438,7 @@
  void
  strucpy(char *s1, char *s2, size_t len)
  {
-     register char *sp;
+     const char *sp;
  
      while (len--)
      {
