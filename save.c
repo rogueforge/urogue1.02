@@ -276,6 +276,9 @@ encwrite (void *vstart, size_t size, FILE *outf)
   size_t savsiz;
   char *stsav, *start = vstart;
 
+  if ((outf == NULL) || (size == 0))
+	  return(0);
+
   srand ((int)time (0) + md_getpid () + md_getuid ());	/* Build a random seed */
   seed = (md_rand () & 0x7fff);
   
@@ -323,7 +326,7 @@ encread (void *vstart, size_t size, FILE *infd)
   size_t length, stored;
   char *start = vstart;
 
-  if (infd == NULL)
+  if ((infd == NULL) || (size == 0))
 	  return(0);
 
   seed = getword (infd); 
