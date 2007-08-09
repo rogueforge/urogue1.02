@@ -44,11 +44,11 @@
 #undef MOUSE_MOVED
 #endif
 
+#include "mdport.h"
+
 #ifdef HAVE_CURSES_H
 #include <curses.h> /* AIX requires curses.h be included before term.h */
 #endif
-
-#include "mdport.h"
 
 #if defined(HAVE_SYS_TYPES)
 #include <sys/types.h>
@@ -1464,7 +1464,7 @@ md_tstphold()
 }
 
 void
-md_tstpresume()
+md_tstpresume(void (*tstp)(int sig))
 {
 #ifdef SIGTSTP
     signal(SIGTSTP, tstp);

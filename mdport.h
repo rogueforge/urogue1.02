@@ -59,6 +59,8 @@
 #define HAVE_UNISTD_H 1
 #define HAVE_TERMIOS_H 1
 #define HAVE_TERM_H 1
+#define HAVE_CURSES_H 1
+#define HAVE_TERM_H 1
 #undef HAVE_NCURSES_TERM_H
 #undef HAVE_ESCDELAY
 #define HAVE_SETGID 1
@@ -117,8 +119,10 @@ int  md_unlink(char *file);
 int  md_unlink_open_file(char *file, FILE *inf);
 void md_tstpsignal();
 void md_tstphold();
-void md_tstpresume();
+void md_tstpresume(void (*tstp)(int sig));
 void md_ignoreallsignals();
+void md_start_checkout_timer(int time);
+void md_stop_checkout_timer(void);
 void md_onsignal_autosave();
 void md_onsignal_exit();
 void md_onsignal_default();
@@ -141,14 +145,6 @@ extern char *md_getpass();
 extern char *md_crypt();
 extern char *md_getroguedir();
 extern void md_init();
-extern unsigned short md_htons(unsigned short);
-extern unsigned short md_ntohs(unsigned short);
-extern unsigned int md_htonl(unsigned int);
-extern unsigned int md_ntohl(unsigned int);
-void md_tstpresume(void);
-void md_tstpsignal(void);
-void md_start_checkout_timer(int time);
-void md_stop_checkout_timer(void);
 
 #ifdef _WIN32
 #define popen _popen
