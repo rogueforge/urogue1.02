@@ -122,7 +122,7 @@ death(short monst)
     while (*dp)
 	printw("%s\n", *dp++);
     mvaddstr(14, 28-(((int)strlen(whoami)+1)/2), whoami);
-    sprintf(buf, "%ld Points", pstats.s_exp );
+    sprintf(buf, "%d Points", pstats.s_exp );
     mvaddstr(15, 28-(((int)strlen(buf)+1)/2), buf);
     killer = killname(monst);
     mvaddstr(17, 28-(((int)strlen(killer)+1)/2), killer);
@@ -143,9 +143,9 @@ void
 score(long amount, int flags, short monst)
 {
     static struct sc_ent {
-	long sc_score;
+	int sc_score;
 	char sc_name[76];
-	long sc_gold;
+	int sc_gold;
 	int sc_flags;
 	int sc_level;
 	int sc_uid;
@@ -287,7 +287,7 @@ score(long amount, int flags, short monst)
     for (scp = top_ten; scp < &top_ten[10]; scp++) {
 
 	if (scp->sc_score) {
-	    printf("%d\t%ld\t%ld\t%s:\n", scp - top_ten + 1,
+	    printf("%d\t%d\t%d\t%s:\n", (int)(scp - top_ten) + 1,
 		scp->sc_score, scp->sc_gold, scp->sc_name);
 	    if (scp->sc_artifacts) {
 		char things[60];
