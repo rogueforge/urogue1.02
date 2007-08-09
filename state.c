@@ -1226,7 +1226,7 @@ rs_read_sticks(FILE *inf)
 int
 rs_write_daemons(FILE *savef, struct delayed_action *d_list, int count)
 {
-    int i = 0;
+    int i = 0, j = 0;
     int func = 0;
         
     if (write_error)
@@ -1299,40 +1299,46 @@ rs_write_daemons(FILE *savef, struct delayed_action *d_list, int count)
         rs_write_int(savef, d_list[i].d_type);
         rs_write_int(savef, func);
 
-	if ( d_list[i].d_arg == 0 )
-	{
-	    rs_write_int(savef, 0);
-	    rs_write_int(savef, 0);
-	}
-	else
-	{
-	    struct object *obj = d_list[i].d_arg;
-
-            i = find_list_ptr(player.t_pack, obj);
-
-	    if (i >= 0)
-	    {
-	        rs_write_int(savef,1);
-		rs_write_int(savef,i);
-	    }
-	    else
-	    {
-	        i = find_list_ptr(lvl_obj, obj);
-
-		if (i >= 0)
+		if ( d_list[i].d_arg == 0 )
 		{
-		    rs_write_int(savef,2);
-		    rs_write_int(savef,i);
+			rs_write_int(savef, 0);
+			rs_write_int(savef, 0);
 		}
-		else /* not necessarily an error condition, could
-		        be that player/level no longer has the object
-			so this reference would get discarded anyway */
+		else if (d_list[i].d_arg == &player)
 		{
-		    rs_write_int(savef,0);
-		    rs_write_int(savef,0);
+			rs_write_int(savef, 0);
+			rs_write_int(savef, 1);
 		}
-            }
-        }
+		else
+		{
+			struct object *obj = d_list[i].d_arg;
+
+			j = find_list_ptr(player.t_pack, obj);
+
+		    if (j >= 0)
+		    {
+			    rs_write_int(savef,1);
+				rs_write_int(savef,j);
+			}
+			else
+			{
+				j = find_list_ptr(lvl_obj, obj);
+
+				if (j >= 0)
+				{
+					rs_write_int(savef,2);
+					rs_write_int(savef,j);
+				}
+				else /* not necessarily an error condition, could
+						be that player/level no longer has the object
+						so this reference would get discarded anyway */
+				{
+					rs_write_int(savef,0);
+					rs_write_int(savef,0);
+				}
+			}
+		}
+
         rs_write_int(savef, d_list[i].d_time);
     }
     
@@ -1358,66 +1364,39 @@ rs_read_daemons(FILE *inf, struct delayed_action *d_list, int count)
     
     for(i=0; i < count; i++)
     {
-	func = 0;
+		func = 0;
         rs_read_int(inf, &d_list[i].d_type);
         rs_read_int(inf, &func);
                     
         switch(func)
         {
-	    case  1: d_list[i].d_func = rollwand;
-		     break;
-            case  2: d_list[i].d_func = doctor;
-		     break;
-            case 3: d_list[i].d_func = stomach;
-		     break;
-            case  4: d_list[i].d_func = runners;
-                     break;
-            case  5: d_list[i].d_func = swander;
-                     break;
-            case  6: d_list[i].d_func = unscent;
-                     break;
-            case  7: d_list[i].d_func = unelectrify;
-                     break;
-            case  8: d_list[i].d_func = unshero;
-                     break;
-            case  9: d_list[i].d_func = unbhero;
-                     break;
-            case 10: d_list[i].d_func = unxray;
-                     break;
-            case 11: d_list[i].d_func = wghtchk;
-                     break;
-            case 12: d_list[i].d_func = unstink;
-                     break;
-            case 13: d_list[i].d_func = res_strength;
-                     break;
-            case 14: d_list[i].d_func = un_itch;
-                     break;
-            case 15: d_list[i].d_func = cure_disease;
-                     break;
-            case 16: d_list[i].d_func = unconfuse;
-                     break;
-            case 17: d_list[i].d_func = suffocate;
-                     break;
-            case 18: d_list[i].d_func = undisguise;
-                     break;
-            case 19: d_list[i].d_func = shero;
-                     break;
-            case 20: d_list[i].d_func = hear;
-                     break;
-            case 21: d_list[i].d_func = unhear;
-                     break;
-            case 22: d_list[i].d_func = sight;
-                     break;
-            case 23: d_list[i].d_func = scent;
-                     break;
-            case 24: d_list[i].d_func = nohaste;
-                     break;
-            case 25: d_list[i].d_func = unclrhead;
-                     break;
-            case 26: d_list[i].d_func = unsee;
-                     break;
-            case 27: d_list[i].d_func = unphase;
-                     break;
+			case  1: d_list[i].d_func = rollwand;    break;
+            case  2: d_list[i].d_func = doctor;      break;
+            case  3: d_list[i].d_func = stomach;     break;
+            case  4: d_list[i].d_func = runners;     break;
+            case  5: d_list[i].d_func = swander;     break;
+            case  6: d_list[i].d_func = unscent;     break;
+            case  7: d_list[i].d_func = unelectrify; break;
+            case  8: d_list[i].d_func = unshero;     break;
+            case  9: d_list[i].d_func = unbhero;     break;
+            case 10: d_list[i].d_func = unxray;      break;
+            case 11: d_list[i].d_func = wghtchk;     break;
+            case 12: d_list[i].d_func = unstink;     break;
+            case 13: d_list[i].d_func = res_strength;break;
+            case 14: d_list[i].d_func = un_itch;     break;
+            case 15: d_list[i].d_func = cure_disease;break;
+            case 16: d_list[i].d_func = unconfuse;   break;
+            case 17: d_list[i].d_func = suffocate;   break;
+            case 18: d_list[i].d_func = undisguise;  break;
+            case 19: d_list[i].d_func = shero;       break;
+            case 20: d_list[i].d_func = hear;        break;
+            case 21: d_list[i].d_func = unhear;      break;
+            case 22: d_list[i].d_func = sight;       break;
+            case 23: d_list[i].d_func = scent;       break;
+            case 24: d_list[i].d_func = nohaste;     break;
+            case 25: d_list[i].d_func = unclrhead;   break;
+            case 26: d_list[i].d_func = unsee;       break;
+            case 27: d_list[i].d_func = unphase;     break;
 			case  0:
             case -1:
             default: d_list[i].d_func = NULL;
@@ -1426,32 +1405,39 @@ rs_read_daemons(FILE *inf, struct delayed_action *d_list, int count)
 
         rs_read_int(inf, &value);
 
-	if (value == 0)
-	    rs_read_int(inf, &value);
-	else if (value == 1)
-	{
-	    rs_read_int(inf, &value);
+		if (value == 0) 
+		{
+			rs_read_int(inf, &value);
+
+			if (value == 1)
+				d_list[i].d_arg = &player;
+			else
+				d_list[i].d_arg = NULL;
+		}
+		else if (value == 1)
+		{
+			rs_read_int(inf, &value);
             d_list[i].d_arg = get_list_item(player.t_pack, value);
-	}
-	else if (value == 2)
-	{
-	    rs_read_int(inf, &value);
+		}
+		else if (value == 2)
+		{
+			rs_read_int(inf, &value);
             d_list[i].d_arg = get_list_item(lvl_obj, value);
-	}
-	else
-	{
-	    rs_read_int(inf, &value);
-	    d_list[i].d_arg = NULL;
+		}
+		else
+		{
+			rs_read_int(inf, &value);
+			d_list[i].d_arg = NULL;
         }
 
         rs_read_int(inf, &d_list[i].d_time);
 
-	if (d_list[i].d_func == NULL) 
-	{
-	    d_list[i].d_time = 0;
-	    d_list[i].d_arg = 0;
-	    d_list[i].d_type = 0;
-	}
+		if (d_list[i].d_func == NULL) 
+		{
+			d_list[i].d_time = 0;
+			d_list[i].d_arg = 0;
+			d_list[i].d_type = 0;
+		}
     }
     
     return(READSTAT);
@@ -1564,7 +1550,7 @@ rs_write_traps(FILE *savef, struct trap *trap,int count)
     
     for(n=0; n<count; n++)
     {
-        rs_write_int(savef, trap[n].tr_type);
+        rs_write_char(savef, trap[n].tr_type);
         rs_write_char(savef, trap[n].tr_show);
         rs_write_coord(savef, trap[n].tr_pos);
         rs_write_uint(savef, trap[n].tr_flags);
@@ -1747,6 +1733,7 @@ rs_read_object(FILE *inf, struct object *o)
     rs_read_int(inf, &o->o_group);
     rs_read_int(inf, &o->o_weight);
     rs_read(inf, o->o_mark, MARKLEN);
+	rs_read_artifact(inf, &o->art_stats);
     
     return(READSTAT);
 }
@@ -1761,7 +1748,10 @@ rs_write_object_list(FILE *savef, struct linked_list *l)
     rs_write_int(savef, list_size(l));
 
     for( ;l != NULL; l = l->l_next)
+	{
+		rs_write_char(savef, l->l_letter);
         rs_write_object(savef, OBJPTR(l));
+	}
     
     return(WRITESTAT);
 }
@@ -1782,11 +1772,12 @@ rs_read_object_list(FILE *inf, struct linked_list **list)
     {
         l = new_item(sizeof(struct object));
 
-	l->l_prev = previous;
+		l->l_prev = previous;
 
         if (previous != NULL)
             previous->l_next = l;
-
+		
+		rs_read_char(inf, &l->l_letter);
         rs_read_object(inf,OBJPTR(l));
 
         if (previous == NULL)
@@ -1894,16 +1885,13 @@ rs_write_thing(FILE *savef, struct thing *t)
     rs_write_boolean(savef, t->t_turn);
     rs_write_boolean(savef, t->t_wasshot);
     rs_write_char(savef, t->t_type);
-    rs_write_int(savef, t->t_disguise);
-    rs_write_int(savef, t->t_oldch);
-
-    rs_write_int(savef, t->t_ctype);
-    rs_write_int(savef, t->t_index);
+    rs_write_char(savef, t->t_disguise);
+    rs_write_char(savef, t->t_oldch);
+    rs_write_short(savef, t->t_ctype);
+    rs_write_short(savef, t->t_index);
     rs_write_short(savef, t->t_no_move);
     rs_write_short(savef, t->t_quiet);
-
     rs_write_short(savef, t->t_doorgoal);
- 
     rs_write_coord(savef, t->t_pos);
     rs_write_coord(savef, t->t_oldpos);
 
@@ -2343,14 +2331,14 @@ rs_restore_file(FILE *inf)
     rs_read_int(inf, &between);
 
 	rs_read_int(inf, &inbag);
-	rs_read_string(inf, bag_letters, 26);
+	rs_read_string(inf, bag_letters, 27);
 	rs_read_int(inf, &i);
 	bag_index = bag_letters + i;
 	rs_read_int(inf, &has_artifact);
 	rs_read_int(inf, &luck);
 	rs_read_int(inf, &msg_index);
 	rs_read_chars(inf,(char *)msgbuf,10*2*BUFSIZ);
-	rs_read_string(inf, pack_letters, 26);
+	rs_read_string(inf, pack_letters, 27);
 	rs_read_int(inf, &i);
 	pack_index = pack_letters + i;
 	rs_read_int(inf, &picked_artifact);
