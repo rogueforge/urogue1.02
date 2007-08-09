@@ -154,7 +154,7 @@
 #ifndef	CTRL
 #define CTRL(ch) (ch & 037)
 #endif
-#define ALLOC(x) malloc((unsigned int) x)
+#define ALLOC(x) calloc((unsigned int) x,1)
 #define FREE(x) free((char *) x)
 #define	EQSTR(a, b, c)	(strncmp(a, b, c) == 0)
 #define GOLDCALC (rnd(50 + 10 * level) + 2)
