@@ -1093,6 +1093,7 @@ void endit(void);
 void checkout(void);
 void chmsg(char *fmt, ...);
 void loadav(double *avg);
+void tstp(int sig);
 
 void do_maze(void); /* maze.c */
 bool maze_view(int y, int x);

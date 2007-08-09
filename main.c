@@ -336,8 +336,14 @@ roll(int number, int sides)
 
 /*
  * handle stop and start signals
-tstp()
+ */
+
+#ifdef SIGTSTP
+void
+tstp(int sig)
 {
+    NOOP(sig);
+
     mvcur(0, COLS - 1, LINES - 1, 0);
     endwin();
     fflush(stdout);
@@ -350,7 +356,8 @@ tstp()
     touchwin(cw);
     draw(cw);
     flushinp();
-}  */
+} 
+#endif
 
 void
 setup(void)
