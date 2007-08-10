@@ -30,14 +30,11 @@
 #endif
 #include "rogue.h"
 
-extern char version[];
-
 int sigdie = -1;
 
 int
 save_game(void)
 {
-    register FILE *savef;
     register int c;
     char buf[LINELEN];
 
@@ -61,7 +58,7 @@ save_game(void)
 	}
     }
 
-    do
+    for(;;)
     {
 	msg("File name: ");
 	mpos = 0;
@@ -73,15 +70,12 @@ save_game(void)
 	}
 	strcpy(file_name, buf);
 gotfile:
-	if ((savef = fopen(file_name, "w")) == NULL)
-	    msg(strerror(errno));	/* fake perror() */
-    } while (savef == NULL);
+    if (save_file(file_name) != 0)
+		msg(strerror(errno));
+	else
+		break;
+	}
 
-    /*
-     * write out encrpyted file (after a stat)
-     * The fwrite is to force allocation of the buffer before the write
-     */
-    save_file(savef);
     return TRUE;
 }
 
@@ -92,8 +86,6 @@ gotfile:
 void
 auto_save(int sig)
 {
-    register FILE *savef;
-
     /*
      * Code added by Bruce Dautrich on 4/11/84 to
      * increase probability of saving game if two 
@@ -112,8 +104,7 @@ auto_save(int sig)
     }
 
 got1sig:
-    if (file_name[0] != '\0' && (savef = fopen(file_name, "w")) != NULL)
-	save_file(savef);
+	save_file(file_name);
     exit(1);
 }
 
@@ -121,28 +112,19 @@ got1sig:
  * write the saved game on the file
  */
 int
-save_file(FILE *savef)
+save_file(char *file_name)
 {
-	int ret;
     wmove(cw, LINES-1, 0);
     draw(cw);
-	encwrite(version,(int)strlen(version)+1,savef);
-    sprintf(prbuf,"%d x %d\n", LINES, COLS);
-    encwrite(prbuf,80,savef);
-    ret = rs_save_file(savef);
-    fclose(savef);
-    return(!ret);
+    return (rs_save_file(file_name));
 }
 
 /*This is only until all have used this rogue version 1.2 */
 int
 restore(char *file, char **envp)
 {
-    FILE *inf;
     extern char **environ;
-    char buf[LINELEN];
     struct stat sbuf2;
-	int oldcol, oldline;        /* Old number of columns and lines */
 
     makesure();
 
@@ -153,40 +135,12 @@ restore(char *file, char **envp)
 
     if (strcmp(file, "-r") == 0)
 	file = file_name;
-    if ((inf = fopen(file, "r")) == NULL)
-    {
-	perror(file);
-	return FALSE;
-    }
-
-    fflush(stdout);
-    encread(buf, (int) strlen(version) + 1, inf);
-    if (strcmp(buf, version) != 0)
-    {
-	printf("Save Game Version: %s\nReal Game Version: %s\n", buf, version);
-	printf("Sorry, saved game is out of date.\n");
-	return FALSE;
-    }
-
-	/*
-     * Get the lines and columns from the previous game
-     */
-
-    encread(buf, 80, inf);
-    sscanf(buf, "%d x %d\n", &oldline, &oldcol);
-    stat(file, &sbuf2);
-    fflush(stdout);
 
     /*
      * Set the new terminal and make sure we aren't going to a smaller screen.
      */
 
     initscr();
-
-    if (COLS < oldcol || LINES < oldline) {
-        printf("Cannot restart the game on a smaller screen.\n");
-        return FALSE;
-    }
 
     cw = newwin(LINES, COLS, 0, 0);
     mw = newwin(LINES, COLS, 0, 0);
@@ -202,19 +156,22 @@ restore(char *file, char **envp)
      * defeat multiple restarting from the same place
      */
     if (!wizard) {
+	stat(file, &sbuf2);
 	if (sbuf2.st_nlink != 1) {
 	    printf("Cannot restore from a linked file\n");
 	    return FALSE;
 	}
     }
 
-    if (rs_restore_file(inf) != 0)
+	endwin();
+
+    if (rs_restore_file(file) != 0)
     {
-        endwin();
         printf("\nCannot restore file\n");
         return(FALSE);
     }
 
+	wrefresh(cw);
     environ = envp;
     strcpy(file_name, file);
     setup();

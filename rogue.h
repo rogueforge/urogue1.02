@@ -1211,7 +1211,7 @@ void horiz(int cnt);
 
 int save_game(void); /* save.c */
 void auto_save(int sig);
-int save_file(FILE *savef);
+int save_file(char *file_name);
 size_t encwrite (void *start, size_t size, FILE *outf);
 size_t encread (void *start, size_t size, FILE *infd);
 int restore(char *file, char **envp);
@@ -1222,8 +1222,8 @@ void read_scroll(int which, bool blessed); /* scrolls.c */
 bool creat_mons(struct thing *person, short monster, bool report);
 int is_r_on(struct object *obj);
 
-int rs_save_file(FILE *savef); /* state.c */
-int rs_restore_file(FILE *inf);
+int rs_save_file(const char *file_name); /* state.c */
+int rs_restore_file(const char *file_name);
 
 void fix_stick(struct object *cur); /* sticks.c */
 char *charge_str(struct object *obj);
@@ -1403,3 +1403,4 @@ extern char *bag_end;
 extern char pack_letters[];
 extern char *pack_index;
 extern char *pack_end;
+extern char version[];

@@ -491,7 +491,6 @@ checkout(int sig)
 #endif
 	if (too_much() || !holiday()) {
 	    if (num_checks >= 3) {
-		register FILE *savef;
 
 		clear();
 		move(LINES-2, 0);
@@ -499,9 +498,7 @@ checkout(int sig)
 		draw(stdscr);
 		endwin();
 		printf("\n");	/* now do a save if possible */
-		if (file_name[0] != '\0' 
-			&& (savef = fopen(file_name, "w")) != NULL)
-		    save_file(savef);
+	    save_file(file_name);
 		exit(1);
 	    }
 	    checktime = CHECKTIME / (2 * (num_checks + 1));
