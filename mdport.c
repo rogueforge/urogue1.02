@@ -1468,6 +1468,9 @@ md_tstpresume(void (*tstp)(int sig))
 {
 #ifdef SIGTSTP
     signal(SIGTSTP, tstp);
+#else
+	if (tstp == NULL)
+		return;
 #endif
 }
 
