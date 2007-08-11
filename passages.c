@@ -32,9 +32,9 @@
      register int roomcount;
      static struct rdes
      {
- 	bool	conn[MAXROOMS];		/* possible to connect to room i? */
- 	bool	isconn[MAXROOMS];	/* connection been made to room i? */
- 	bool	ingraph;		/* this room in graph already? */
+ 	int	conn[MAXROOMS];		/* possible to connect to room i? */
+ 	int isconn[MAXROOMS];	/* connection been made to room i? */
+ 	int	ingraph;		/* this room in graph already? */
      } rdes[MAXROOMS] = {
  	{ { 0, 1, 0, 1, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 0 },
  	{ { 1, 0, 1, 0, 1, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 0 },

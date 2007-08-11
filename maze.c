@@ -40,7 +40,7 @@ do_maze(void)
   reg struct linked_list *item;
   reg struct object *obj;
   reg struct thing *mp;
-  bool treas;
+  int treas;
   coord tp;
   
   for (rp = rooms; rp < &rooms[MAXROOMS]; rp++) {

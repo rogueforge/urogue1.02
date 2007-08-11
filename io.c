@@ -213,7 +213,7 @@ status(int display)
     static int maxs_intel, maxs_dext, maxs_wisdom, maxs_const, maxs_charisma;
     static long s_exp = 0;
     static int s_carry, s_pack;
-    bool first_line=FALSE;
+    int first_line=FALSE;
 
     /* Use a mini status version if we have a small window */
     if (COLS < 80) {

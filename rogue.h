@@ -819,9 +819,9 @@ struct mstats {
  * Structure for monsters and player
  */
 struct thing {
-    bool t_turn;			/* If slowed, is it a turn to move */
-    bool t_wasshot;			/* Was character shot last round? */
-    char t_type;			/* What it is */
+    int  t_turn;			/* If slowed, is it a turn to move */
+    int  t_wasshot;			/* Was character shot last round? */
+    char  t_type;			/* What it is */
     int t_disguise;			/* What mimic looks like */
     char t_oldch;			/* Character that was where it was */
     int t_ctype;			/* Character type */
@@ -845,8 +845,8 @@ struct thing {
 struct monster {
     char *m_name;			/* What to call the monster */
     short m_carry;			/* Probability of carrying something */
-    bool m_normal;			/* Does monster exist? */
-    bool m_wander;			/* Does monster wander? */
+    int m_normal;			/* Does monster exist? */
+    int m_wander;			/* Does monster wander? */
     char m_appear;			/* What does monster look like? */
     char *m_intel;			/* Intelligence range */
     long m_flags[10];			/* Things about the monster */
@@ -914,7 +914,7 @@ struct spells {
     short s_which;		/* which scroll or potion */
     short s_cost;		/* cost of casting spell */
     short s_type;		/* scroll or potion */
-    bool  s_blessed;		/* is the spell blessed? */
+    int  s_blessed;		/* is the spell blessed? */
 };
 
 struct  real_pass {
@@ -1357,29 +1357,29 @@ extern WINDOW *cw;			/* Window that the player sees */
 extern WINDOW *hw;			/* Used for the help command */
 extern WINDOW *mw;			/* Used to store mosnters */
 extern WINDOW *msgw;
-extern bool pool_teleport;		/* just teleported from a pool */
-extern bool inwhgt;			/* true if from wghtchk() */
-extern bool running;			/* True if player is running */
-extern bool fighting;			/* True if player is fighting */
-extern bool playing;			/* True until he quits */
-extern bool wizard;			/* True if allows wizard commands */
-extern bool after;			/* True if we want after daemons */
-extern bool notify;			/* True if player wants to know */
-extern bool fight_flush;		/* True if toilet input */
-extern bool terse;			/* True if we should be short */
-extern bool door_stop;			/* Stop running when we pass a door */
-extern bool jump;			/* Show running as series of jumps */
-extern bool slow_invent;		/* Inventory one line at a time */
-extern bool firstmove;			/* First move after setting door_stop */
-extern bool waswizard;			/* Was a wizard sometime */
-extern bool canwizard;			/* Will be permitted to do this */
-extern bool askme;			/* Ask about unidentified things */
-extern bool moving;			/* move using 'm' command */
-extern bool s_know[];			/* Does he know what a scroll does */
-extern bool p_know[];			/* Does he know what a potion does */
-extern bool r_know[];			/* Does he know what a ring does */
-extern bool ws_know[];			/* Does he know what a stick does */
-extern bool in_shell;			/* True if executing a shell */
+extern int pool_teleport;		/* just teleported from a pool */
+extern int inwhgt;			/* true if from wghtchk() */
+extern int running;			/* True if player is running */
+extern int fighting;			/* True if player is fighting */
+extern int playing;			/* True until he quits */
+extern int wizard;			/* True if allows wizard commands */
+extern int after;			/* True if we want after daemons */
+extern int notify;			/* True if player wants to know */
+extern int fight_flush;		/* True if toilet input */
+extern int terse;			/* True if we should be short */
+extern int door_stop;			/* Stop running when we pass a door */
+extern int jump;			/* Show running as series of jumps */
+extern int slow_invent;		/* Inventory one line at a time */
+extern int firstmove;			/* First move after setting door_stop */
+extern int waswizard;			/* Was a wizard sometime */
+extern int canwizard;			/* Will be permitted to do this */
+extern int askme;			/* Ask about unidentified things */
+extern int moving;			/* move using 'm' command */
+extern int  s_know[];			/* Does he know what a scroll does */
+extern int  p_know[];			/* Does he know what a potion does */
+extern int  r_know[];			/* Does he know what a ring does */
+extern int  ws_know[];			/* Does he know what a stick does */
+extern int in_shell;			/* True if executing a shell */
 extern coord oldpos;			/* Position before last look() call */
 extern coord delta;			/* Change indicated to get_dir() */
 extern char *spacemsg;

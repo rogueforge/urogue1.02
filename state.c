@@ -459,24 +459,6 @@ rs_read_uint(EFILE *efp, unsigned int *i)
 }
 
 void 
-rs_write_boolean(EFILE *efp, bool c)
-{
-    unsigned char buf = (c == 0) ? 0 : 1;
-    
-    efwrite(&buf, 1, 1, efp);
-}
-
-void
-rs_read_boolean(EFILE *efp, bool *i)
-{
-    unsigned char buf = 0;
-    
-    efread(&buf, 1, 1, efp);
-
-	*i = (buf != 0); 
-}
-
-void 
 rs_write_chars(EFILE *efp, char *c, int nitems) 
 { 
 	efwriten(&nitems, 4, efp);
@@ -854,7 +836,7 @@ rs_write_scrolls(EFILE *efp)
     for(i = 0; i < MAXSCROLLS; i++)
     {
         rs_write_string(efp, s_names[i]);
-		rs_write_boolean(efp,s_know[i]);
+		rs_write_int(efp,s_know[i]);
         rs_write_string(efp,s_guess[i]);
     }
 }
@@ -867,7 +849,7 @@ rs_read_scrolls(EFILE *efp)
     for(i = 0; i < MAXSCROLLS; i++)
     {
         rs_read_new_string(efp,&s_names[i]);
-        rs_read_boolean(efp,&s_know[i]);
+        rs_read_int(efp,&s_know[i]);
         rs_read_new_string(efp,&s_guess[i]);
     }
 }
@@ -880,7 +862,7 @@ rs_write_potions(EFILE *efp)
     for(i = 0; i < MAXPOTIONS; i++)
     {
 		rs_write_string_index(efp,rainbow,NCOLORS,p_colors[i]);
-        rs_write_boolean(efp,p_know[i]);
+        rs_write_int(efp,p_know[i]);
         rs_write_string(efp,p_guess[i]);
     }
 }
@@ -893,7 +875,7 @@ rs_read_potions(EFILE *efp)
     for(i = 0; i < MAXPOTIONS; i++)
     {
         rs_read_string_index(efp,rainbow,NCOLORS,&p_colors[i]);
-		rs_read_boolean(efp,&p_know[i]);
+		rs_read_int(efp,&p_know[i]);
         rs_read_new_string(efp,&p_guess[i]);
     }
 }
@@ -906,7 +888,7 @@ rs_write_rings(EFILE *efp)
     for(i = 0; i < MAXRINGS; i++)
     {
 		rs_write_string_index(efp,stones,NSTONES,r_stones[i]);
-        rs_write_boolean(efp,r_know[i]);
+        rs_write_int(efp,r_know[i]);
         rs_write_string(efp,r_guess[i]);
     }
 }
@@ -919,7 +901,7 @@ rs_read_rings(EFILE *efp)
     for(i = 0; i < MAXRINGS; i++)
     {
         rs_read_string_index(efp,stones,NSTONES,&r_stones[i]);
-		rs_read_boolean(efp,&r_know[i]);
+		rs_read_int(efp,&r_know[i]);
         rs_read_new_string(efp,&r_guess[i]);
     }
 }
@@ -944,7 +926,7 @@ rs_write_sticks(EFILE *efp)
 			rs_write_string_index(efp,metal,NMETAL,ws_made[i]);
         }
 
-		rs_write_boolean(efp, ws_know[i]);
+		rs_write_int(efp, ws_know[i]);
         rs_write_string(efp, ws_guess[i]);
     }
 }
@@ -979,7 +961,7 @@ rs_read_sticks(EFILE *efp)
 			ws_type[i] = "wand";
         }
 
-		rs_read_boolean(efp, &ws_know[i]);
+		rs_read_int(efp, &ws_know[i]);
         rs_read_new_string(efp, &ws_guess[i]);
     }
 }
@@ -1330,8 +1312,8 @@ rs_write_monsters(EFILE *efp, struct monster *m, int count)
 
     for(n=0;n<count;n++)
     {
-        rs_write_boolean(efp, m[n].m_normal);
-        rs_write_boolean(efp, m[n].m_wander);
+        rs_write_int(efp, m[n].m_normal);
+        rs_write_int(efp, m[n].m_wander);
         rs_write_short(efp, m[n].m_numsum);
     }
 }
@@ -1350,8 +1332,8 @@ rs_read_monsters(EFILE *efp, struct monster *m, int count)
 
     for(n = 0; n < count; n++)
     {
-        rs_read_boolean(efp, &m[n].m_normal);
-        rs_read_boolean(efp, &m[n].m_wander);
+        rs_read_int(efp, &m[n].m_normal);
+        rs_read_int(efp, &m[n].m_wander);
 		rs_read_short(efp, &m[n].m_numsum);
     }
 }
@@ -1567,8 +1549,8 @@ rs_write_thing(EFILE *efp, struct thing *t)
     }
     
     rs_write_int(efp, 1);
-    rs_write_boolean(efp, t->t_turn);
-    rs_write_boolean(efp, t->t_wasshot);
+    rs_write_int(efp, t->t_turn);
+    rs_write_int(efp, t->t_wasshot);
     rs_write_char(efp, t->t_type);
     rs_write_int(efp, t->t_disguise);
     rs_write_char(efp, t->t_oldch);
@@ -1656,8 +1638,8 @@ rs_read_thing(EFILE *efp, struct thing *t)
 	if (index == 0)
         return;
 
-    rs_read_boolean(efp, &t->t_turn);
-    rs_read_boolean(efp, &t->t_wasshot);
+    rs_read_int(efp, &t->t_turn);
+    rs_read_int(efp, &t->t_wasshot);
     rs_read_char(efp, &t->t_type);
     rs_read_int(efp, &t->t_disguise);
     rs_read_char(efp, &t->t_oldch);
@@ -1889,14 +1871,14 @@ rs_save_file(const char *file_name)
     rs_write_window(efp, cw);
     rs_write_window(efp, mw);
     rs_write_window(efp, stdscr);
-    rs_write_boolean(efp, pool_teleport);
-    rs_write_boolean(efp, waswizard);
-    rs_write_boolean(efp, wizard);
-    rs_write_boolean(efp, fight_flush);
-    rs_write_boolean(efp, terse);
-    rs_write_boolean(efp, jump);
-    rs_write_boolean(efp, slow_invent);
-    rs_write_boolean(efp, askme);
+    rs_write_int(efp, pool_teleport);
+    rs_write_int(efp, waswizard);
+    rs_write_int(efp, wizard);
+    rs_write_int(efp, fight_flush);
+    rs_write_int(efp, terse);
+    rs_write_int(efp, jump);
+    rs_write_int(efp, slow_invent);
+    rs_write_int(efp, askme);
     rs_write_coord(efp, delta);
     rs_write_levtype(efp, levtype);
     rs_write_monsters(efp, monsters, NUMMONST+1);
@@ -1983,14 +1965,14 @@ rs_restore_file(const char *file_name)
     rs_read_window(efp, cw);
     rs_read_window(efp, mw);
     rs_read_window(efp, stdscr);
-    rs_read_boolean(efp, &pool_teleport);
-    rs_read_boolean(efp, &waswizard);
-    rs_read_boolean(efp, &wizard);
-    rs_read_boolean(efp, &fight_flush);
-    rs_read_boolean(efp, &terse);
-    rs_read_boolean(efp, &jump);
-    rs_read_boolean(efp, &slow_invent);
-    rs_read_boolean(efp, &askme);
+    rs_read_int(efp, &pool_teleport);
+    rs_read_int(efp, &waswizard);
+    rs_read_int(efp, &wizard);
+    rs_read_int(efp, &fight_flush);
+    rs_read_int(efp, &terse);
+    rs_read_int(efp, &jump);
+    rs_read_int(efp, &slow_invent);
+    rs_read_int(efp, &askme);
     rs_read_coord(efp, &delta);
     rs_read_levtype(efp, &levtype);
     rs_read_monsters(efp, monsters, NUMMONST+1);

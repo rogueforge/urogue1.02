@@ -285,7 +285,7 @@ int
 attack(struct thing *mp, struct object *weapon, int thrown)
 {
     register char *mname;
-    register bool did_hit = FALSE;
+    register int did_hit = FALSE;
 
     /* If the monster is in a wall, it cannot attack */
     if (on(*mp, ISINWALL)) 
@@ -868,7 +868,7 @@ roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, int hur
     register struct stats *att, *def;
     register char *cp, *pcp;
     register int ndice, nsides, nplus, def_arm;
-    register bool did_hit = FALSE;
+    register int did_hit = FALSE;
     register int prop_hplus, prop_dplus;
 
     /* Get statistics */

@@ -509,7 +509,7 @@ int
 get_dir(void)
 {
     register char *prompt;
-    register bool gotit;
+    register int gotit;
 
     if (terse) {
 	prompt = "Direction? ";
@@ -559,7 +559,7 @@ int
 maze_view(int y, int x)
 {
     register int start, goal, delta, ycheck = 0, xcheck = 0, absy, absx;
-    register bool row;
+    register int row;
 
     /* Get the absolute value of y and x differences */
     absy = hero.y - y;

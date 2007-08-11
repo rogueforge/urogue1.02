@@ -496,7 +496,7 @@ do_zap(int gotdir, int which, int blessed)
 	when WS_INVIS: {
 	    if (cursed) {
 		register int x1, y1, x2, y2;
-		bool zapped = FALSE;
+		int zapped = FALSE;
 		if ((rp = roomin(&hero)) == NULL) {
 		    x1 = max(hero.x - 1, 0);
 		    y1 = max(hero.y - 1, 0);
@@ -632,11 +632,11 @@ int
 shoot_bolt(struct thing *shooter, coord start, coord dir, int get_points, int reason, char *name, int damage)
 {
     register char dirch, ch;
-    register bool used, change;
+    register int used, change;
     register short y, x;
     coord pos;
     coord spotpos[BOLT_LENGTH];
-    bool ret_val = FALSE;	/* True if monster gets killed */
+    int ret_val = FALSE;	/* True if monster gets killed */
 
     switch (dir.y + dir.x) {
 	when 0: dirch = '/';

@@ -92,29 +92,29 @@ WINDOW *cw;				/* Window that the player sees */
 WINDOW *hw;				/* Used for the help command */
 WINDOW *mw;				/* Used to store mosnters */
 WINDOW *msgw;           /* Used for displaying messages */
-bool pool_teleport = FALSE;		/* just teleported from a pool */
-bool inwhgt = FALSE;			/* true if from wghtchk() */
-bool after;				/* True if we want after daemons */
-bool waswizard;				/* Was a wizard sometime */
-bool canwizard;				/* Will be permitted to do this */
-bool s_know[MAXSCROLLS];		/* Does he know what a scroll does */
-bool p_know[MAXPOTIONS];		/* Does he know what a potion does */
-bool r_know[MAXRINGS];			/* Does he know what a ring does */
-bool ws_know[MAXSTICKS];		/* Does he know what a stick does */
-bool playing = TRUE; 
-bool running = FALSE; 
-bool fighting = FALSE; 
-bool wizard = FALSE;
-bool notify = TRUE; 
-bool fight_flush = FALSE; 
-bool terse = FALSE; 
-bool door_stop = FALSE;
-bool jump = FALSE; 
-bool slow_invent = FALSE; 
-bool firstmove = FALSE; 
-bool askme = FALSE;
-bool moving = FALSE;
-bool in_shell = FALSE; 
+int pool_teleport = FALSE;		/* just teleported from a pool */
+int inwhgt = FALSE;			/* true if from wghtchk() */
+int after;				/* True if we want after daemons */
+int waswizard;				/* Was a wizard sometime */
+int canwizard;				/* Will be permitted to do this */
+int s_know[MAXSCROLLS];		/* Does he know what a scroll does */
+int p_know[MAXPOTIONS];		/* Does he know what a potion does */
+int r_know[MAXRINGS];			/* Does he know what a ring does */
+int ws_know[MAXSTICKS];		/* Does he know what a stick does */
+int playing = TRUE; 
+int running = FALSE; 
+int fighting = FALSE; 
+int wizard = FALSE;
+int notify = TRUE; 
+int fight_flush = FALSE; 
+int terse = FALSE; 
+int door_stop = FALSE;
+int jump = FALSE; 
+int slow_invent = FALSE; 
+int firstmove = FALSE; 
+int askme = FALSE;
+int moving = FALSE;
+int in_shell = FALSE; 
 coord delta;				/* Change indicated to get_dir() */
 LEVTYPE levtype;			/* type of level i'm on */
 char *oversion = NULL;

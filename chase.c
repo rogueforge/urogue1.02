@@ -345,7 +345,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
     register struct linked_list *weapon;
     register coord *er = &tp->t_pos, *shoot_dir;
     register char ch, mch;
-    register bool next_player = FALSE;
+    register int next_player = FALSE;
     int deadflg;
 
 	if (mdead != NULL)
@@ -814,7 +814,7 @@ get_hurl(struct thing *tp)
 {
     static struct linked_list *arrow, *bolt, *rock, *silverarrow, *fbbolt;
     register struct linked_list *pitem;
-    bool bow=FALSE, crossbow=FALSE, sling=FALSE, footbow=FALSE;
+    int bow=FALSE, crossbow=FALSE, sling=FALSE, footbow=FALSE;
 
 	/* Don't point to anything to begin with */
     arrow = bolt = rock = silverarrow = fbbolt = NULL;	
@@ -868,7 +868,7 @@ can_blink(struct thing *tp)
 {
     register short y, x, index=9;
     coord tryp;	/* To hold the coordinates for use in diag_ok */
-    bool spots[9], found_one=FALSE;
+    int spots[9], found_one=FALSE;
 
     /* First, can the monster even blink?  And if so, there is only a 50%
      * chance that it will do so.  And it won't blink if it is running.

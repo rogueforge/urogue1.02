@@ -175,9 +175,9 @@
  int
  get_bool(void *vp, WINDOW *win)
  {
-	 bool *bp = (bool *) vp;
+	 int *bp = (int *) vp;
      register int oy, ox;
-     register bool op_bad;
+     register int op_bad;
  
      op_bad = TRUE;
      getyx(win, oy, ox);
@@ -304,7 +304,7 @@
  {
 	 int *abil = (int *) vp;
      register int oy, ox, ny, nx;
-     register bool op_bad;
+     register int op_bad;
  
      op_bad = TRUE;
      getyx(win, oy, ox);
@@ -366,7 +366,7 @@
  	    if (EQSTR(str, op->o_name, len))
  	    {
  		if (op->o_putfunc == put_bool)	/* if option is a boolean */
- 		    *(bool *)op->o_opt = TRUE;
+ 		    *(int *)op->o_opt = TRUE;
  		else				/* string option */
  		{
  		    register char *start;
@@ -419,7 +419,7 @@
  	    else if (op->o_putfunc == put_bool
  	      && EQSTR(str, "no", 2) && EQSTR(str + 2, op->o_name, len - 2))
  	    {
- 		*(bool *)op->o_opt = FALSE;
+ 		*(int *)op->o_opt = FALSE;
  		break;
  	    }
  

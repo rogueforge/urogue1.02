@@ -1506,7 +1506,7 @@ add_bag(struct linked_list **bag)
     register struct linked_list *ip, *lp = NULL;
     register struct object *obj, *op = NULL;
     struct linked_list *item;
-    bool exact;
+    int exact;
 
     if ((item = get_item("add", 0)) == NULL) 
 	return;

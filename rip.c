@@ -292,7 +292,7 @@ score(long amount, int flags, int monst)
 	    if (scp->sc_artifacts) {
 		char things[60];
 		int  i;
-		bool first = TRUE;
+		int first = TRUE;
 
 		things[0] = '\0';
 		for (i = 0; i <= MAXARTIFACT; i++) {

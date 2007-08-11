@@ -160,7 +160,7 @@
  {
      register int i, which_prayer;
 	 register int num_prayers;
-     register bool nohw = FALSE;
+     register int nohw = FALSE;
  
      if (player.t_ctype != C_CLERIC && pstats.s_wisdom < 17) {
  	msg("You are not permitted to pray.");

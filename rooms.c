@@ -53,7 +53,7 @@ do_rooms(void)
      */
     for (i = 0, rp = rooms; i < MAXROOMS; rp++, i++)
     {
-	bool has_gold=FALSE;
+	int has_gold=FALSE;
 
 	/*
 	 * Find upper left corner of box that this room goes in

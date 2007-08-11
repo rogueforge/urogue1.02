@@ -179,7 +179,7 @@ puta_player(int arm, int wpt, int hpadd, int dmadd)
 	char	pbuf[LINELEN];
 	char	*class;
 	short    i;
-	bool	no_write;
+	int	no_write;
 
 	strcpy(char_file,home);
 	strcat(char_file,".rog_defs");

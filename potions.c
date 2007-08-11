@@ -253,7 +253,7 @@ quaff(int which, int blessed)
 	    if (lvl_obj != NULL) {
 		register struct linked_list *mobj;
 		register struct object *tp;
-		bool show;
+		int show;
 
 		show = FALSE;
 		wclear(hw);

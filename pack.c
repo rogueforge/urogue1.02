@@ -31,7 +31,7 @@
  {
      register struct linked_list *ip, *lp = NULL;
      register struct object *obj, *op = NULL;
-     register bool exact, from_floor;
+     register int exact, from_floor;
  
      if (item == NULL)
      {

@@ -237,7 +237,7 @@
      }
  
      if (cur_armor != NULL && cur_armor->o_which == MITHRIL) {
- 	register bool greed = FALSE;
+ 	register int greed = FALSE;
  	for (item = mlist; item != NULL; item = next(item)) {
  	    tp = (struct thing *) ldata(item);
  	    if (on(*tp, ISGREED)) {
@@ -285,7 +285,7 @@ rnd_room(void)
      register int i, rm, cnt;
      register struct linked_list *item;
      register struct object *cur;
-     bool got_unique = FALSE;
+     int got_unique = FALSE;
      int length, width, maxobjects;
      coord tp;
  

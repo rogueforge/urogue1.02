@@ -123,7 +123,7 @@ read_scroll(int which, int blessed)
 		 */
 		    register int x,y;
 		    register struct linked_list *mon;
-		    bool gotone=FALSE;
+		    int gotone=FALSE;
 
 		    for (x = hero.x-2; x <= hero.x+2; x++) {
 			for (y = hero.y-2; y <= hero.y+2; y++) {
@@ -161,7 +161,7 @@ read_scroll(int which, int blessed)
 		 */
 		    register int x,y;
 		    register struct linked_list *mon;
-		    bool gotone=FALSE;
+		    int gotone=FALSE;
 
 		    for (x = hero.x-2; x <= hero.x+2; x++) {
 			for (y = hero.y-2; y <= hero.y+2; y++) {
@@ -718,7 +718,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 		struct linked_list *item;
 		struct object *cur;
 		int fcount = 0;
-		bool same_room = FALSE;
+		int same_room = FALSE;
 		struct room *rp = roomin(&hero);
 
 		wclear(hw);
@@ -794,7 +794,7 @@ creat_mons(struct thing *person, int monster, int report)
 /* person = Where to create next to */
 {
     register int x, y;
-    register bool appear = 0;
+    register int appear = 0;
     struct thing play_copy;	/* A copy with no phasing */
     coord mp;
 

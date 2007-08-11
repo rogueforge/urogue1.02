@@ -99,7 +99,7 @@ create_obj(int which_item, int which_type, int cursed)
 
     thiswin = cw;
     if (which_item == 0) {
-	bool nogood = TRUE;
+	int nogood = TRUE;
 	thiswin = hw;
 	wclear(hw);
 	wprintw(hw,"Item\tKey\n\n");
@@ -447,8 +447,8 @@ teleport(void)
     register struct room *new_rp = NULL, *old_rp = roomin(&hero);
     register int rm = 0, which;
     coord c;
-    bool is_lit = FALSE;	/* For saving room light state */
-    bool rand_position = TRUE;
+    int is_lit = FALSE;	/* For saving room light state */
+    int rand_position = TRUE;
 
     c = hero;
     mvwaddch(cw, hero.y, hero.x, mvwinch(stdscr, hero.y, hero.x));

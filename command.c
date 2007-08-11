@@ -33,7 +33,7 @@ command(void)
     register int ch = 0;
     register int ntimes = 1;			/* Number of player moves */
     static int countch, newcount = FALSE;
-    bool an_after = FALSE;
+    int an_after = FALSE;
     static coord dta;
 
     if (on(player, ISHASTE)) 
@@ -265,7 +265,7 @@ command(void)
 		when CTRL('R') : after = FALSE; clearok(curscr, TRUE);
 				touchwin(cw); /* MMMMMMMMMM */
 		when CTRL('P') : {
-			    register bool decrement = FALSE;
+			    register int decrement = FALSE;
 
 			    after = FALSE; 
 			    if (mpos == 0)
@@ -811,7 +811,7 @@ identify(void)
 void
 d_level(void)
 {
-    bool no_phase=FALSE;
+    int no_phase=FALSE;
 
     if (winat(hero.y, hero.x) != STAIRS) {
 	if (off(player, CANINWALL)) {	/* Must use stairs if can't phase */
@@ -907,7 +907,7 @@ call(int mark)
     register struct object *obj;
     register struct linked_list *item;
     register char **guess = NULL, *elsewise = "";
-    register bool *know;
+    register int *know;
 
     if (mark) item = get_item("mark", MARKABLE);
     else item = get_item("call", CALLABLE);
@@ -944,7 +944,7 @@ call(int mark)
 		msg("You can't call that anything.");
 		return;
 	    }
-	    else know = (bool *) 0;
+	    else know = NULL;
     }
     if (know && know[obj->o_which] && !mark) {
 	msg("That has already been identified.");

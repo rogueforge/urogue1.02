@@ -254,7 +254,7 @@ do_move(int dy, int dx)
     if ((ch==PASSAGE || ch==WALL) && (hch=='-' || hch=='|' || hch==DOOR)) {
 	/* Leaving a room -- darken it */
 	register struct room *rp = roomin(&old_hero);
-	bool is_lit = FALSE;
+	int is_lit = FALSE;
 
 	if (!(rp->r_flags & ISDARK)) 
 		is_lit = TRUE;
@@ -419,7 +419,7 @@ int
 blue_light(int blessed, int cursed)
 {
     register struct room *rp;
-    bool ret_val=FALSE;	/* Whether or not affect is known */
+    int ret_val=FALSE;	/* Whether or not affect is known */
 
     rp = roomin(&hero);	/* What room is hero in? */
 
@@ -1106,7 +1106,7 @@ set_trap(struct thing *tp, int y, int x)
     register int is_player = (tp == &player);
     register int selection = rnd(7) + 1;
     register char ch = 0, och;
-    bool thief_bonus = 0;
+    int thief_bonus = 0;
 
     switch (och = CCHAR( mvinch(y, x) )) {
 	case WALL:
