@@ -574,7 +574,7 @@ quaff(int which, bool blessed)
 
  /* Lower a level of experience */
  void
- lower_level(short who)
+ lower_level(int who)
  {
     int fewer, nsides = 0;
 

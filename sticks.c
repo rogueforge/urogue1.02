@@ -629,7 +629,7 @@ charge_str(struct object *obj)
  */
 
 bool
-shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, short reason, char *name, int damage)
+shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, int reason, char *name, int damage)
 {
     register char dirch, ch;
     register bool used, change;

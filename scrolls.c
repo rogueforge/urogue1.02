@@ -790,7 +790,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
  */
 
 bool
-creat_mons(struct thing *person, short monster, bool report)
+creat_mons(struct thing *person, int monster, bool report)
 /* person = Where to create next to */
 {
     register int x, y;

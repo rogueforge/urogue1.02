@@ -1025,7 +1025,7 @@ int save(int which);
 int is_magic(struct object *obj);
 void raise_level(void);
 void check_level(void);
-int swing(short class, int at_lvl, int op_arm, int wplus);
+int swing(int class, int at_lvl, int op_arm, int wplus);
 void remove_monster(coord *mp, struct linked_list *item);
 struct object *wield_weap(struct object *weapon, struct thing *mp);
 void m_thunk(struct object *weap, char *mname);
@@ -1038,8 +1038,8 @@ void hit(char *er, char *ee);
 void miss(char *er, char *ee);
 int dext_plus(int dexterity);
 int dext_prot(int dexterity);
-int str_plus(short str);
-int add_dam(short str);
+int str_plus(int str);
+int add_dam(int str);
 void thunk(struct object *weap, char *mname);
 char *prname(char *who, bool upper);
 
@@ -1118,13 +1118,13 @@ void eat(void);
 char *vowelstr(char *str);
 void listenfor(void);
 
-void new_monster(struct linked_list *item, short type, coord *cp, bool max_monster); /* monsters.c */
+void new_monster(struct linked_list *item, int type, coord *cp, bool max_monster); /* monsters.c */
 void check_residue(struct thing *tp);
 void genocide(void);
 int randmonster(bool wander, bool no_unique);
 void wanderer(void);
 struct linked_list *wake_monster(int y, int x);
-short id_monst(char monster);
+int id_monst(char monster);
 void sell(struct thing *tp);
 
 void light(coord *cp); /* move.c */
@@ -1185,7 +1185,7 @@ void add_wisdom(bool cursed);
 void add_dexterity(bool cursed);
 void add_const(bool cursed);
 void add_strength(bool cursed);
-void lower_level(short who);
+void lower_level(int who);
 void res_dexterity(void);
 void res_wisdom(void);
 void res_intelligence(void);
@@ -1196,12 +1196,12 @@ int ring_eat(int hand);
 char *ring_num(struct object *obj);
 void ring_off(void);
 
-void death(short monst); /* rip.c */
+void death(int monst); /* rip.c */
 void byebye(int sig);
-void score(long amount, int flags, short monst);
+void score(long amount, int flags, int monst);
 void showpack(char *howso);
 void total_winner(void);
-char *killname(short monst);
+char *killname(int monst);
 
 void rnd_pos(struct room *rp, coord *cp); /* rooms.c */
 void draw_room(struct room *rp);
@@ -1219,7 +1219,7 @@ int putword (int word, FILE *file);
 int getword (FILE *fd);
 
 void read_scroll(int which, bool blessed); /* scrolls.c */
-bool creat_mons(struct thing *person, short monster, bool report);
+bool creat_mons(struct thing *person, int monster, bool report);
 int is_r_on(struct object *obj);
 
 int rs_save_file(const char *file_name); /* state.c */
@@ -1229,7 +1229,7 @@ void fix_stick(struct object *cur); /* sticks.c */
 char *charge_str(struct object *obj);
 void do_zap(bool gotdir, int which, bool blessed);
 void drain(int ymin, int ymax, int xmin, int xmax);
-bool shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, short reason, char *name, int damage);
+bool shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, int reason, char *name, int damage);
 
 int dropcheck(struct object *op); /* things.c */
 int drop(struct linked_list *item);

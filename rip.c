@@ -48,7 +48,7 @@ static char *rip[15] = {
  *	Do something really fun when he dies
  */
 void
-death(short monst)
+death(int monst)
 {
     register char **dp = rip, *killer; 	/**replace w rip**/
     register struct tm *lt;
@@ -140,7 +140,7 @@ death(short monst)
 
 /* VARARGS2 */
 void
-score(long amount, int flags, short monst)
+score(long amount, int flags, int monst)
 {
     static struct sc_ent {
 	int sc_score;
@@ -271,7 +271,7 @@ score(long amount, int flags, short monst)
 		scp->sc_level = max_level;
 	    else
 		scp->sc_level = level;
-	    scp->sc_monster = monst;
+	    scp->sc_monster = (short) monst;
 	    scp->sc_artifacts = (short) picked_artifact;
 	}
     }
@@ -424,7 +424,7 @@ total_winner(void)
 }
 
 char *
-killname(short monst)
+killname(int monst)
 {
     static char mons_name[80];
 

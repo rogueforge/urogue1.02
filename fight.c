@@ -804,7 +804,7 @@ attack(struct thing *mp, struct object *weapon, bool thrown)
  *	returns true if the swing hits
  */
 int
-swing(short class, int at_lvl, int op_arm, int wplus)
+swing(int class, int at_lvl, int op_arm, int wplus)
 {
     register int res = rnd(20)+1;
     register int need;
@@ -1117,7 +1117,7 @@ dext_prot(int dexterity)
  *	compute bonus/penalties for strength on the "to hit" roll
  */
 int
-str_plus(short str)
+str_plus(int str)
 {
     return((str-10)/3);
 }
@@ -1127,7 +1127,7 @@ str_plus(short str)
  *	compute additional damage done for exceptionally high or low strength
  */
 int
-add_dam(short str)
+add_dam(int str)
 {
     return((str-9)/2);
 }

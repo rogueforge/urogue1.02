@@ -69,7 +69,7 @@ randmonster(bool wander, bool no_unique)
  *	Pick a new monster and add it to the list
  */
 void
-new_monster(struct linked_list *item, short type, coord *cp, bool max_monster)
+new_monster(struct linked_list *item, int type, coord *cp, bool max_monster)
 {
     register struct thing *tp;
     register struct monster *mp;
@@ -80,7 +80,7 @@ new_monster(struct linked_list *item, short type, coord *cp, bool max_monster)
     attach(mlist, item);
     tp = THINGPTR(item);
 	tp->t_dest = NULL;
-    tp->t_index = type;
+    tp->t_index = (short) type;
     tp->t_wasshot = FALSE;
     tp->t_type = monsters[type].m_appear;
     tp->t_ctype = C_MONSTER;
@@ -558,7 +558,7 @@ get_monst:
  * id_monst returns the index of the monster given its letter
  */
 
-short
+int
 id_monst(char monster)
 {
     register short result;
