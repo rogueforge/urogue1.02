@@ -40,7 +40,7 @@ main(int argc, char *argv[], char **envp)
     register struct linked_list *item;
     register struct object *obj;
     int lowtime, wpt = 0, i, j, hpadd, dmadd;
-    bool alldone, predef;
+    int alldone, predef;
     time_t now;
  
     md_init();
@@ -193,7 +193,7 @@ main(int argc, char *argv[], char **envp)
     keypad(cw,1);
     keypad(msgw,1);
 
-    predef = (bool) geta_player();
+    predef = geta_player();
     waswizard = wizard;
 re_roll:
     if(!predef)

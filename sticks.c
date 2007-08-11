@@ -64,7 +64,7 @@ do_zap(int gotdir, int which, int blessed)
     register struct room *rp;
     register struct thing *tp;
     register int y, x;
-    bool cursed, is_stick;
+    int cursed, is_stick;
 
     cursed = FALSE;
     is_stick = FALSE;
@@ -94,8 +94,8 @@ do_zap(int gotdir, int which, int blessed)
 		delta.x = rnd(3) - 1;
 	    } while (delta.y == 0 && delta.x == 0);
 
-	cursed = (bool)(obj->o_flags & ISCURSED) != 0;
-	blessed = (bool)(obj->o_flags & ISBLESSED) != 0;
+	cursed = (obj->o_flags & ISCURSED) != 0;
+	blessed = (obj->o_flags & ISBLESSED) != 0;
 	is_stick = TRUE;
     }
     switch (which)
@@ -599,7 +599,7 @@ drain(int ymin, int ymax, int xmin, int xmax)
 		    aggravate();
 		}
 		if ((ick->t_stats.s_hpt -= count) < 1)
-		    killed(item, (bool)(cansee(i, j) && !on(*ick, ISINVIS)), TRUE);
+		    killed(item, (cansee(i, j) && !on(*ick, ISINVIS)), TRUE);
 	    }
 }
 

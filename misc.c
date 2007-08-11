@@ -71,7 +71,7 @@ look(int wakeup)
     register int ch;
 	register int och;
     register int oldx, oldy;
-    register bool inpass, horiz, vert, do_light = FALSE, do_blank = FALSE;
+    register int inpass, horiz, vert, do_light = FALSE, do_blank = FALSE;
     register int passcount = 0;
     register struct room *rp;
     register int ey, ex;
@@ -104,14 +104,14 @@ look(int wakeup)
 		do_light = TRUE;	/* Just came to a turn */
 	}
 
-    inpass = (bool)((rp = roomin(&hero)) == NULL); /* Are we in a passage? */
+    inpass = ((rp = roomin(&hero)) == NULL); /* Are we in a passage? */
 
     /* Are we coming out of a wall into a corridor in a maze? */
     och = show(player.t_oldpos.y, player.t_oldpos.x);
     ch = show(hero.y, hero.x);
   if (levtype == MAZELEV && (och == '|' || och == '-' || och == SECRETDOOR) &&
 	(ch != '|' && ch != '-' && ch != SECRETDOOR))
-	do_light = (bool)off(player, ISBLIND); /* Light it up if not blind */
+	do_light = off(player, ISBLIND); /* Light it up if not blind */
 
     /* Look around the player */
     ey = hero.y + 1;

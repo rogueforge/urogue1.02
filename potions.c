@@ -27,7 +27,7 @@ quaff(int which, int blessed)
     register struct object *obj;
     register struct linked_list *item = NULL, *titem;
     register struct thing *th;
-    bool cursed, is_potion;
+    int cursed, is_potion;
     char buf[LINELEN];
 
     cursed = FALSE;
@@ -55,8 +55,8 @@ quaff(int which, int blessed)
 	/*
 	 * Calculate the effect it has on the poor guy.
 	 */
-	cursed = (bool)(obj->o_flags & ISCURSED) != 0;
-	blessed = (bool)(obj->o_flags & ISBLESSED) != 0;
+	cursed = (obj->o_flags & ISCURSED) != 0;
+	blessed = (obj->o_flags & ISBLESSED) != 0;
 
 	which = obj->o_which;
     }

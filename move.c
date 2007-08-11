@@ -512,8 +512,8 @@ be_trapped(struct thing *th, coord *tc)
 {
     register struct trap *tp;
     register char ch, *mname = NULL;
-    register bool is_player = (bool)(th == &player),
-	          can_see = (bool) cansee(tc->y, tc->x);
+    register int is_player = (th == &player),
+	          can_see = cansee(tc->y, tc->x);
     register struct linked_list *mitem = NULL;
     tp = trap_at(tc->y, tc->x);
     ch = tp->tr_type;
@@ -1103,7 +1103,7 @@ trap_at(int y, int x)
 void
 set_trap(struct thing *tp, int y, int x)
 {
-    register bool is_player = (bool)(tp == &player);
+    register int is_player = (tp == &player);
     register int selection = rnd(7) + 1;
     register char ch = 0, och;
     bool thief_bonus = 0;

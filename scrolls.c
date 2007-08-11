@@ -29,7 +29,7 @@ read_scroll(int which, int blessed)
     register struct linked_list *item = NULL, *nitem;
     register int i,j;
     register char ch, nch;
-    bool cursed, is_scroll;
+    int cursed, is_scroll;
     char buf[LINELEN];
 
     cursed = FALSE;
@@ -54,8 +54,8 @@ read_scroll(int which, int blessed)
 	/*
 	 * Calculate the effect it has on the poor guy.
 	 */
-	cursed = (bool)(obj->o_flags & ISCURSED) != 0;
-	blessed = (bool)(obj->o_flags & ISBLESSED) != 0;
+	cursed = (obj->o_flags & ISCURSED) != 0;
+	blessed = (obj->o_flags & ISBLESSED) != 0;
 
 	which = obj->o_which;
 	is_scroll = TRUE;

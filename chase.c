@@ -67,10 +67,10 @@ runners(void)
 			monsters[tp->t_index].m_name);
 	}
 	if (off(*tp, ISHELD) && on(*tp, ISRUN)) {
-	    register bool flee;
+	    register int flee;
 
 	    /* Should monster run away? */
-	    flee = (bool)(on(*tp, ISFLEE) ||
+	    flee = (on(*tp, ISFLEE) ||
 		((tp->t_dest == &hero) && on(player, ISINWALL) &&
 		 off(*tp, CANINWALL)));
 
@@ -102,7 +102,7 @@ do_chase(struct thing *th, int flee)
 			*new_room;	/* new room of monster */
     register int mindist = MAXINT, maxdist = MININT, dist = MININT, i,
 		 last_door = -1;	/* Door we just came from */
-    register bool stoprun = FALSE,	/* TRUE means we are there */
+    register int stoprun = FALSE,	/* TRUE means we are there */
 		  rundoor;		/* TRUE means run to a door */
 	int mdead = 0;
     register char sch;
@@ -131,8 +131,8 @@ do_chase(struct thing *th, int flee)
      * Note:  We don't bother with doors in mazes.
      */
     if (levtype != MAZELEV && rer != NULL && off(*th, CANINWALL)) {
-	if (flee) rundoor = (bool)(rer == ree);
-	else rundoor = (bool)(rer != ree);
+	if (flee) rundoor = (rer == ree);
+	else rundoor = (rer != ree);
     }
     else rundoor = FALSE;
 

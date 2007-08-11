@@ -91,7 +91,7 @@ char *metal[NMETAL] = {
 void
 init_player(void)
 {
-    bool special = (bool) rnd(10) ;
+    int special = rnd(10) ;
 
     pstats.s_lvl = 1 ;
     pstats.s_exp = 0L ;
