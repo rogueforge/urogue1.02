@@ -560,15 +560,16 @@ do_minor(struct object *tr)
 	}
 	when 89:
 		msg("You feel your %s get very hot.", 
-			inv_name(cur_weapon, TRUE));
+			(cur_weapon) ? inv_name(cur_weapon, TRUE) : "hands");
 	when 90:
 		msg("Your %s glows white for an instant.",
-			inv_name(cur_weapon, TRUE));
+			(cur_weapon) ? inv_name(cur_weapon, TRUE) : "hand");
 	when 91:
-		msg("Your %s gets very hot.", inv_name(cur_armor, TRUE));
+		msg("Your %s gets very hot.", 
+			(cur_armor) ? inv_name(cur_armor, TRUE) : "body");
 	when 92:
 		msg("Your %s suddenly feels very cold.",
-			inv_name(cur_weapon, TRUE));
+			(cur_weapon) ? inv_name(cur_weapon, TRUE) : "hand");
 	when 93:
 		msg("Your armor is covered by an oily film.");
 	when 94:

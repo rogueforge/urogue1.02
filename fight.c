@@ -112,8 +112,8 @@ fight(coord *mp, struct object *weap, bool thrown)
 	did_hit = FALSE;
 	mname = (on(player, ISBLIND)) ? "it" : monsters[tp->t_index].m_name;
 	if (!can_blink(tp) &&
-	    (off(*tp, MAGICHIT) || weap->o_hplus > 0 || weap->o_dplus > 0) &&
-	    (off(*tp, BMAGICHIT) || weap->o_hplus > 1 || weap->o_dplus > 1) &&
+	    (off(*tp, MAGICHIT) || (weap != NULL && (weap->o_hplus > 0 || weap->o_dplus > 0))) &&
+	    (off(*tp, BMAGICHIT) || (weap != NULL && (weap->o_hplus > 1 || weap->o_dplus > 1))) &&
 	    roll_em(&player, tp, weap, thrown, cur_weapon))
 	{
 	    did_hit = TRUE;
@@ -143,7 +143,7 @@ fight(coord *mp, struct object *weap, bool thrown)
 		
 	    /* flammable monsters die from burning weapons */
 	    if ( thrown && on(*tp, CANBBURN) && 
-			(weap->o_flags & CANBURN) &&
+			(weap != NULL && weap->o_flags & CANBURN) &&
 			!save_throw(VS_WAND, tp)) {
 		msg("The %s vanishes in a ball of flame.", 
 			monsters[tp->t_index].m_name);
@@ -151,7 +151,7 @@ fight(coord *mp, struct object *weap, bool thrown)
 	    }
 
 	    /* fireproof monsters laugh at you when burning weapon hits */
-	    if ( thrown && on(*tp, NOFIRE) && (weap->o_flags & CANBURN)) 
+	    if ( thrown && on(*tp, NOFIRE) && (weap != NULL && weap->o_flags & CANBURN)) 
 		msg("The %s laughs as the %s bounces.", 
 			monsters[tp->t_index].m_name,
 			weaps[weap->o_which].w_name);
@@ -1172,7 +1172,7 @@ thunk(struct object *weap, char *mname)
 {
     if (fighting)
 	return;
-    if (weap->o_type == WEAPON)
+    if (weap != NULL && weap->o_type == WEAPON)
 	msg("The %s hits %s.",weaps[weap->o_which].w_name,prname(mname, FALSE));
     else
 	msg("You hit %s.", prname(mname, FALSE));
@@ -1202,7 +1202,7 @@ bounce(struct object *weap, char *mname)
 {
     if (fighting)
 	return;
-    if (weap->o_type == WEAPON)
+    if (weap != NULL && weap->o_type == WEAPON)
 	msg("The %s misses %s.",weaps[weap->o_which].w_name,prname(mname,FALSE));
     else
 	msg("You missed %s.", prname(mname, FALSE));

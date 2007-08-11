@@ -33,10 +33,8 @@ inv_name(struct object *obj, bool drop)
 {
     register char *pb;
 
-	if (obj == NULL) {
-		abort();
+	if (obj == NULL)
 		return("[NULL Object]");
-	}
 
     switch(obj->o_type)
     {
