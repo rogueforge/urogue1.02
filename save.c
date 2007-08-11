@@ -167,8 +167,26 @@ restore(char *file, char **envp)
 
     if (rs_restore_file(file) != 0)
     {
-        printf("\nCannot restore file\n");
+		if (strcmp(oversion, version) != 0)
+		{
+			fprintf(stderr, "Save Game Version: %s\nReal Game Version: %s\n", oversion, version);
+			fprintf(stderr, "Sorry, saved game is out of date.\n");
+		}
+
+		printf("\nCannot restore file\n");
         return(FALSE);
+    }
+
+    if (COLS < oldcol || LINES < oldline) {
+        fprintf(stderr, "Cannot restart the game on a smaller screen.\n");
+        return FALSE;
+    }
+
+	if (strcmp(oversion, version) != 0)
+    {
+		fprintf(stderr, "Save Game Version: %s\nReal Game Version: %s\n", oversion, version);
+		fprintf(stderr, "Sorry, saved game is out of date.\n");
+		return FALSE;
     }
 
 	wrefresh(cw);
