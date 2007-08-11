@@ -144,7 +144,7 @@ do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp)
  *	Drop an item someplace around here.
  */
 int
-fall(struct linked_list *item, bool pr)
+fall(struct linked_list *item, int pr)
 {
 	register struct object *obj ;
 	register struct room *rp ;
@@ -304,7 +304,7 @@ wield(void)
  * pick a random position around the give (y, x) coordinates
  */
 int
-fallpos(coord *pos, coord *newpos, bool passages)
+fallpos(coord *pos, coord *newpos, int passages)
 {
 	register int y, x, cnt, ch ;
 

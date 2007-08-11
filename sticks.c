@@ -57,7 +57,7 @@ fix_stick(struct object *cur)
 }
 
 void
-do_zap(bool gotdir, int which, bool blessed)
+do_zap(int gotdir, int which, int blessed)
 {
     register struct linked_list *item, *nitem;
     register struct object *obj = NULL, *nobj;
@@ -628,8 +628,8 @@ charge_str(struct object *obj)
  * 	      given direction
  */
 
-bool
-shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, int reason, char *name, int damage)
+int
+shoot_bolt(struct thing *shooter, coord start, coord dir, int get_points, int reason, char *name, int damage)
 {
     register char dirch, ch;
     register bool used, change;

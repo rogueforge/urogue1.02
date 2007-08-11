@@ -30,7 +30,7 @@
  */
 
 int 
-randmonster(bool wander, bool no_unique)
+randmonster(int wander, int no_unique)
 {
     register int d, cur_level, range, i; 
 
@@ -69,7 +69,7 @@ randmonster(bool wander, bool no_unique)
  *	Pick a new monster and add it to the list
  */
 void
-new_monster(struct linked_list *item, int type, coord *cp, bool max_monster)
+new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
 {
     register struct thing *tp;
     register struct monster *mp;

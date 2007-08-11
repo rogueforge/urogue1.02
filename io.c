@@ -199,7 +199,7 @@ readchar(WINDOW *win)
  *	Display the important stats line.  Keep the cursor where it was.
  */
 void
-status(bool display)
+status(int display)
 /* display = is TRUE, display unconditionally */
 {
     register struct stats *stat_ptr, *max_ptr;

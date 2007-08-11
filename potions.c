@@ -22,7 +22,7 @@
 #include "rogue.h"
 
 void
-quaff(int which, bool blessed)
+quaff(int which, int blessed)
 {
     register struct object *obj;
     register struct linked_list *item = NULL, *titem;
@@ -665,7 +665,7 @@ quaff(int which, bool blessed)
  * Increase player's strength
  */
  void
- add_strength(bool cursed)
+ add_strength(int cursed)
  {
 
     if (cursed) {
@@ -683,7 +683,7 @@ quaff(int which, bool blessed)
  * Increase player's intelligence
  */
  void
- add_intelligence(bool cursed)
+ add_intelligence(int cursed)
  {
     int ring_str;	/* Value of ring strengths */
 
@@ -714,7 +714,7 @@ quaff(int which, bool blessed)
  * Increase player's wisdom
  */
  void
- add_wisdom(bool cursed)
+ add_wisdom(int cursed)
  {
     int ring_str;	/* Value of ring strengths */
 
@@ -745,7 +745,7 @@ quaff(int which, bool blessed)
  * Increase player's dexterity
  */
  void
- add_dexterity(bool cursed)
+ add_dexterity(int cursed)
  {
     /* Now do the potion */
     if (cursed) {
@@ -763,7 +763,7 @@ quaff(int which, bool blessed)
  * Increase player's constitution
  */
  void
- add_const(bool cursed)
+ add_const(int cursed)
  {
     /* Do the potion */
     if (cursed) {

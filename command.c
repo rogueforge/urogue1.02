@@ -616,7 +616,7 @@ quit(int sig)
  *	Player gropes about him to find hidden things.
  */
 void
-search(bool is_thief)
+search(int is_thief)
 {
     register int x, y;
     register char ch;
@@ -902,7 +902,7 @@ shell(void)
  * allow a user to call a potion, scroll, or ring something
  */
 void
-call(bool mark)
+call(int mark)
 {
     register struct object *obj;
     register struct linked_list *item;

@@ -927,9 +927,9 @@ void wear(void);
 void take_off(void);
 
 void new_artifact(int which, struct object *cur); /* artifact.c */
-bool make_artifact(void);
+int make_artifact(void);
 void apply(void);
-bool possessed(int artifact);
+int possessed(int artifact);
 void do_minor(struct object *tr);
 void do_major();
 void do_phial(void);
@@ -946,7 +946,7 @@ void bag_inventory(struct linked_list *list);
 int bag_char(struct object *obj, struct linked_list *bag);
 void bagletter(struct linked_list *item);
 void delbagletter(struct linked_list *item);
-bool is_carrying(int artifact);
+int is_carrying(int artifact);
 
 int cansee(int y, int x); /* chase.c */
 void runto(coord *runner, coord *spot);
@@ -954,22 +954,22 @@ int diag_ok(coord *sp, coord *ep, struct thing *flgptr);
 struct room *roomin(coord *cp);
 struct linked_list *find_mons(int y, int x);
 void runners(void);
-bool can_blink(struct thing *tp);
+int can_blink(struct thing *tp);
 coord *can_shoot(coord *er, coord *ee);
 struct linked_list *get_hurl(struct thing *tp);
-bool straight_shot(int ery, int erx, int eey, int eex, coord *shooting);
-void do_chase(struct thing *th, bool flee);
-int chase(struct thing *tp, coord *ee, bool flee, int *mdead);
+int straight_shot(int ery, int erx, int eey, int eex, coord *shooting);
+void do_chase(struct thing *th, int flee);
+int chase(struct thing *tp, coord *ee, int flee, int *mdead);
 
 void quit(int sig); /* command.c */
 void command(void);
-void call(bool mark);
+void call(int mark);
 void shell(void);
 void d_level(void);
 void u_level(void);
 void help(void);
 void identify(void);
-void search(bool is_thief);
+void search(int is_thief);
 
 void extinguish(void (*func)()); /* daemon.c */
 struct delayed_action *find_slot(void (*func)());
@@ -1017,10 +1017,10 @@ int packweight(void);
 int playenc(void);
 void wghtchk(void);
 
-int fight(coord *mp, struct object *weap, bool thrown); /* fight.c */
-int attack(struct thing *mp, struct object *weapon, bool thrown);
+int fight(coord *mp, struct object *weap, int thrown); /* fight.c */
+int attack(struct thing *mp, struct object *weapon, int thrown);
 int save_throw(int which, struct thing *tp);
-void killed(struct linked_list *item, bool pr, bool points);
+void killed(struct linked_list *item, int pr, int points);
 int save(int which);
 int is_magic(struct object *obj);
 void raise_level(void);
@@ -1032,7 +1032,7 @@ void m_thunk(struct object *weap, char *mname);
 void bounce(struct object *weap, char *mname);
 void m_bounce(struct object *weap, char *mname);
 void do_fight(int y, int x, int tothedeath);
-int roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, bool hurl, struct object *cur_weapon);
+int roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, int hurl, struct object *cur_weapon);
 int hung_dam(void);
 void hit(char *er, char *ee);
 void miss(char *er, char *ee);
@@ -1041,7 +1041,7 @@ int dext_prot(int dexterity);
 int str_plus(int str);
 int add_dam(int str);
 void thunk(struct object *weap, char *mname);
-char *prname(char *who, bool upper);
+char *prname(char *who, int upper);
 
 int geta_player(void); /* get_play.c */
 int puta_player(int arm, int wpt, int hpadd, int dmadd);
@@ -1063,7 +1063,7 @@ int readchar(WINDOW *win);
 void restscr(WINDOW *scr);
 void wait_for(WINDOW *win, int ch);
 int shoot_ok(int ch);
-void status(bool display);
+void status(int display);
 int step_ok(int y, int x, int can_on_monst, struct thing *flgptr);
 void dbotline(WINDOW *scr,char *message);
 void show_win(WINDOW *scr, char *message);
@@ -1096,7 +1096,7 @@ void loadav(double *avg);
 void tstp(int sig);
 
 void do_maze(void); /* maze.c */
-bool maze_view(int y, int x);
+int maze_view(int y, int x);
 char *moffset(int y, int x);
 char *foffset(int y, int x);
 int findcells(int y, int x);
@@ -1105,11 +1105,11 @@ void crankout(void);
 void draw_maze(void);
  
 int is_current(struct object *obj); /* misc.c */
-void chg_str(int amt, bool both, bool lost);
-void chg_dext(int amt, bool both, bool lost);
+void chg_str(int amt, int both, int lost);
+void chg_dext(int amt, int both, int lost);
 void aggravate(void);
-void look(bool wakeup);
-void add_haste(bool blessed);
+void look(int wakeup);
+void add_haste(int blessed);
 int get_dir(void);
 char *tr_name(int ch);
 int secretdoor(int y, int x);
@@ -1118,10 +1118,10 @@ void eat(void);
 char *vowelstr(char *str);
 void listenfor(void);
 
-void new_monster(struct linked_list *item, int type, coord *cp, bool max_monster); /* monsters.c */
+void new_monster(struct linked_list *item, int type, coord *cp, int max_monster); /* monsters.c */
 void check_residue(struct thing *tp);
 void genocide(void);
-int randmonster(bool wander, bool no_unique);
+int randmonster(int wander, int no_unique);
 void wanderer(void);
 struct linked_list *wake_monster(int y, int x);
 int id_monst(int monster);
@@ -1129,7 +1129,7 @@ void sell(struct thing *tp);
 
 void light(coord *cp); /* move.c */
 int show(int y, int x);
-bool blue_light(bool blessed, bool cursed);
+int blue_light(int blessed, int cursed);
 void do_run(int ch);
 void corr_move(int dy, int dx);
 void do_move(int dy, int dx);
@@ -1157,7 +1157,7 @@ void put_abil(void *ability, WINDOW *win);
  
 void freeletter(struct linked_list *item); /* pack.c */
 void idenpack(void);
-bool add_pack(struct linked_list *item, bool silent);
+int add_pack(struct linked_list *item, int silent);
 int inventory(struct linked_list *list, int type);
 void pick_up(int ch);
 void picky_inven(void);
@@ -1179,12 +1179,12 @@ void cast(void);
 void steal(void);
 void pray(void);
    
-void quaff(int which, bool blessed); /* potions.c */
-void add_intelligence(bool cursed);
-void add_wisdom(bool cursed);
-void add_dexterity(bool cursed);
-void add_const(bool cursed);
-void add_strength(bool cursed);
+void quaff(int which, int blessed); /* potions.c */
+void add_intelligence(int cursed);
+void add_wisdom(int cursed);
+void add_dexterity(int cursed);
+void add_const(int cursed);
+void add_strength(int cursed);
 void lower_level(int who);
 void res_dexterity(void);
 void res_wisdom(void);
@@ -1218,8 +1218,8 @@ int restore(char *file, char **envp);
 int putword (int word, FILE *file);
 int getword (FILE *fd);
 
-void read_scroll(int which, bool blessed); /* scrolls.c */
-bool creat_mons(struct thing *person, int monster, bool report);
+void read_scroll(int which, int blessed); /* scrolls.c */
+int creat_mons(struct thing *person, int monster, int report);
 int is_r_on(struct object *obj);
 
 int rs_save_file(const char *file_name); /* state.c */
@@ -1227,13 +1227,13 @@ int rs_restore_file(const char *file_name);
 
 void fix_stick(struct object *cur); /* sticks.c */
 char *charge_str(struct object *obj);
-void do_zap(bool gotdir, int which, bool blessed);
+void do_zap(int gotdir, int which, int blessed);
 void drain(int ymin, int ymax, int xmin, int xmax);
-bool shoot_bolt(struct thing *shooter, coord start, coord dir, bool get_points, int reason, char *name, int damage);
+int shoot_bolt(struct thing *shooter, coord start, coord dir, int get_points, int reason, char *name, int damage);
 
 int dropcheck(struct object *op); /* things.c */
 int drop(struct linked_list *item);
-char *inv_name(struct object *obj, bool drop);
+char *inv_name(struct object *obj, int drop);
 struct linked_list *spec_item(int type, int which, int hit, int damage);
 int pick_one(struct magic_item *magic, int nitems);
 int extras(void);
@@ -1249,11 +1249,11 @@ char *typ_name(struct object *obj);
 int get_worth(struct object *obj);
 void trans_line(void);
 
-int fall(struct linked_list *item, bool pr); /* weapons.c */
+int fall(struct linked_list *item, int pr); /* weapons.c */
 void init_weapon(struct object *weap, int type);
 void missile(int ydelta, int xdelta, struct linked_list *item, struct thing *tp);
 void do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp);
-int fallpos(coord *pos, coord *newpos, bool passages);
+int fallpos(coord *pos, coord *newpos, int passages);
 int hit_monster(int y, int x, struct object *obj, struct thing *tp);
 void wield(void);
 char *num(int n1, int n2);
@@ -1263,7 +1263,7 @@ int getbless(void);
 int teleport(void);
 int passwd(void);
 void whatis(struct linked_list *what);
-void create_obj(bool which_item, int which_type, int cursed);
+void create_obj(int which_item, int which_type, int cursed);
 
 /*
  * Now all the global variables

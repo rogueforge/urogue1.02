@@ -68,11 +68,11 @@ do_fight(int y, int x, int tothedeath)
  *	The player attacks the monster.
  */
 int
-fight(coord *mp, struct object *weap, bool thrown)
+fight(coord *mp, struct object *weap, int thrown)
 {
     register struct thing *tp;
     register struct linked_list *item;
-    register bool did_hit = TRUE;
+    register int did_hit = TRUE;
 
     /*
      * Find the monster we want to fight
@@ -282,7 +282,7 @@ fight(coord *mp, struct object *weap, bool thrown)
  *	The monster attacks the player
  */
 int
-attack(struct thing *mp, struct object *weapon, bool thrown)
+attack(struct thing *mp, struct object *weapon, int thrown)
 {
     register char *mname;
     register bool did_hit = FALSE;
@@ -863,7 +863,7 @@ check_level(void)
  *	Roll several attacks
  */
 int
-roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, bool hurl, struct object *cur_weapon)
+roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, int hurl, struct object *cur_weapon)
 {
     register struct stats *att, *def;
     register char *cp, *pcp;
@@ -996,7 +996,7 @@ roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, bool hu
  */
 
 char *
-prname(char *who, bool upper)
+prname(char *who, int upper)
 {
     static char tbuf[LINELEN];
 
@@ -1267,7 +1267,7 @@ is_magic(struct object *obj)
  *	Called to put a monster to death
  */
 void
-killed(struct linked_list *item, bool pr, bool points)
+killed(struct linked_list *item, int pr, int points)
 {
     register struct thing *tp;
     register struct linked_list *pitem, *nexti;

@@ -415,8 +415,8 @@ light(coord *cp)
  * blue_light:
  *	magically light up a room (or level or make it dark)
  */
-bool 
-blue_light(bool blessed, bool cursed)
+int 
+blue_light(int blessed, int cursed)
 {
     register struct room *rp;
     bool ret_val=FALSE;	/* Whether or not affect is known */

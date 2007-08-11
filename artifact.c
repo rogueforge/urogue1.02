@@ -92,7 +92,7 @@ apply(void)
  * was the hero carrying a particular artifact
  */
 
-bool
+int
 possessed(int artifact)
 {
 	if ((picked_artifact >> artifact) & 1) 
@@ -105,7 +105,7 @@ possessed(int artifact)
  * is the hero carrying a particular artifact
  */
 
-bool
+int
 is_carrying(int artifact)
 {
 	if ((has_artifact >> artifact) & 1) 
@@ -117,7 +117,7 @@ is_carrying(int artifact)
 /* 
  * is it time to make a new artifact?
  */
-bool
+int
 make_artifact(void)
 {
 	int i;

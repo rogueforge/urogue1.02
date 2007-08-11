@@ -26,8 +26,8 @@
   *	Pick up an object and add it to the pack.  If the argument is non-null
   * use it as the linked_list pointer instead of gettting it off the ground.
   */
- bool
- add_pack(struct linked_list *item, bool silent)
+ int
+ add_pack(struct linked_list *item, int silent)
  {
      register struct linked_list *ip, *lp = NULL;
      register struct object *obj, *op = NULL;

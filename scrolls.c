@@ -23,7 +23,7 @@
 #include "rogue.h"
 
 void
-read_scroll(int which, bool blessed)
+read_scroll(int which, int blessed)
 {
     register struct object *obj, *nobj;
     register struct linked_list *item = NULL, *nitem;
@@ -789,8 +789,8 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
  * Creat_mons creates the specified monster -- any if 0 
  */
 
-bool
-creat_mons(struct thing *person, int monster, bool report)
+int
+creat_mons(struct thing *person, int monster, int report)
 /* person = Where to create next to */
 {
     register int x, y;

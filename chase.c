@@ -95,7 +95,7 @@ runners(void)
  *	Make one thing chase another.
  */
 void
-do_chase(struct thing *th, bool flee)
+do_chase(struct thing *th, int flee)
 {
     register struct room *rer, *ree,	/* room of chaser, room of chasee */
 			*old_room,	/* old room of monster */
@@ -338,7 +338,7 @@ runto(coord *runner, coord *spot)
  *	FALSE if we reach the goal.
  */
 int
-chase(struct thing *tp, coord *ee, bool flee, int *mdead)
+chase(struct thing *tp, coord *ee, int flee, int *mdead)
 {
     register int x, y;
     register int dist, thisdist, monst_dist = MAXINT;
@@ -762,7 +762,7 @@ can_shoot(coord *er, coord *ee)
  *	get in the way.  Otherwise, they do not.
  */
 
-bool
+int
 straight_shot(int ery, int erx, int eey, int eex, coord *shooting)
 {
     register int dy, dx;	/* Deltas */
@@ -863,7 +863,7 @@ get_hurl(struct thing *tp)
  * try to blink the monster next to the player.
  */
 
-bool
+int
 can_blink(struct thing *tp)
 {
     register short y, x, index=9;

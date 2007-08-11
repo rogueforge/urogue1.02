@@ -65,7 +65,7 @@ tr_name(int ch)
  *	A quick glance all around the player
  */
 void
-look(bool wakeup)
+look(int wakeup)
 {
     register int x, y;
     register int ch;
@@ -357,7 +357,7 @@ eat(void)
  * it keeps track of the highest it has been, just in case
  */
 void
-chg_str(int amt, bool both, bool lost)
+chg_str(int amt, int both, int lost)
 {
     register int ring_str;		/* ring strengths */
     register struct stats *ptr;		/* for speed */
@@ -392,7 +392,7 @@ chg_str(int amt, bool both, bool lost)
  * it keeps track of the highest it has been, just in case
  */
 void
-chg_dext(int amt, bool both, bool lost)
+chg_dext(int amt, int both, int lost)
 {
     register int ring_dext;		/* ring strengths */
     register struct stats *ptr;		/* for speed */
@@ -425,7 +425,7 @@ chg_dext(int amt, bool both, bool lost)
  *	add a haste to the player
  */
 void
-add_haste(bool blessed)
+add_haste(int blessed)
 {
     short hasttime;
 
@@ -555,7 +555,7 @@ get_dir(void)
  *	the confines of a maze (within one column or row)
  */
 
-bool
+int
 maze_view(int y, int x)
 {
     register int start, goal, delta, ycheck = 0, xcheck = 0, absy, absx;

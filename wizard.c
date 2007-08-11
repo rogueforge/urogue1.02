@@ -84,7 +84,7 @@ whatis(struct linked_list *what)
  *	Create any object for wizard, scroll, magician, or cleric
  */
 void
-create_obj(bool which_item, int which_type, int cursed)
+create_obj(int which_item, int which_type, int cursed)
 {
     reg struct linked_list *item;
     reg struct object *obj;

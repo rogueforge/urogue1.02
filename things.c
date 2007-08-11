@@ -29,7 +29,7 @@
  *	inventory.
  */
 char *
-inv_name(struct object *obj, bool drop)
+inv_name(struct object *obj, int drop)
 {
     register char *pb;
 
