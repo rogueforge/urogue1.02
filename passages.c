@@ -139,7 +139,7 @@
      register int rmt;
      register int distance = 0, turn_spot = 0, turn_distance = 0;
      register int rm;
-     register char direc;
+     register int direc;
 	 coord delta = {0,0}, curr, turn_delta = {0,0}, spos = {0,0}, epos = {0,0};
  
      if (r1 < r2)

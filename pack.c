@@ -273,7 +273,7 @@
  inventory(struct linked_list *list, int type)
  {
      register struct object *obj;
-     register char ch;
+     register int ch;
      register int n_objs;
      char inv_temp[LINELEN];
  
@@ -380,7 +380,7 @@
  picky_inven(void)
  {
      register struct linked_list *item;
-     register char ch;
+     register int ch;
 	 int mch;
  
      if (pack == NULL)
@@ -416,7 +416,7 @@
  {
      reg struct linked_list *obj, *pit, *savepit = NULL;
      struct object *pob;
-     reg char anr;
+     reg int anr;
      int ch, och, cnt;
  
      if (pack == NULL)
@@ -551,7 +551,7 @@
  pack_char(struct object *obj)
  {
      register struct linked_list *item;
-     register char c;
+     register int c;
  
      c = 'a';
      for (item = pack; item != NULL; item = next(item))

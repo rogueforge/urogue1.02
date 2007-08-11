@@ -7,7 +7,7 @@
 
 #define reg	register	/* register abbr.	*/
 #define NOOP(x) (x += 0)
-#define CCHAR(x) ( (char) (x & A_CHARTEXT) )
+#define CCHAR(x) ( (x & A_CHARTEXT) )
 
 #define MAXDAEMONS 60
 
@@ -119,7 +119,7 @@
 #define inroom(rp, cp) (\
     (cp)->x <= (rp)->r_pos.x + ((rp)->r_max.x - 1) && (rp)->r_pos.x <= (cp)->x \
  && (cp)->y <= (rp)->r_pos.y + ((rp)->r_max.y - 1) && (rp)->r_pos.y <= (cp)->y)
-#define winat(y, x) (mvwinch(mw, y, x)==' '?(char)(mvwinch(stdscr, y, x)&A_CHARTEXT):(char)(winch(mw)&A_CHARTEXT))
+#define winat(y, x) (mvwinch(mw, y, x)==' '?(mvwinch(stdscr, y, x)&A_CHARTEXT):(winch(mw)&A_CHARTEXT))
 #define debug if (wizard) msg
 #define RN (((seed = seed*11109+13849) & 0x7fff) >> 1)
 #define unc(cp) (cp).y, (cp).x
@@ -154,7 +154,7 @@
 #ifndef	CTRL
 #define CTRL(ch) (ch & 037)
 #endif
-#define ALLOC(x) calloc((unsigned int) x,1)
+#define ALLOC(x) calloc(x,1)
 #define FREE(x) free((char *) x)
 #define	EQSTR(a, b, c)	(strncmp(a, b, c) == 0)
 #define GOLDCALC (rnd(50 + 10 * level) + 2)
@@ -702,7 +702,7 @@ typedef enum {
  */
 
 struct h_list {
-    char h_ch;
+    int h_ch;
     char *h_desc;
 };
 
@@ -742,10 +742,10 @@ struct magic_item {
 struct room {
     coord r_pos;			/* Upper left corner */
     coord r_max;			/* Size of room */
-    unsigned int r_flags;			/* Info about the room */
-    short r_fires;			/* Number of fires in room */
+    unsigned int r_flags;	/* Info about the room */
+    int r_fires;			/* Number of fires in room */
     int r_nexits;			/* Number of exits */
-    coord r_exit[MAXDOORS];		/* Where the exits are */
+    coord r_exit[MAXDOORS];	/* Where the exits are */
 };
 
 /*
@@ -778,8 +778,8 @@ struct artifact {
  * Array of all traps on this level
  */
 struct trap {
-    char tr_type;			/* What kind of trap */
-    char tr_show;			/* Where disguised trap looks like */
+    int tr_type;			/* What kind of trap */
+    int tr_show;			/* Where disguised trap looks like */
     coord tr_pos;			/* Where trap is */
     unsigned int tr_flags;			/* Info about trap (i.e. ISFOUND) */
 };
@@ -791,10 +791,10 @@ struct stats {
     int s_str;			/* Strength */
     int s_intel;			/* Intelligence */
     int s_wisdom;			/* Wisdom */
-    int s_dext;			/* Dexterity */
+    int s_dext;				/* Dexterity */
     int s_const;			/* Constitution */
     int s_charisma;			/* Charisma */
-    unsigned int s_exp;		/* Experience */
+    int s_exp;				/* Experience */
     int s_lvl;				/* Level of mastery */
     int s_arm;				/* Armor class */
     int s_hpt;				/* Hit points */
@@ -807,8 +807,8 @@ struct stats {
  * Structure describing a fighting being (monster at initialization)
  */
 struct mstats {
-    short s_str;			/* Strength */
-    long s_exp;				/* Experience */
+    int s_str;				/* Strength */
+    int s_exp;				/* Experience */
     int s_lvl;				/* Level of mastery */
     int s_arm;				/* Armor class */
     char *s_hpt;			/* Hit points */
@@ -821,13 +821,13 @@ struct mstats {
 struct thing {
     int  t_turn;			/* If slowed, is it a turn to move */
     int  t_wasshot;			/* Was character shot last round? */
-    char  t_type;			/* What it is */
+    int  t_type;			/* What it is */
     int t_disguise;			/* What mimic looks like */
-    char t_oldch;			/* Character that was where it was */
+    int t_oldch;			/* Character that was where it was */
     int t_ctype;			/* Character type */
     int t_index;			/* Index into monster table */
-    short t_no_move;			/* How long the thing can't move */
-    short t_quiet;			/* used in healing */
+    int t_no_move;			/* How long the thing can't move */
+    int t_quiet;			/* used in healing */
     int t_doorgoal;			/* What door are we heading to? */
     coord t_pos;			/* Position */
     coord t_oldpos;			/* Last position */
@@ -844,15 +844,15 @@ struct thing {
  */
 struct monster {
     char *m_name;			/* What to call the monster */
-    short m_carry;			/* Probability of carrying something */
+    int m_carry;			/* Probability of carrying something */
     int m_normal;			/* Does monster exist? */
     int m_wander;			/* Does monster wander? */
-    char m_appear;			/* What does monster look like? */
+    int m_appear;			/* What does monster look like? */
     char *m_intel;			/* Intelligence range */
-    long m_flags[10];			/* Things about the monster */
+    unsigned int m_flags[10];	/* Things about the monster */
     char *m_typesum;			/* type of creature can he summon */
-    short m_numsum;			/* how many creatures can he summon */
-    short m_add_exp;			/* Added experience per hit point */
+    int m_numsum;			/* how many creatures can he summon */
+    int m_add_exp;			/* Added experience per hit point */
     struct mstats m_stats;		/* Initial stats */
 };
 
@@ -864,7 +864,7 @@ struct object {
     int o_type;				/* What kind of object it is */
     coord o_pos;			/* Where it lives on the screen */
     char *o_text;			/* What it says if you read it */
-    char o_launch;			/* What you need to launch it */
+    int  o_launch;			/* What you need to launch it */
     char o_damage[8];			/* Damage if used like sword */
     char o_hurldmg[8];			/* Damage if thrown */
     int o_count;			/* Count for plural objects */
@@ -885,7 +885,7 @@ struct init_weps {
     char *w_name;		/* name of weapon */
     char *w_dam;		/* hit damage */
     char *w_hrl;		/* hurl damage */
-    char w_launch;		/* need to launch it */
+    int  w_launch;		/* need to launch it */
     int  w_flags;		/* flags */
     int  w_wght;		/* weight of weapon */
     int  w_worth;		/* worth of this weapon */
@@ -911,9 +911,9 @@ struct matrix {
 };
 
 struct spells {
-    short s_which;		/* which scroll or potion */
-    short s_cost;		/* cost of casting spell */
-    short s_type;		/* scroll or potion */
+    int s_which;		/* which scroll or potion */
+    int s_cost;		/* cost of casting spell */
+    int s_type;		/* scroll or potion */
     int  s_blessed;		/* is the spell blessed? */
 };
 
@@ -1198,7 +1198,7 @@ void ring_off(void);
 
 void death(int monst); /* rip.c */
 void byebye(int sig);
-void score(long amount, int flags, int monst);
+void score(int amount, int flags, int monst);
 void showpack(char *howso);
 void total_winner(void);
 char *killname(int monst);

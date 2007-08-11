@@ -222,7 +222,7 @@ quaff(int which, int blessed)
 	    if (cursed) {
 		register int num = roll(3,3);
 		register int i;
-		register char ch;
+		register int ch;
 		register struct room *rp;
 		coord pos;
 
@@ -260,7 +260,7 @@ quaff(int which, int blessed)
 		for (mobj = lvl_obj; mobj != NULL; mobj = next(mobj)) {
 		    tp = (struct object *) ldata(mobj);
 		    if (is_magic(tp)) {
-			char mag_type=MAGIC;
+			int mag_type=MAGIC;
 
 			if (tp->o_flags & ISCURSED) mag_type = CMAGIC;
 			else if (tp->o_flags & ISBLESSED) mag_type = BMAGIC;
@@ -321,7 +321,7 @@ quaff(int which, int blessed)
 		no_command = HOLDTIME;
 	    }
 	    else {
-		short duration;
+		int duration;
 
 		if (blessed) duration = 3;
 		else duration = 1;
@@ -426,7 +426,7 @@ quaff(int which, int blessed)
 		}
 	    }
 	    else {
-		short duration;
+		int duration;
 
 		if (blessed)
 		    duration = 3;
@@ -458,7 +458,7 @@ quaff(int which, int blessed)
 		}
 	    }
 	    else {
-		short duration;
+		int duration;
 
 		if (blessed)
 		    duration = 3;
@@ -564,7 +564,7 @@ quaff(int which, int blessed)
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, msgw) == NORM)
 	{
-	    p_guess[which] = new((unsigned int) strlen(buf) + 1);
+	    p_guess[which] = new(strlen(buf) + 1);
 	    strcpy(p_guess[which], buf);
 	}
     }

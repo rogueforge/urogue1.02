@@ -129,7 +129,7 @@ do_rooms(void)
 	    {
 		rnd_pos(rp, &mp);
 	    } until(mvwinch(stdscr, mp.y, mp.x) == FLOOR);
-	    new_monster(item, (short)randmonster(FALSE, FALSE), &mp, FALSE);
+	    new_monster(item, randmonster(FALSE, FALSE), &mp, FALSE);
 	    /*
 	     * See if we want to give it a treasure to carry around.
 	     */

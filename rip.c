@@ -140,7 +140,7 @@ death(int monst)
 
 /* VARARGS2 */
 void
-score(long amount, int flags, int monst)
+score(int amount, int flags, int monst)
 {
     static struct sc_ent {
 	int sc_score;
@@ -149,8 +149,8 @@ score(long amount, int flags, int monst)
 	int sc_flags;
 	int sc_level;
 	int sc_uid;
-	short sc_artifacts;
-	short sc_monster;
+	int sc_artifacts;
+	int sc_monster;
     } top_ten[10];
     register struct sc_ent *scp;
     register int i;
@@ -194,9 +194,9 @@ score(long amount, int flags, int monst)
 	for (i = 0; i < 76; i++)
 	    scp->sc_name[i] = (char) rnd(255);
 	scp->sc_gold = 0L;
-	scp->sc_flags = (short) RN;
-	scp->sc_level = (short) RN;
-	scp->sc_monster = (short) RN;
+	scp->sc_flags = RN;
+	scp->sc_level = RN;
+	scp->sc_monster = RN;
 	scp->sc_artifacts = 0;
 	scp->sc_uid = RN;
     }
@@ -240,9 +240,9 @@ score(long amount, int flags, int monst)
 		    for (i = 0; i < 76; i++)
 			top_ten[9].sc_name[i] = (char) rnd(255);
 		    top_ten[9].sc_gold = 0L;
-		    top_ten[9].sc_flags = (short) RN;
-		    top_ten[9].sc_level = (short) RN;
-		    top_ten[9].sc_monster = (short) RN;
+		    top_ten[9].sc_flags = RN;
+		    top_ten[9].sc_level = RN;
+		    top_ten[9].sc_monster = RN;
 		    top_ten[9].sc_artifacts = 0;
 		    top_ten[9].sc_uid = RN;
 		    sc3--;
@@ -271,8 +271,8 @@ score(long amount, int flags, int monst)
 		scp->sc_level = max_level;
 	    else
 		scp->sc_level = level;
-	    scp->sc_monster = (short) monst;
-	    scp->sc_artifacts = (short) picked_artifact;
+	    scp->sc_monster = monst;
+	    scp->sc_artifacts = picked_artifact;
 	}
     }
     if (flags != SCOREIT) {
@@ -335,7 +335,7 @@ score(long amount, int flags, int monst)
 		    top_ten[9].sc_gold = 0L;
 		    top_ten[9].sc_flags = RN;
 		    top_ten[9].sc_level = RN;
-		    top_ten[9].sc_monster = (short) RN;
+		    top_ten[9].sc_monster = RN;
 		    scp--;
 		}
 	    }
@@ -364,7 +364,7 @@ total_winner(void)
     register struct linked_list *item;
     register struct object *obj;
     register int worth, oldpurse;
-    register char c;
+    register int c;
     struct linked_list *bag = NULL;
 
     clear();

@@ -47,8 +47,8 @@ do_run(int ch)
 void
 corr_move(int dy, int dx)
 {
-    register char ch;
-    short legal=0;		/* Number of legal alternatives */
+    register int ch;
+    int legal=0;		/* Number of legal alternatives */
     int y = 0, x = 0;			/* Holds legal new position */
     register int *ny, *nx;	/* Point to which direction to change */
 
@@ -128,7 +128,7 @@ do_move(int dy, int dx)
 {
     register int ch;
     coord old_hero;
-    char hch;
+    int hch;
 
     firstmove = FALSE;
     curprice = -1;		/* if in trading post, we've moved off obj */
@@ -298,7 +298,7 @@ light(coord *cp)
 {
     register struct room *rp;
     register int j, k, x, y;
-    register char rch;
+    register int rch;
 	int ch;
     register struct linked_list *item;
     int jlow, jhigh, klow, khigh;	/* Boundaries of lit area */
@@ -451,7 +451,7 @@ blue_light(int blessed, int cursed)
 	    msg("Nothing happens.");
 	}
 	if (blessed) {
-	    short i;	/* Index through rooms */
+	    int i;	/* Index through rooms */
 
 	    for (i=0; i<MAXROOMS; i++)
 		rooms[i].r_flags &= ~ISDARK;
@@ -511,8 +511,8 @@ int
 be_trapped(struct thing *th, coord *tc)
 {
     register struct trap *tp;
-    register char ch, *mname = NULL;
-    register int is_player = (th == &player),
+    register char *mname = NULL;
+    register int ch, is_player = (th == &player),
 	          can_see = cansee(tc->y, tc->x);
     register struct linked_list *mitem = NULL;
     tp = trap_at(tc->y, tc->x);
@@ -523,7 +523,7 @@ be_trapped(struct thing *th, coord *tc)
 	mname = monsters[th->t_index].m_name;
     }
     else {
-	short thief_bonus = -50;
+	int thief_bonus = -50;
 
 	count = running = FALSE;
 	mvwaddch(cw, tp->tr_pos.y, tp->tr_pos.x, tp->tr_type);
@@ -1105,7 +1105,7 @@ set_trap(struct thing *tp, int y, int x)
 {
     register int is_player = (tp == &player);
     register int selection = rnd(7) + 1;
-    register char ch = 0, och;
+    register int ch = 0, och;
     int thief_bonus = 0;
 
     switch (och = CCHAR( mvinch(y, x) )) {

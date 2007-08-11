@@ -28,7 +28,7 @@ read_scroll(int which, int blessed)
     register struct object *obj, *nobj;
     register struct linked_list *item = NULL, *nitem;
     register int i,j;
-    register char ch, nch;
+    register int ch, nch;
     int cursed, is_scroll;
     char buf[LINELEN];
 
@@ -407,7 +407,7 @@ read_scroll(int which, int blessed)
 		case BEARTRAP:
 		case FIRETRAP:
 		    {
-			register short i;
+			register int i;
 
 			/* Find the right trap */
 			for (i=0; i<ntraps && !ce(traps[i].tr_pos, hero); i++);
@@ -427,7 +427,7 @@ read_scroll(int which, int blessed)
 		case SECRETDOOR:
 		    {
 			register struct room *rp=roomin(&hero);
-			register short i;
+			register int i;
 
 			/* Find the right door */
 			for (i=0;
@@ -488,7 +488,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	    if (blessed)
 		create_obj(0, 0, FALSE);
 	    else {
-		char item;
+		int item;
 
 		switch (rnd(6)) {
 		    when 0: item = RING;

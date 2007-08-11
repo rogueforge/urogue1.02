@@ -129,8 +129,6 @@ void md_onsignal_default();
 int  md_issymlink(char *sp);
 unsigned int md_htonl(unsigned int);
 unsigned int md_ntohl(unsigned int);
-unsigned short md_htons(unsigned short);
-unsigned short md_ntohs(unsigned short);
 int md_shellescape(void);
 unsigned long md_memused(void);
 int md_rand(void);

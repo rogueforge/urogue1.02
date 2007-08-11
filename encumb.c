@@ -140,7 +140,7 @@ void
 wghtchk(void)
 {
 	reg int dropchk, err = TRUE;
-	reg char ch;
+	reg int ch;
 
 	inwhgt = TRUE;
 	if (pstats.s_pack > pstats.s_carry) {

@@ -27,11 +27,11 @@
  * This are the beginning experience levels for all players
  * all further experience levels are computed by muliplying by 2
  */
-static long e_levels[4] = {
-	113L,	/* Fighter */
-	135L,	/* Magician */
-	87L,	/* Cleric */
-	72L,	/* Thief */
+static int e_levels[4] = {
+	113,	/* Fighter */
+	135,	/* Magician */
+	87,	/* Cleric */
+	72,	/* Thief */
 };
 
 struct matrix att_mat[5] = {
@@ -657,7 +657,7 @@ attack(struct thing *mp, struct object *weapon, int thrown)
 		/*
 		 * Leperachaun steals some gold
 		 */
-		register long lastpurse;
+		register int lastpurse;
 		register struct linked_list *item;
 		register struct object *obj;
 
@@ -827,7 +827,7 @@ void
 check_level(void)
 {
     register int i, j, add = 0;
-    register unsigned long exp;
+    register int exp;
     int nsides = 0;
 
     i = 0;
@@ -1157,7 +1157,7 @@ hung_dam(void)
 void
 raise_level(void)
 {
-    if (pstats.s_exp < (unsigned long) e_levels[player.t_ctype]/2)
+    if (pstats.s_exp < e_levels[player.t_ctype]/2)
 	pstats.s_exp = e_levels[player.t_ctype];
     else pstats.s_exp *= 2;
     check_level();

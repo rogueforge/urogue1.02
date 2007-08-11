@@ -1612,7 +1612,7 @@ get_bag(struct linked_list **bag)
 {
     reg struct linked_list *obj, *pit;
     struct object *pob;
-    reg char och, anr;
+    reg int och, anr;
     int ch, cnt;
 
     if (*bag == NULL) {
@@ -1679,7 +1679,7 @@ void
 bag_inventory(struct linked_list *list)
 {
     register struct object *obj;
-    register char ch;
+    register int ch;
     register int n_objs;
     char inv_temp[LINELEN];
 
@@ -1718,7 +1718,7 @@ int
 bag_char(struct object *obj, struct linked_list *bag)
 {
     register struct linked_list *item;
-    register char c;
+    register int c;
 
     c = 'a';
     for (item = bag; item != NULL; item = next(item))

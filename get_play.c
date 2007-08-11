@@ -32,7 +32,7 @@ geta_player(void)
 	FILE *fd;
 	int	arm,wpt,hpadd,dmadd;
 	char	pbuf[2*LINELEN];
-	short    cnt = 0,i = 0;
+	int    cnt = 0,i = 0;
 
 	strcpy(char_file,home);
 	strcat(char_file, ".rog_defs");
@@ -109,13 +109,13 @@ again:
 	mvwaddstr(hw,0,0,"Enter the number of a pre-defined character:");
 	wclrtoeol(hw);
 	draw(hw);
-	i = ((short)(readchar(hw) & 0177) - '0') - 1;
+	i = ((readchar(hw) & 0177) - '0') - 1;
 	while(i < 0 || i > MAXPDEF-1) {
 	    mvwaddstr(hw,0,0,"Use the range 1 to");
 	    wprintw(hw," %d!",MAXPDEF);
 	    wclrtoeol(hw);
 	    draw(hw);
-	    i = ((short)(readchar(hw) & 0177) - '0') - 1;
+	    i = ((readchar(hw) & 0177) - '0') - 1;
 	}
 	if(def_array[i][I_STR] == 0) {
 	    mvwaddstr(hw,0,0,"Please enter the number of a known character:");
@@ -178,7 +178,7 @@ puta_player(int arm, int wpt, int hpadd, int dmadd)
 	register FILE	*fp;
 	char	pbuf[LINELEN];
 	char	*class;
-	short    i;
+	int    i;
 	int	no_write;
 
 	strcpy(char_file,home);
@@ -275,13 +275,13 @@ puta_player(int arm, int wpt, int hpadd, int dmadd)
 	}
 	mvwaddstr(hw,0,0,"Enter a number which this character is to be saved as:");
 	draw(hw);
-	i = ((short)(readchar(hw) & 0177) - '0') - 1;
+	i = ((readchar(hw) & 0177) - '0') - 1;
 	while(i < 0 || i > MAXPDEF-1) {
 	    mvwaddstr(hw,0,0,"Use the range 1 to");
 	    wprintw(hw," %d!",MAXPDEF);
 	    wclrtoeol(hw);
 	    draw(hw);
-	    i = ((short)(readchar(hw) & 0177) - '0') - 1;
+	    i = ((readchar(hw) & 0177) - '0') - 1;
 	}
 	/* Preserve some local variables */
 	def_array[i][I_WEAPENCH] = (hpadd *10) + dmadd;

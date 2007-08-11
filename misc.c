@@ -427,7 +427,7 @@ chg_dext(int amt, int both, int lost)
 void
 add_haste(int blessed)
 {
-    short hasttime;
+    int hasttime;
 
     if (blessed) hasttime = 10;
     else hasttime = 6;

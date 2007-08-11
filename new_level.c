@@ -24,7 +24,7 @@
  /* ltype = designates type of level to create */
  {
      register int rm, i, cnt;
-     register char ch = 0;
+     register int ch = 0;
      register struct linked_list *item;
      register struct thing *tp;
      coord stairs;
@@ -341,9 +341,9 @@ rnd_room(void)
  		     * only put one UNIQUE per treasure room at most
  		     */
  		    if (got_unique)
- 			new_monster(item,(short)randmonster(FALSE, TRUE),&trp,FALSE);
+ 			new_monster(item,randmonster(FALSE, TRUE),&trp,FALSE);
  		    else {
- 			new_monster(item,(short)randmonster(FALSE, FALSE),&trp,FALSE);
+ 			new_monster(item,randmonster(FALSE, FALSE),&trp,FALSE);
  			if (on(*tp, ISUNIQUE))
  			    got_unique = TRUE;
  		    }
@@ -451,7 +451,7 @@ rnd_room(void)
  	    {
  		rnd_pos(rp, &mp);
  	    } until(mvwinch(stdscr, mp.y, mp.x) == FLOOR);
- 	    new_monster(item, (short)randmonster(FALSE, FALSE), &mp, FALSE);
+ 	    new_monster(item, randmonster(FALSE, FALSE), &mp, FALSE);
  	    turn_on(*tp, CANSEE);
  	    tp->t_stats.s_hpt *= 3;
  	    tp->t_stats.s_lvl *= 2;

@@ -61,7 +61,7 @@ randmonster(int wander, int no_unique)
     }
     while  ( wander ? !monsters[d].m_wander || !monsters[d].m_normal 
 		   : !monsters[d].m_normal);
-    return (short)d;
+    return d;
 }
 
 /*
@@ -314,7 +314,7 @@ wake_monster(int y, int x)
     register struct thing *tp;
     register struct linked_list *it;
     register struct room *rp, *trp;
-    register char ch;
+    register int ch;
     register char *mname;
 
     if ((it = find_mons(y, x)) == NULL) {
@@ -562,14 +562,14 @@ get_monst:
 int
 id_monst(int monster)
 {
-    register short result;
+    register int result;
 
-    result = NLEVMONS*(short)level;
+    result = NLEVMONS*level;
     if (result > NUMMONST) result = NUMMONST;
 
     for(; result>0; result--)
 	if (monsters[result].m_appear == monster) return(result);
-    for (result=(NLEVMONS*(short)level)+1; result <= NUMMONST; result++)
+    for (result=(NLEVMONS*level)+1; result <= NUMMONST; result++)
 	if (monsters[result].m_appear == monster) return(result);
     return(0);
 }

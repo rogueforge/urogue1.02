@@ -80,7 +80,7 @@
      register struct thing *tp;
      register char *mname;
      coord new_pos;
-     short thief_bonus = -50;
+     int thief_bonus = -50;
  
      new_pos.y = hero.y + delta.y;
      new_pos.x = hero.x + delta.x;
@@ -107,7 +107,7 @@
  	(thief_bonus + 2*pstats.s_dext + 5*pstats.s_lvl -
  	 5*(tp->t_stats.s_lvl - 3))) {
  	register struct linked_list *s_item, *pack_ptr;
- 	short count = 0;
+ 	int count = 0;
  
  	s_item = NULL;	/* Start stolen goods out as nothing */
  

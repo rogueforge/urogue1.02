@@ -66,23 +66,13 @@
 #include <time.h>
 #include "rogue.h"
 
-#ifdef _WIN32
-typedef signed char sint8_t;
-typedef unsigned char uint8_t;
-typedef signed short sint16_t;
-typedef unsigned short uint16_t;
-typedef signed int int32_t;
-typedef unsigned int uint32_t;
-#endif
-
 typedef struct EFILE
 {
 	FILE *fp;
-	int   efp_cksum;
-	int32_t efp_seed;
-	long  efp_fpos;
-	int   efp_iomode;
-	int   efp_error;
+	unsigned int efp_cksum;
+	unsigned int efp_seed;
+	int efp_iomode;
+	int efp_error;
 } EFILE;
 
 void rs_write_object_list(EFILE *efp, struct linked_list *l);
@@ -129,9 +119,9 @@ efopen(const char *filename, const char *mode)
 {
 	EFILE *efp = NULL;
 	FILE *fp = NULL;
-    int32_t seed = 0;
+    unsigned int seed = 0;
 	int iomode = 0;
-	uint32_t w[4];
+	unsigned int w[4];
 
     if (mode[0] == 'r' && mode[1] == 0)
     {
@@ -176,7 +166,6 @@ efopen(const char *filename, const char *mode)
 			efp->fp = fp;
 			efp->efp_cksum = INITCK;
 			efp->efp_seed = md_ntohl(seed);
-			efp->efp_fpos = ftell(fp);
 			efp->efp_iomode = iomode;
 		}
 	}
@@ -188,8 +177,8 @@ int
 efclose(EFILE *efp)
 {
 	int ret = -1;
-    int32_t cksum;
-	int32_t w[4];
+    unsigned int cksum;
+	unsigned int w[4];
 
     if (efp == NULL)
 		errno = EBADF;
@@ -308,18 +297,6 @@ efwriten(const void *ptr, size_t size, EFILE *efp)
     unsigned char bytes[4];
     unsigned char *buf = (unsigned char *) ptr;
 
-	if (size == 2)
-	{
-	    if (*little_endian)
-		{
-			bytes[1] = buf[0];
-			bytes[0] = buf[1];
-			buf = bytes;
-		}
-
-		return efwrite(buf,1,2,efp);
-	}
-
 	if (size == 4)
 	{
 	    if (*little_endian)
@@ -333,19 +310,19 @@ efwriten(const void *ptr, size_t size, EFILE *efp)
 
 		return efwrite(buf,1,4,efp);
 	}
-
-	return efwrite(buf,1,size,efp);
+	else
+		return efwrite(buf,1,size,efp);
 }
 
 size_t
 efreadn(void *ptr, size_t size, EFILE *efp)
 {
-    uint8_t bytes[4];
-    uint8_t *buf = ptr;
+    unsigned char bytes[4];
+    unsigned char *buf = ptr;
 
 	if (size == 4)
 	{
-		uint32_t *i = ptr;
+		unsigned int *i = ptr;
 
 		if (efread(buf, 4, 1, efp) == 1)
 		{
@@ -358,24 +335,7 @@ efreadn(void *ptr, size_t size, EFILE *efp)
 				buf = bytes;
 			}
     
-			*i = *((uint32_t *) buf);
-			return 1;
-		}
-	}
-	else if (size == 2)
-	{
-		uint16_t *i = ptr;
-
-		if (efread(buf, 2, 1, efp) == 1)
-		{
-			if (*little_endian)
-			{
-				bytes[1] = buf[0];
-				bytes[0] = buf[1];
-				buf = bytes;
-			}
-    
-			*i = *((uint16_t *) buf);
+			*i = *((unsigned int *) buf);
 			return 1;
 		}
 	}
@@ -388,18 +348,6 @@ efreadn(void *ptr, size_t size, EFILE *efp)
 /* we keep these to get some type checking enforced */
 
 void 
-rs_write_uchar(EFILE *efp, unsigned char c) 
-{ 
-	efwriten(&c, 1, efp); 
-}
-
-void 
-rs_read_uchar(EFILE *efp, unsigned char *c)   
-{ 
-	efreadn(c, 1, efp); 
-}
-
-void 
 rs_write_char(EFILE *efp, signed char c)           
 { 
 	efwriten(&c, 1, efp); 
@@ -409,30 +357,6 @@ void rs_read_char(EFILE *efp, signed char *c)
 { 
 	efreadn(c, 1, efp); 
 }
-
-void
-rs_write_short(EFILE *efp, signed short c)
-{
-	efwriten(&c, 2, efp);
-}
-
-void
-rs_read_short(EFILE *efp, signed short *i)
-{
-	efreadn(i, 2, efp);
-} 
-
-void
-rs_write_ushort(EFILE *efp, unsigned short c)
-{
-	efwriten(&c, 2, efp);
-}
-
-void
-rs_read_ushort(EFILE *efp, unsigned short *i)
-{
-	efreadn(i, 2, efp);
-} 
 
 void
 rs_write_int(EFILE *efp, signed int c)
@@ -791,7 +715,7 @@ rs_read_stats(EFILE *efp, struct stats *s)
     rs_read_int(efp,&s->s_dext);
     rs_read_int(efp,&s->s_const);
     rs_read_int(efp,&s->s_charisma);
-    rs_read_uint(efp,&s->s_exp);
+    rs_read_int(efp,&s->s_exp);
     rs_read_int(efp,&s->s_lvl);
     rs_read_int(efp,&s->s_arm);
     rs_read_int(efp,&s->s_hpt);
@@ -1201,7 +1125,7 @@ rs_write_room(EFILE *efp, struct room *r)
     rs_write_coord(efp, r->r_pos);
     rs_write_coord(efp, r->r_max);
     rs_write_uint(efp, r->r_flags);
-    rs_write_short(efp, r->r_fires); 
+    rs_write_int(efp, r->r_fires); 
     rs_write_coords(efp, r->r_exit, MAXDOORS);
 }
 
@@ -1211,7 +1135,7 @@ rs_read_room(EFILE *efp, struct room *r)
     rs_read_coord(efp,&r->r_pos);
     rs_read_coord(efp,&r->r_max);
     rs_read_uint(efp,&r->r_flags);
-    rs_read_short(efp, &r->r_fires);
+    rs_read_int(efp, &r->r_fires);
     rs_read_coords(efp, r->r_exit, MAXDOORS);
 }
 
@@ -1275,8 +1199,8 @@ rs_write_traps(EFILE *efp, struct trap *trap,int count)
     
     for(n=0; n<count; n++)
     {
-        rs_write_char(efp, trap[n].tr_type);
-        rs_write_char(efp, trap[n].tr_show);
+        rs_write_int(efp, trap[n].tr_type);
+        rs_write_int(efp, trap[n].tr_show);
         rs_write_coord(efp, trap[n].tr_pos);
         rs_write_uint(efp, trap[n].tr_flags);
     }
@@ -1295,8 +1219,8 @@ rs_read_traps(EFILE *efp, struct trap *trap, int count)
     else
 		for(n=0;n<value;n++)
         {   
-			rs_read_char(efp,&trap[n].tr_type);
-            rs_read_char(efp,&trap[n].tr_show);
+			rs_read_int(efp,&trap[n].tr_type);
+            rs_read_int(efp,&trap[n].tr_show);
             rs_read_coord(efp,&trap[n].tr_pos);
             rs_read_uint(efp,&trap[n].tr_flags);
 		}  
@@ -1314,7 +1238,7 @@ rs_write_monsters(EFILE *efp, struct monster *m, int count)
     {
         rs_write_int(efp, m[n].m_normal);
         rs_write_int(efp, m[n].m_wander);
-        rs_write_short(efp, m[n].m_numsum);
+        rs_write_int(efp, m[n].m_numsum);
     }
 }
 
@@ -1334,7 +1258,7 @@ rs_read_monsters(EFILE *efp, struct monster *m, int count)
     {
         rs_read_int(efp, &m[n].m_normal);
         rs_read_int(efp, &m[n].m_wander);
-		rs_read_short(efp, &m[n].m_numsum);
+		rs_read_int(efp, &m[n].m_numsum);
     }
 }
 
@@ -1386,7 +1310,7 @@ rs_write_object(EFILE *efp, struct object *o)
     rs_write_int(efp, o->o_type);
     rs_write_coord(efp, o->o_pos);
 	rs_write_string(efp, o->o_text);
-    rs_write_char(efp, o->o_launch);
+    rs_write_int(efp, o->o_launch);
     efwrite(o->o_damage, 1, sizeof(o->o_damage), efp);
     efwrite(o->o_hurldmg, 1, sizeof(o->o_hurldmg), efp);
     rs_write_int(efp, o->o_count);
@@ -1408,7 +1332,7 @@ rs_read_object(EFILE *efp, struct object *o)
     rs_read_int(efp, &o->o_type);
     rs_read_coord(efp, &o->o_pos);
 	rs_read_new_string(efp, &o->o_text);
-    rs_read_char(efp, &o->o_launch);
+    rs_read_int(efp, &o->o_launch);
     efread(o->o_damage, 1, sizeof(o->o_damage), efp);
     efread(o->o_hurldmg, 1, sizeof(o->o_hurldmg), efp);
     rs_read_int(efp, &o->o_count);
@@ -1551,13 +1475,13 @@ rs_write_thing(EFILE *efp, struct thing *t)
     rs_write_int(efp, 1);
     rs_write_int(efp, t->t_turn);
     rs_write_int(efp, t->t_wasshot);
-    rs_write_char(efp, t->t_type);
+    rs_write_int(efp, t->t_type);
     rs_write_int(efp, t->t_disguise);
-    rs_write_char(efp, t->t_oldch);
+    rs_write_int(efp, t->t_oldch);
     rs_write_int(efp, t->t_ctype);
     rs_write_int(efp, t->t_index);
-    rs_write_short(efp, t->t_no_move);
-    rs_write_short(efp, t->t_quiet);
+    rs_write_int(efp, t->t_no_move);
+    rs_write_int(efp, t->t_quiet);
     rs_write_int(efp, t->t_doorgoal);
     rs_write_coord(efp, t->t_pos);
     rs_write_coord(efp, t->t_oldpos);
@@ -1640,13 +1564,13 @@ rs_read_thing(EFILE *efp, struct thing *t)
 
     rs_read_int(efp, &t->t_turn);
     rs_read_int(efp, &t->t_wasshot);
-    rs_read_char(efp, &t->t_type);
+    rs_read_int(efp, &t->t_type);
     rs_read_int(efp, &t->t_disguise);
-    rs_read_char(efp, &t->t_oldch);
+    rs_read_int(efp, &t->t_oldch);
     rs_read_int(efp, &t->t_ctype);
     rs_read_int(efp, &t->t_index);
-    rs_read_short(efp, &t->t_no_move);
-    rs_read_short(efp, &t->t_quiet);
+    rs_read_int(efp, &t->t_no_move);
+    rs_read_int(efp, &t->t_quiet);
     rs_read_int(efp, &t->t_doorgoal);
     rs_read_coord(efp, &t->t_pos);
     rs_read_coord(efp, &t->t_oldpos);

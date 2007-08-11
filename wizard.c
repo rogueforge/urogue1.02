@@ -181,7 +181,7 @@ create_obj(int which_item, int which_type, int cursed)
     else if (which_type == 0) {
 	struct magic_item *wmi;
 	struct init_artifact *war;
-	char wmn;
+	int wmn;
 	int ii;
 	char numstr[20];
 

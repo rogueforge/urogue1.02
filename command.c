@@ -619,7 +619,7 @@ void
 search(int is_thief)
 {
     register int x, y;
-    register char ch;
+    register int ch;
 
     /*
      * Look all around the hero, if there is something hidden there,
@@ -845,7 +845,7 @@ d_level(void)
 void
 u_level(void)
 {
-    register char ch = 0;
+    register int ch = 0;
 
     if (has_artifact && ((ch = winat(hero.y, hero.x)) == STAIRS ||
 		(on(player, CANINWALL) && ISWEARING(R_LEVITATION)))) {
@@ -972,7 +972,7 @@ call(int mark)
 	    obj->o_mark[MARKLEN-1] = '\0';
 	}
 	else {
-	    guess[obj->o_which] = new((unsigned int) strlen(prbuf) + 1);
+	    guess[obj->o_which] = new(strlen(prbuf) + 1);
 	    strcpy(guess[obj->o_which], prbuf);
 	}
     }

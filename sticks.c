@@ -127,7 +127,7 @@ do_zap(int gotdir, int which, int blessed)
 	case WS_TELMON:
 	case WS_CANCEL:
 	{
-	    register char monster, oldch;
+	    register int monster, oldch;
 	    register int rm;
 
 	    y = hero.y;
@@ -229,7 +229,7 @@ do_zap(int gotdir, int which, int blessed)
 	}
 	when WS_HIT:
 	{
-	    register char ch;
+	    register int ch;
 	    struct object strike; /* don't want to change sticks attributes */
 
 	    delta.y += hero.y;
@@ -312,7 +312,7 @@ do_zap(int gotdir, int which, int blessed)
 	    }
 	when WS_ANTIM: {
 	    reg int m1, m2, x1, y1;
-	    reg char ch;
+	    reg int ch;
 	    reg struct linked_list *ll;
 	    reg struct thing *lt;
 
@@ -442,7 +442,7 @@ do_zap(int gotdir, int which, int blessed)
 		    register int m1, m2;
 		    coord mp;
 		    struct linked_list *titem;
-		    char ch;
+		    int ch;
 		    struct thing *th;
 		    for (m1=tp->t_pos.x-1 ; m1 <= tp->t_pos.x+1 ; m1++) {
 			for(m2=tp->t_pos.y-1 ; m2<=tp->t_pos.y+1 ; m2++) {
@@ -451,7 +451,7 @@ do_zap(int gotdir, int which, int blessed)
 				mp.x = m1;	/* create it */
 				mp.y = m2;
 				titem = new_item(sizeof(struct thing));
-				new_monster(titem,(short)tp->t_index,&mp,FALSE);
+				new_monster(titem,tp->t_index,&mp,FALSE);
 				th = THINGPTR(titem);
 				turn_on (*th, ISMEAN);
 				runto(&mp,&hero);
@@ -631,9 +631,9 @@ charge_str(struct object *obj)
 int
 shoot_bolt(struct thing *shooter, coord start, coord dir, int get_points, int reason, char *name, int damage)
 {
-    register char dirch, ch;
+    register int dirch, ch;
     register int used, change;
-    register short y, x;
+    register int y, x;
     coord pos;
     coord spotpos[BOLT_LENGTH];
     int ret_val = FALSE;	/* True if monster gets killed */
@@ -687,7 +687,7 @@ shoot_bolt(struct thing *shooter, coord start, coord dir, int get_points, int re
 			break;
 		    default:	/* A wall */
 			{
-			    char chy = CCHAR( mvinch(pos.y-dir.y, pos.x+dir.x) ),
+			    int chy = CCHAR( mvinch(pos.y-dir.y, pos.x+dir.x) ),
 				 chx = CCHAR( mvinch(pos.y+dir.y, pos.x-dir.x) );
 
 			    if (chy != WALL && chy != SECRETDOOR &&

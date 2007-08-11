@@ -105,7 +105,7 @@ do_chase(struct thing *th, int flee)
     register int stoprun = FALSE,	/* TRUE means we are there */
 		  rundoor;		/* TRUE means run to a door */
 	int mdead = 0;
-    register char sch;
+    register int sch;
     coord this;				/* Temporary destination for chaser */
 
     /* Make sure the monster can move */
@@ -223,7 +223,7 @@ do_chase(struct thing *th, int flee)
 	register struct linked_list *item;
 
 	if ((item = find_obj(ch_ret.y, ch_ret.x)) != NULL) {
-	    register char floor = (roomin(&ch_ret) == NULL) ? PASSAGE : FLOOR;
+	    register int floor = (roomin(&ch_ret) == NULL) ? PASSAGE : FLOOR;
 
 	    detach(lvl_obj, item);
 	    mvaddch(ch_ret.y, ch_ret.x, floor);
@@ -344,7 +344,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
     register int dist, thisdist, monst_dist = MAXINT;
     register struct linked_list *weapon;
     register coord *er = &tp->t_pos, *shoot_dir;
-    register char ch, mch;
+    register int ch, mch;
     register int next_player = FALSE;
     int deadflg;
 
@@ -766,7 +766,7 @@ int
 straight_shot(int ery, int erx, int eey, int eex, coord *shooting)
 {
     register int dy, dx;	/* Deltas */
-    char ch;
+    int ch;
 
     /* Does the monster have a straight shot at player */
     if ((ery != eey) && (erx != eex) &&
@@ -866,7 +866,7 @@ get_hurl(struct thing *tp)
 int
 can_blink(struct thing *tp)
 {
-    register short y, x, index=9;
+    register int y, x, index=9;
     coord tryp;	/* To hold the coordinates for use in diag_ok */
     int spots[9], found_one=FALSE;
 
@@ -885,8 +885,8 @@ can_blink(struct thing *tp)
     } while (index > 0);
 
     /* Find a suitable spot next to the player */
-    for (y=(short)hero.y-1; y<hero.y+2; y++)
-	for (x=(short)hero.x-1; x<hero.x+2; x++, index++) {
+    for (y=hero.y-1; y<hero.y+2; y++)
+	for (x=hero.x-1; x<hero.x+2; x++, index++) {
 	    /* Make sure x coordinate is in range and that we are
 	     * not at the player's position
 	     */
@@ -910,11 +910,11 @@ can_blink(struct thing *tp)
     /* If we found one, go to it */
     if (found_one) {
 	/* Find a legal spot */
-	while (spots[index=(short)rnd(9)] == FALSE) continue;
+	while (spots[index=rnd(9)] == FALSE) continue;
 
 	/* Get the coordinates */
-	y = (short)hero.y + (index/3) - 1;
-	x = (short)hero.x + (index % 3) - 1;
+	y = hero.y + (index/3) - 1;
+	x = hero.x + (index % 3) - 1;
 
 	/* Move the monster from the old space */
 	mvwaddch(cw, tp->t_pos.y, tp->t_pos.x, tp->t_oldch);

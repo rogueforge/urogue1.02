@@ -123,7 +123,7 @@ int
 step_ok(int y, int x, int can_on_monst, struct thing *flgptr)
 {
     register struct linked_list *item;
-    char ch;
+    int ch;
 
     /* What is here?  Don't check monster window if MONSTOK is set */
     if (can_on_monst == MONSTOK) ch = CCHAR( mvinch(y, x) );
@@ -211,7 +211,7 @@ status(int display)
 		s_ac = 0;
     static int s_intel, s_dext, s_wisdom, s_const, s_charisma;
     static int maxs_intel, maxs_dext, maxs_wisdom, maxs_const, maxs_charisma;
-    static long s_exp = 0;
+    static int s_exp = 0;
     static int s_carry, s_pack;
     int first_line=FALSE;
 
@@ -287,7 +287,7 @@ status(int display)
 line_two: 
     if (!display				&&
 	s_hp == stat_ptr->s_hpt			&& 
-	s_exp == (long)stat_ptr->s_exp		&& 
+	s_exp == stat_ptr->s_exp		&& 
         s_pur == purse && 
 	s_ac == (cur_armor != NULL ? cur_armor->o_ac : stat_ptr->s_arm) -
 		ring_value(R_PROTECT) && 

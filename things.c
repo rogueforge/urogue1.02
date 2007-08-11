@@ -179,7 +179,7 @@ inv_name(struct object *obj, int drop)
 int
 drop(struct linked_list *item)
 {
-    register char ch = 0;
+    register int ch = 0;
     register struct linked_list *obj, *nobj;
     register struct object *op;
 
@@ -388,14 +388,14 @@ new_thing(void)
 	    init_weapon(cur, cur->o_which);
 	    if (cursechance < 10)
 	    {
-		short bad=(rnd(10) < 1) ? 2 : 1;
+		int bad=(rnd(10) < 1) ? 2 : 1;
 
 		cur->o_flags |= ISCURSED;
 		cur->o_hplus -= bad;
 		cur->o_dplus -= bad;
 	    }
 	    else if (blesschance < 15) {
-		short good=(rnd(10) < 1) ? 2 : 1;
+		int good=(rnd(10) < 1) ? 2 : 1;
 
 		cur->o_hplus += good;
 		cur->o_dplus += good;
