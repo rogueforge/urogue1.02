@@ -194,7 +194,7 @@
      if (which_prayer >= 0 && which_prayer < num_prayers) nohw = TRUE;
  
      else if (slow_invent) {
- 	register char c;
+ 	register int c;
  
  	for (i=0; i<num_prayers; i++) {
  	    msg("");
@@ -407,7 +407,7 @@
     if (which_spell >= 0 && which_spell < num_spells) nohw = TRUE;
 
     else if (slow_invent) {
-	register char c;
+	register int c;
 
 	for (i=0; i<num_spells; i++) {
 	    msg("");

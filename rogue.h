@@ -1059,9 +1059,9 @@ void doadd(char *fmt, va_list ap); /* io.c */
 void msg(char *fmt, ...);
 void addmsg(char *fmt, ...);
 void endmsg(void);
-char readchar(WINDOW *win);
+int readchar(WINDOW *win);
 void restscr(WINDOW *scr);
-void wait_for(WINDOW *win, char ch);
+void wait_for(WINDOW *win, int ch);
 int shoot_ok(int ch);
 void status(bool display);
 int step_ok(int y, int x, int can_on_monst, struct thing *flgptr);
@@ -1111,7 +1111,7 @@ void aggravate(void);
 void look(bool wakeup);
 void add_haste(bool blessed);
 int get_dir(void);
-char *tr_name(char ch);
+char *tr_name(int ch);
 int secretdoor(int y, int x);
 struct linked_list *find_obj(int y, int x);
 void eat(void);
@@ -1124,19 +1124,19 @@ void genocide(void);
 int randmonster(bool wander, bool no_unique);
 void wanderer(void);
 struct linked_list *wake_monster(int y, int x);
-int id_monst(char monster);
+int id_monst(int monster);
 void sell(struct thing *tp);
 
 void light(coord *cp); /* move.c */
-char show(int y, int x);
+int show(int y, int x);
 bool blue_light(bool blessed, bool cursed);
-void do_run(char ch);
+void do_run(int ch);
 void corr_move(int dy, int dx);
 void do_move(int dy, int dx);
-char be_trapped(struct thing *th, coord *tc);
+int be_trapped(struct thing *th, coord *tc);
 void dip_it(void);
 coord *rndmove(struct thing *who);
-int isatrap(char ch);
+int isatrap(int ch);
 struct trap *trap_at(int y, int x);
 void set_trap(struct thing *tp, int y, int x);
 
@@ -1159,7 +1159,7 @@ void freeletter(struct linked_list *item); /* pack.c */
 void idenpack(void);
 bool add_pack(struct linked_list *item, bool silent);
 int inventory(struct linked_list *list, int type);
-void pick_up(char ch);
+void pick_up(int ch);
 void picky_inven(void);
 struct linked_list *get_item(char *purpose, int type);
 void del_pack(struct linked_list *what);
@@ -1250,7 +1250,7 @@ int get_worth(struct object *obj);
 void trans_line(void);
 
 int fall(struct linked_list *item, bool pr); /* weapons.c */
-void init_weapon(struct object *weap, char type);
+void init_weapon(struct object *weap, int type);
 void missile(int ydelta, int xdelta, struct linked_list *item, struct thing *tp);
 void do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp);
 int fallpos(coord *pos, coord *newpos, bool passages);
@@ -1330,10 +1330,10 @@ extern int has_artifact;		/* set for possesion of artifacts */
 extern int picked_artifact;		/* set for any artifacts picked up */
 extern int msg_index;			/* pointer to current message buffer */
 extern int luck;			/* how expensive things to buy thing */
-extern char take;			/* Thing the rogue is taking */
+extern int take;			/* Thing the rogue is taking */
 extern char prbuf[];			/* Buffer for sprintfs */
 extern char outbuf[];			/* Output buffer for stdout */
-extern char runch;			/* Direction player is running */
+extern int  runch;			/* Direction player is running */
 extern char *s_names[];			/* Names of the scrolls */
 extern char *p_colors[];		/* Colors of the potions */
 extern char *r_stones[];		/* Stone settings of the rings */

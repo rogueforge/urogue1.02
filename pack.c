@@ -352,7 +352,7 @@
   *	Add something to characters pack.
   */
  void
- pick_up(char ch)
+ pick_up(int ch)
  {
      switch(ch)
      {
@@ -380,7 +380,8 @@
  picky_inven(void)
  {
      register struct linked_list *item;
-     register char ch, mch;
+     register char ch;
+	 int mch;
  
      if (pack == NULL)
  	msg("You aren't carrying anything.");
@@ -415,8 +416,8 @@
  {
      reg struct linked_list *obj, *pit, *savepit = NULL;
      struct object *pob;
-     reg char ch, och, anr;
-     int cnt;
+     reg char anr;
+     int ch, och, cnt;
  
      if (pack == NULL)
  	msg("You aren't carrying anything.");

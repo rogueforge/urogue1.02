@@ -200,7 +200,7 @@ fall(struct linked_list *item, bool pr)
  *	Set up the initial goodies for a weapon
  */
 void
-init_weapon(struct object *weap, char type)
+init_weapon(struct object *weap, int type)
 {
 	register struct init_weps *iwp ;
 

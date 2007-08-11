@@ -69,10 +69,10 @@ int resurrect = 0;
 int auth_or[MAXAUTH];
 char curpurch[15];			/* name of item ready to buy */
 char PLAYER = VPLAYER;			/* what the player looks like */
-char take;				/* Thing the rogue is taking */
+int take;				/* Thing the rogue is taking */
 char prbuf[2*LINELEN];			/* Buffer for sprintfs */
 char outbuf[BUFSIZ];			/* Output buffer for stdout */
-char runch;				/* Direction player is running */
+int runch;				/* Direction player is running */
 char *s_names[MAXSCROLLS];		/* Names of the scrolls */
 char *p_colors[MAXPOTIONS];		/* Colors of the potions */
 char *r_stones[MAXRINGS];		/* Stone settings of the rings */

@@ -88,8 +88,9 @@ create_obj(bool which_item, int which_type, int cursed)
 {
     reg struct linked_list *item;
     reg struct object *obj;
-    reg int wh;
-    reg char ch, newitem, newtype = 0, *pt;
+    reg int wh, newitem;
+    reg char newtype = 0, *pt;
+	int ch;
     int msz, whc;
     WINDOW *thiswin;
     int tsize;
@@ -352,7 +353,7 @@ create_obj(bool which_item, int which_type, int cursed)
 int
 getbless(void)
 {
-	reg char bless;
+	reg int bless;
 
 	msg("Blessing? (+,-,n)");
 	bless = readchar(msgw);
@@ -542,7 +543,8 @@ teleport(void)
 int
 passwd(void)
 {
-    register char *sp, c;
+    register char *sp;
+	int c;
     char buf[LINELEN];
 
     msg("Wizard's Password:");
@@ -554,7 +556,7 @@ passwd(void)
 	else if (c == md_erasechar() && sp > buf)
 	    sp--;
 	else
-	    *sp++ = c;
+	    *sp++ = (char) c;
     if (sp == buf)
 	return FALSE;
     *sp = '\0';

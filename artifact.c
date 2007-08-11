@@ -1612,8 +1612,8 @@ get_bag(struct linked_list **bag)
 {
     reg struct linked_list *obj, *pit;
     struct object *pob;
-    reg char ch, och, anr;
-    int cnt;
+    reg char och, anr;
+    int ch, cnt;
 
     if (*bag == NULL) {
 	msg("You don't have anything in your bag.");

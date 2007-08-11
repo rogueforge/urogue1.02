@@ -30,9 +30,9 @@
 void
 command(void)
 {
-    register char ch = 0;
+    register int ch = 0;
     register int ntimes = 1;			/* Number of player moves */
-    static char countch, newcount = FALSE;
+    static int countch, newcount = FALSE;
     bool an_after = FALSE;
     static coord dta;
 
@@ -668,7 +668,7 @@ void
 help(void)
 {
     register struct h_list *strp = helpstr;
-    register char helpch;
+    register int helpch;
     register int cnt;
 
     msg("Character you want help for (* for all): ");
@@ -752,7 +752,8 @@ help(void)
 void
 identify(void)
 {
-    register char ch, *str;
+	int ch;
+    register char *str;
 
     msg("What do you want identified? ");
     ch = readchar(msgw);

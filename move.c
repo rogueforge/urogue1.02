@@ -31,7 +31,7 @@ coord nh;
  *	Start the hero running
  */
 void
-do_run(char ch)
+do_run(int ch)
 {
     running = TRUE;
     after = FALSE;
@@ -126,7 +126,7 @@ corr_move(int dy, int dx)
 void
 do_move(int dy, int dx)
 {
-    register char ch;
+    register int ch;
     coord old_hero;
     char hch;
 
@@ -298,7 +298,8 @@ light(coord *cp)
 {
     register struct room *rp;
     register int j, k, x, y;
-    register char ch, rch;
+    register char rch;
+	int ch;
     register struct linked_list *item;
     int jlow, jhigh, klow, khigh;	/* Boundaries of lit area */
 
@@ -470,7 +471,7 @@ blue_light(bool blessed, bool cursed)
  * show:
  *	returns what a certain thing will display as to the un-initiated
  */
-char
+int
 show(int y, int x)
 {
     register char ch = winat(y, x);
@@ -506,7 +507,7 @@ show(int y, int x)
  * be_trapped:
  *	The guy stepped on a trap.... Make him pay.
  */
-char
+int
 be_trapped(struct thing *th, coord *tc)
 {
     register struct trap *tp;
@@ -1214,7 +1215,7 @@ rndmove(struct thing *who)
  *	Returns TRUE if this character is some kind of trap
  */
 int
-isatrap(char ch)
+isatrap(int ch)
 {
 	switch(ch) {
 		case DARTTRAP:

@@ -559,7 +559,7 @@ get_monst:
  */
 
 int
-id_monst(char monster)
+id_monst(int monster)
 {
     register short result;
 

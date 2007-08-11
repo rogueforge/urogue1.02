@@ -26,7 +26,7 @@
  */
 
 char *
-tr_name(char ch)
+tr_name(int ch)
 {
     register char *s = "";
 
@@ -68,7 +68,8 @@ void
 look(bool wakeup)
 {
     register int x, y;
-    register char ch, och;
+    register int ch;
+	register int och;
     register int oldx, oldy;
     register bool inpass, horiz, vert, do_light = FALSE, do_blank = FALSE;
     register int passcount = 0;

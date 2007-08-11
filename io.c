@@ -178,12 +178,12 @@ shoot_ok(int ch)
  *	flushes stdout so that screen is up to date and then returns
  *	getchar.
  */
-char
+int
 readchar(WINDOW *win)
 {
-	char ch;
+	int ch;
 
-	ch = (char) md_readchar(win);
+	ch = md_readchar(win);
 
 	if ((ch == 3) || (ch == 0))
 	{
@@ -373,12 +373,12 @@ ministat(void)
  *	Sit around until the guy types the right key
  */
 void
-wait_for(WINDOW *win, char ch)
+wait_for(WINDOW *win, int ch)
 {
-    register char c;
+    register int c;
 
     if (ch == '\n')
-        while ((c = (char) wgetch(win)) != '\n' && c != '\r')
+        while ((c = wgetch(win)) != '\n' && c != '\r')
 	    continue;
     else
         while (readchar(win) != ch)
