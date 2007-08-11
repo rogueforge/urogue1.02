@@ -24,7 +24,7 @@ int author(void);
 void areuok(char *file);
 size_t encwrite (void *start, size_t size, FILE *outf);
 size_t encread (void *start, size_t size, FILE *infd);
-int putword (int word, FILE *file);
+size_t putword (unsigned int word, FILE *file);
 int getword (FILE *fd);
 
 int
@@ -320,8 +320,8 @@ encwrite (void *vstart, size_t size, FILE *outf)
  *****************************************************************/
 size_t
 encread (void *vstart, size_t size, FILE *infd)
-{ register int cksum = INITCK, seed, cnt, ch;
-  size_t length, stored;
+{ register int cksum = INITCK, seed, ch;
+  size_t length, stored, cnt;
   char *start = vstart;
 
   if (infd == NULL)
@@ -336,7 +336,7 @@ encread (void *vstart, size_t size, FILE *infd)
 # endif
   
   if ((length = fread (start, 1, min (size, stored), infd)) > 0)
-  { for (cnt = (int) length; cnt--; ) 
+  { for (cnt = length; cnt--; ) 
     { ch = (*start ^= ENCHAR) & 0xff;
       start++;
       cksum = ((cksum << 8) + ch) % CKMOD;
@@ -360,8 +360,8 @@ encread (void *vstart, size_t size, FILE *infd)
  * putword: Write out an encoded int word
  *****************************************************************/
 
-int
-putword (int word, FILE *file)
+size_t
+putword (unsigned int word, FILE *file)
 { struct wb w;
 
   w.w1 = rand ();  
@@ -369,7 +369,7 @@ putword (int word, FILE *file)
   w.w3 = rand ();  
   w.w4 = w.w1 ^ w.w2 ^ w.w3 ^ word;
   
-  return (int)(fwrite ((char *) &w, sizeof (struct wb), 1, file));
+  return fwrite ((char *) &w, sizeof (struct wb), 1, file);
 }
 
 /*****************************************************************

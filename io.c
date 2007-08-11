@@ -22,7 +22,7 @@
 #include "rogue.h"
 
 static char mbuf[2*BUFSIZ];
-static int newpos = 0;
+static size_t newpos = 0;
 
 /*
  * msg:
@@ -78,7 +78,7 @@ endmsg()
     msg_index = msg_index % 10;
     if (mpos)
     {
-	wmove(msgw, 0, mpos);
+	wmove(msgw, 0, (int)mpos);
 	waddstr(msgw, morestr);
 	draw(cw);
 	draw(msgw);
@@ -111,7 +111,7 @@ doadd(char *fmt, va_list ap)
 #else
 	vsprintf(&mbuf[newpos], fmt, ap);
 #endif
-    newpos = (int) strlen(mbuf);
+    newpos = strlen(mbuf);
 }
 
 /*

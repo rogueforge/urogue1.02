@@ -777,7 +777,7 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 	msg(terse ? "Call it: " : "What do you want to call it? ");
 	if (get_str(buf, msgw) == NORM)
 	{
-	    s_guess[which] = new((int)strlen(buf) + 1);
+	    s_guess[which] = new(strlen(buf) + 1);
 	    strcpy(s_guess[which], buf);
 	}
     }

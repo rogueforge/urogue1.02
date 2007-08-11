@@ -42,7 +42,7 @@ int seed;				/* Random number seed */
 int dnum;				/* Dungeon number */
 int max_level;				/* Deepest player has gone */
 int lost_dext;				/* amount of lost dexterity */
-int mpos = 0;
+size_t mpos = 0;
 int no_command = 0;
 int level = 1;
 int purse = 0;

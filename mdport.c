@@ -553,8 +553,8 @@ md_shellescape()
 #if defined(HAVE_WORKING_FORK)
     int ret_status;
     int pid;
-    void (*myquit)(int);
-    void (*myend)(int);
+    void (*myquit)(int sig);
+    void (*myend)(int sig);
     char *sh;
 
     sh = md_getshell();

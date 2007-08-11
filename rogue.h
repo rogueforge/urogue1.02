@@ -1074,7 +1074,7 @@ void _attach(struct linked_list **list, struct linked_list *item);
 void _free_list(struct linked_list **ptr);
 void discard(struct linked_list *item);
 struct linked_list *new_item(int size);
-char *new(int size);
+char *new(size_t size);
 struct linked_list *creat_item(void);
 
 
@@ -1215,7 +1215,7 @@ int save_file(char *file_name);
 size_t encwrite (void *start, size_t size, FILE *outf);
 size_t encread (void *start, size_t size, FILE *infd);
 int restore(char *file, char **envp);
-int putword (int word, FILE *file);
+size_t putword (int word, FILE *file);
 int getword (FILE *fd);
 
 void read_scroll(int which, int blessed); /* scrolls.c */
@@ -1303,7 +1303,7 @@ extern int level;			/* What level rogue is on */
 extern int trader;			/* number of purchases */
 extern int curprice;			/* price of an item */
 extern int purse;			/* How much gold the rogue has */
-extern int mpos;			/* Where cursor is on top line */
+extern size_t mpos;			/* Where cursor is on top line */
 extern int ntraps;			/* Number of traps on this level */
 extern int no_move;			/* Number of turns held in place */
 extern int no_command;			/* Number of turns asleep */

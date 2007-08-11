@@ -125,7 +125,7 @@ creat_item(void)
 }
 
 char *
-new(int size)
+new(size_t size)
 {
     register char *space = ALLOC(size);
     static char errbuf[LINELEN];

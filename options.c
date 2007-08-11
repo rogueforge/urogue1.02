@@ -250,10 +250,10 @@
  	{
  	    if (sp > buf)
  	    {
- 		register int i;
+ 		register size_t i;
  
  		sp--;
- 		for (i = (int) strlen(unctrl(*sp)); i; i--)
+ 		for (i = strlen(unctrl(*sp)); i; i--)
  		    waddch(win, '\b');
  	    }
  	    continue;
@@ -398,7 +398,7 @@
  			strcpy(op->o_opt, value);
  
  		    else if (*(int *)op->o_opt == -1) { /* Only init ability once */
- 			register int len = (int) strlen(value);
+ 			register size_t len = strlen(value);
  
  			if (isupper(value[0])) value[0] = (char) tolower(value[0]);
  			if (EQSTR(value, "fighter", len))

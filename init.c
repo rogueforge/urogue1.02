@@ -235,7 +235,7 @@ init_names(void)
 	    *cp++ = ' ' ;
 	}
 	*--cp = '\0' ;
-	s_names[i] = (char *) new((int)strlen(prbuf)+1) ;
+	s_names[i] = (char *) new(strlen(prbuf)+1) ;
 	s_know[i] = FALSE ;
 	s_guess[i] = NULL ;
 	strcpy(s_names[i], prbuf) ;

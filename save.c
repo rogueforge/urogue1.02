@@ -298,8 +298,8 @@ encwrite (void *vstart, size_t size, FILE *outf)
  *****************************************************************/
 size_t
 encread (void *vstart, size_t size, FILE *infd)
-{ register int cksum = INITCK, seed, cnt, ch;
-  size_t length, stored;
+{ register int cksum = INITCK, seed, ch;
+  size_t length, stored, cnt;
   char *start = vstart;
 
   if ((infd == NULL) || (size == 0))
@@ -314,7 +314,7 @@ encread (void *vstart, size_t size, FILE *infd)
 # endif
   
   if ((length = fread (start, 1, min (size, stored), infd)) > 0)
-  { for (cnt = (int) length; cnt--; ) 
+  { for (cnt = length; cnt--; ) 
     { ch = (*start++ ^= ENCHAR) & 0xff;
       cksum = ((cksum << 8) + ch) % CKMOD;
     }
@@ -337,7 +337,7 @@ encread (void *vstart, size_t size, FILE *infd)
  * putword: Write out an encoded int word
  *****************************************************************/
 
-int
+size_t
 putword (int word, FILE *file)
 { struct wb w;
 
@@ -346,7 +346,7 @@ putword (int word, FILE *file)
   w.w3 = rand ();  
   w.w4 = w.w1 ^ w.w2 ^ w.w3 ^ word;
   
-  return (int)(fwrite ((char *) &w, sizeof (struct wb), 1, file));
+  return fwrite ((char *) &w, sizeof (struct wb), 1, file);
 }
 
 /*****************************************************************
