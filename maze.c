@@ -95,7 +95,7 @@ do_maze(void)
   		rnd_pos(rp, &tp);
   	} until(mvwinch(stdscr, tp.y, tp.x) == FLOOR);
  
-	new_monster(item, (short) randmonster(FALSE, FALSE), &tp, FALSE);
+	new_monster(item, randmonster(FALSE, FALSE), &tp, FALSE);
   	/*
   	 * See if we want to give it a treasure to carry around.
   	 */

@@ -224,7 +224,7 @@ fight(coord *mp, struct object *weap, int thrown)
 		}
 		else
 	             for (i=0; i<monsters[tp->t_index].m_numsum; i++)
-			creat_mons(&player, (short) which, FALSE);
+			creat_mons(&player, which, FALSE);
 	    }
 
 	    /* Can the player confuse? */
@@ -613,7 +613,7 @@ attack(struct thing *mp, struct object *weapon, int thrown)
 			|| ISWEARING(R_SUSABILITY))
 		    msg("You smell an unpleasant odor.");
 		else {
-		    short odor_str = (short) -(rnd(6)+1);
+		    int odor_str = -(rnd(6)+1);
 
 		    if (on(player, CANSCENT)) {
 			msg("You pass out from a foul odor.");

@@ -1139,15 +1139,15 @@ set_trap(struct thing *tp, int y, int x)
 	mvwaddstr(hw, 0, 0, "Which kind of trap do you wish to set? ");
 	draw(hw);
 
-	selection = (short) ((readchar(hw) & 0177) - '0');
+	selection = ((readchar(hw) & 0177) - '0');
 	while (selection < 1 || selection > 7) {
-	    if (selection == (short) ESCAPE - (short) '0') {
+	    if (selection == ESCAPE - '0') {
 		after = FALSE;
 		return;
 	    }
 	    mvwaddstr(hw, 0, 0, "Please enter a selection between 1 and 7:  ");
 	    draw(hw);
-	    selection = (short) ((readchar(hw) & 0177) - '0');
+	    selection = ((readchar(hw) & 0177) - '0');
 	}
     }
 

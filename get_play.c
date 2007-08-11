@@ -137,14 +137,14 @@ again:
 	/* And some global ones too! */
 	pstats.s_lvl = 1;
 	pstats.s_exp = 0L;
-	pstats.s_str = (short) def_array[i][I_STR];
-	pstats.s_intel = (short) def_array[i][I_INTEL];
-	pstats.s_wisdom = (short) def_array[i][I_WIS];
-	pstats.s_dext = (short) def_array[i][I_DEX];
-	pstats.s_const = (short) def_array[i][I_WELL];
-	pstats.s_charisma = (short) def_array[i][I_APPEAL];
+	pstats.s_str = def_array[i][I_STR];
+	pstats.s_intel = def_array[i][I_INTEL];
+	pstats.s_wisdom = def_array[i][I_WIS];
+	pstats.s_dext = def_array[i][I_DEX];
+	pstats.s_const = def_array[i][I_WELL];
+	pstats.s_charisma = def_array[i][I_APPEAL];
 	max_stats.s_hpt = pstats.s_hpt = def_array[i][I_HITS];
-	player.t_ctype = (short) def_array[i][I_CHAR];
+	player.t_ctype = def_array[i][I_CHAR];
 	player.t_quiet = 0;
 	strcpy(pstats.s_dmg, "1d4");
 	pstats.s_arm = 10 ;

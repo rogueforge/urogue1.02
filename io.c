@@ -209,8 +209,8 @@ status(int display)
     static int hpwidth = 0, s_hungry = -1;
     static int s_lvl = -1, s_pur, s_hp = -1, s_str, maxs_str, 
 		s_ac = 0;
-    static short s_intel, s_dext, s_wisdom, s_const, s_charisma;
-    static short maxs_intel, maxs_dext, maxs_wisdom, maxs_const, maxs_charisma;
+    static int s_intel, s_dext, s_wisdom, s_const, s_charisma;
+    static int maxs_intel, maxs_dext, maxs_wisdom, maxs_const, maxs_charisma;
     static long s_exp = 0;
     static int s_carry, s_pack;
     bool first_line=FALSE;

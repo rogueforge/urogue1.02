@@ -167,7 +167,7 @@ do_chase(struct thing *th, int flee)
 		    /* Maximize distance if fleeing, otherwise minimize it */
 		    if ((flee && (dist > maxdist)) ||
 			(!flee && (dist < mindist))) {
-			th->t_doorgoal = (short) i;	/* Use this door */
+			th->t_doorgoal = i;	/* Use this door */
 			this = exit;
 			mindist = maxdist = dist;
 		    }
@@ -179,7 +179,7 @@ do_chase(struct thing *th, int flee)
 	if (dist == MININT) {
 	    /* If we were on a door, go ahead and use it */
 	    if (last_door != -1) {
-		th->t_doorgoal = (short) last_door;
+		th->t_doorgoal = last_door;
 		this = th->t_oldpos;
 		dist = 0;	/* Indicate that we found a door */
 	    }
@@ -382,7 +382,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
     else if (on(*tp, CANBREATHE) && (shoot_dir) &&
 	     (rnd(100) < 67) &&
 	     (DISTANCE(er->y, er->x, ee->y, ee->x) < BOLT_LENGTH*BOLT_LENGTH)) {
-		register short chance;
+		register int chance;
 		register char *breath;
 
 		/* Will it breathe at random */
@@ -391,7 +391,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
 			turn_off(*tp, CANBRANDOM);
 
 		    /* Select type of breath */
-		    chance = (short) rnd(100);
+		    chance = rnd(100);
 		    if (chance < 11) breath = "acid";
 		    else if (chance < 22) breath = "flame";
 		    else if (chance < 33) breath = "lightning bolt";

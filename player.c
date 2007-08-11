@@ -158,7 +158,8 @@
  void  
  pray(void)
  {
-     register short i, num_prayers, which_prayer;
+     register int i, which_prayer;
+	 register int num_prayers;
      register bool nohw = FALSE;
  
      if (player.t_ctype != C_CLERIC && pstats.s_wisdom < 17) {
@@ -173,7 +174,7 @@
  	num_prayers = 0;
  
      if (player.t_ctype == C_CLERIC) 
- 	num_prayers = num_prayers + (short) pstats.s_lvl;
+ 	num_prayers += pstats.s_lvl;
  
      if (player.t_ctype != C_MAGICIAN && player.t_ctype != C_CLERIC
   		&& ISWEARING(R_WIZARD))
@@ -186,8 +187,8 @@
      msg("Which prayer are you offering [%d points left]? (* for list): ",
  			pstats.s_wisdom * pstats.s_lvl - pray_time);
  
-     which_prayer = (short) ((readchar(msgw) & 0177) - 'a');
-     if (which_prayer == (short) ESCAPE - (short) 'a') {
+     which_prayer = ((readchar(msgw) & 0177) - 'a');
+     if (which_prayer == ESCAPE - 'a') {
  	after = FALSE;
  	return;
      }
@@ -199,7 +200,7 @@
  	for (i=0; i<num_prayers; i++) {
  	    msg("");
  	    mvwaddch(cw, 0, 0, '[');
- 	    waddch(cw, (char) ((short) 'a' + i));
+ 	    waddch(cw, 'a' + i);
  	    wprintw(cw, ", %d/%d] A prayer for ", cleric_spells[i].s_cost,
  			pstats.s_wisdom * pstats.s_lvl - pray_time);
  	    if (cleric_spells[i].s_type == TYP_POTION)
@@ -231,7 +232,7 @@
  	touchwin(hw);
  	for (i=0; i<num_prayers; i++) {
  	    mvwaddch(hw, i+2, 0, '[');
- 	    waddch(hw, (char) ((short) 'a' + i));
+ 	    waddch(hw, 'a' + i);
  	    wprintw(hw, ", %2d] A prayer for ", cleric_spells[i].s_cost);
  	    if (cleric_spells[i].s_type == TYP_POTION)
  		waddstr(hw, p_magic[cleric_spells[i].s_which].mi_name);
@@ -247,9 +248,9 @@
      }
  
      if (!nohw) {
- 	which_prayer = (short) ((readchar(hw) & 0177) - 'a');
+ 	which_prayer = ((readchar(hw) & 0177) - 'a');
  	while (which_prayer < 0 || which_prayer >= num_prayers) {
- 	    if (which_prayer == (short) ESCAPE - (short) 'a') {
+ 	    if (which_prayer == ESCAPE - 'a') {
  		after = FALSE;
  		return;
  	    }
@@ -257,7 +258,7 @@
  	    wclrtoeol(hw);
  	    waddstr(hw, "Please enter one of the listed prayers. ");
  	    draw(hw);
- 	    which_prayer = (short) ((readchar(hw) & 0177) - 'a');
+ 	    which_prayer = ((readchar(hw) & 0177) - 'a');
  	}
      }
  
@@ -371,7 +372,8 @@
  void 
  cast(void)
  {
-     register short i, num_spells, which_spell;
+     register int i, which_spell;
+	 register int num_spells;
      register int nohw = FALSE;
  
      if (player.t_ctype != C_MAGICIAN && pstats.s_intel < 16) {
@@ -386,7 +388,7 @@
  	num_spells = 0;
  
      if (player.t_ctype == C_MAGICIAN) 
- 	num_spells = num_spells + (short) pstats.s_lvl;
+ 	num_spells += pstats.s_lvl;
  
      if (player.t_ctype != C_MAGICIAN && player.t_ctype != C_CLERIC
   		&& ISWEARING(R_WIZARD))
@@ -399,8 +401,8 @@
     msg("Which spell are you casting [%d points left]? (* for list): ",
 			pstats.s_intel * pstats.s_lvl - spell_power);
 
-    which_spell = (short) ((readchar(msgw) & 0177) - 'a');
-    if (which_spell == (short) ESCAPE - (short) 'a') {
+    which_spell = ((readchar(msgw) & 0177) - 'a');
+    if (which_spell ==  ESCAPE - 'a') {
 	after = FALSE;
 	return;
     }
@@ -412,7 +414,7 @@
 	for (i=0; i<num_spells; i++) {
 	    msg("");
 	    mvwaddch(cw, 0, 0, '[');
-	    waddch(cw, (char) ((short) 'a' + i));
+	    waddch(cw, ('a' + i));
 	    wprintw(cw, ", %d/%d] A spell of ", magic_spells[i].s_cost,
 			pstats.s_intel * pstats.s_lvl - spell_power);
 	    if (magic_spells[i].s_type == TYP_POTION)
@@ -444,7 +446,7 @@
 	touchwin(hw);
 	for (i=0; i<num_spells; i++) {
 	    mvwaddch(hw, i+2, 0, '[');
-	    waddch(hw, (char) ((short) 'a' + i));
+	    waddch(hw, 'a' + i);
 	    wprintw(hw, ", %2d] A spell of ", magic_spells[i].s_cost);
 	    if (magic_spells[i].s_type == TYP_POTION)
 		waddstr(hw, p_magic[magic_spells[i].s_which].mi_name);
@@ -460,9 +462,9 @@
     }
 
     if (!nohw) {
-	which_spell = (short) ((readchar(hw) & 0177) - 'a');
+	which_spell = ((readchar(hw) & 0177) - 'a');
 	while (which_spell < 0 || which_spell >= num_spells) {
-	    if (which_spell == (short) ESCAPE - (short) 'a') {
+	    if (which_spell == ESCAPE - 'a') {
 		after = FALSE;
 		return;
 	    }
@@ -471,7 +473,7 @@
 	    wclrtoeol(hw);
 	    waddstr(hw, "Please enter one of the listed spells. ");
 	    draw(hw);
-	    which_spell = (short) ((readchar(hw) & 0177) - 'a');
+	    which_spell = ((readchar(hw) & 0177) - 'a');
 	}
     }
 

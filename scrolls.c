@@ -192,10 +192,10 @@ read_scroll(int which, int blessed)
 	    if (cursed) {
 		i = rnd(4) + 3;
 		for(j=0; j<i; j++)
-		    creat_mons(&player, (short) 0, TRUE);
+		    creat_mons(&player, 0, TRUE);
 	    }
 	    else
-		creat_mons(&player, (short) 0, TRUE);
+		creat_mons(&player, 0, TRUE);
 	when S_IDENT:
 	    /* 
 	     * if its blessed then identify everything in the pack
@@ -554,13 +554,13 @@ pet_message:	    msg("The dungeon begins to rumble and shake!");
 			else if (is_r_on(lb)) {
 			    switch(lb->o_which) {
 				when R_ADDSTR:
-				    pstats.s_str = pstats.s_str + (short) howmuch;
+				    pstats.s_str += howmuch;
 				when R_ADDHIT:
-				    pstats.s_dext = pstats.s_dext + (short) howmuch;
+				    pstats.s_dext += howmuch;
 				when R_ADDINTEL:
-				    pstats.s_intel = pstats.s_intel + (short) howmuch;
+				    pstats.s_intel += howmuch;
 				when R_ADDWISDOM:
-				    pstats.s_wisdom = pstats.s_wisdom + (short) howmuch;
+				    pstats.s_wisdom += howmuch;
 				default:
 				    ;
 			     }
@@ -830,7 +830,7 @@ creat_mons(struct thing *person, int monster, int report)
 	struct linked_list *nitem;
 
 	nitem = new_item(sizeof (struct thing));
-	new_monster(nitem, monster == 0 ? (short) randmonster(FALSE, FALSE)
+	new_monster(nitem, monster == 0 ? randmonster(FALSE, FALSE)
 					: monster, &mp, TRUE);
 	runto(&mp, &hero);
 	light(&hero);

@@ -29,7 +29,7 @@ void
 doctor(struct thing *tp)
 {
     register int ohp;
-    register short limit, new_points;
+    register int limit, new_points;
     register struct stats *curp; /* current stats pointer */
     register struct stats *maxp; /* max stats pointer */
 
@@ -42,20 +42,20 @@ doctor(struct thing *tp)
     tp->t_quiet++;
     switch (tp->t_ctype) {
 	when C_MAGICIAN:
-	    limit = 4 - (short)curp->s_lvl/2;
-	    new_points = (short) curp->s_lvl;
+	    limit = 4 - curp->s_lvl/2;
+	    new_points = curp->s_lvl;
 	when C_THIEF:
-	    limit = 8 - (short)curp->s_lvl;
-	    new_points = (short) curp->s_lvl - 2;
+	    limit = 8 - curp->s_lvl;
+	    new_points = curp->s_lvl - 2;
 	when C_CLERIC:
-	    limit = 8 - (short)curp->s_lvl;
-	    new_points = (short) curp->s_lvl - 3;
+	    limit = 8 - curp->s_lvl;
+	    new_points = curp->s_lvl - 3;
 	when C_FIGHTER:
-	    limit = 16 - (short)curp->s_lvl*2;
-	    new_points = (short) curp->s_lvl - 5;
+	    limit = 16 - curp->s_lvl*2;
+	    new_points = curp->s_lvl - 5;
 	when C_MONSTER:
-	    limit = 16 - (short)curp->s_lvl;
-	    new_points = (short) curp->s_lvl - 6;
+	    limit = 16 - curp->s_lvl;
+	    new_points = curp->s_lvl - 6;
 	otherwise:
 	    debug("What a strange character you are!");
 	    return;
@@ -266,7 +266,7 @@ res_strength(void)
 
     /* Otherwise, put player at the maximum strength */
     else {
-	pstats.s_str = max_stats.s_str + (short) ring_value(R_ADDSTR) + 
+	pstats.s_str = max_stats.s_str + ring_value(R_ADDSTR) + 
 		(on(player, POWERSTR) ? 10 : 0);
     }
 

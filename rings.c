@@ -71,13 +71,13 @@ ring_on(void)
     switch (obj->o_which)
     {
 	when R_ADDSTR:
-	    pstats.s_str = pstats.s_str + (short) obj->o_ac;
+	    pstats.s_str += obj->o_ac;
 	when R_ADDHIT:
-	    pstats.s_dext = pstats.s_dext + (short) obj->o_ac;
+	    pstats.s_dext += obj->o_ac;
 	when R_ADDINTEL:
-	    pstats.s_intel = pstats.s_intel + (short) obj->o_ac;
+	    pstats.s_intel += obj->o_ac;
 	when R_ADDWISDOM:
-	    pstats.s_wisdom = pstats.s_wisdom + (short) obj->o_ac;
+	    pstats.s_wisdom += obj->o_ac;
 	when R_SEEINVIS:
 	    if (off(player, PERMBLIND)) {
 		turn_on(player, CANSEE);

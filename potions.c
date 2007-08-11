@@ -137,7 +137,7 @@ quaff(int which, int blessed)
 		    p_know[P_HEALING] = TRUE;
 	    }
 	when P_ABIL: {
-		short ctype;
+		int ctype;
 
 		/*
 		 * if blessed then fix all attributes
@@ -154,7 +154,7 @@ quaff(int which, int blessed)
 		    if (rnd(100) < 70) 
 			ctype = player.t_ctype;
 		    else do {
-			ctype = (short) rnd(4);
+			ctype = rnd(4);
 			} while (ctype == player.t_ctype);
 
 		    /* Small chance of doing constitution instead */
@@ -613,7 +613,7 @@ quaff(int which, int blessed)
 	lost_dext = 0;
     }
     else {
-	pstats.s_dext = max_stats.s_dext + (short) ring_value(R_ADDHIT) +
+	pstats.s_dext = max_stats.s_dext + ring_value(R_ADDHIT) +
 		(on(player, POWERDEXT) ? 10 : 0);
     }
 
@@ -631,13 +631,13 @@ quaff(int which, int blessed)
 
     /* Discount the ring value */
     ring_str = ring_value(R_ADDWISDOM) + (on(player, POWERWISDOM) ? 10 : 0);
-    pstats.s_wisdom = pstats.s_wisdom - (short) ring_str;
+    pstats.s_wisdom -= ring_str;
 
     if (pstats.s_wisdom < max_stats.s_wisdom )
 	pstats.s_wisdom = max_stats.s_wisdom;
 
     /* Redo the rings */
-    pstats.s_wisdom = pstats.s_wisdom + (short) ring_str;
+    pstats.s_wisdom += ring_str;
  }
 
  /*
@@ -651,13 +651,13 @@ quaff(int which, int blessed)
 
     /* Discount the ring value */
     ring_str = ring_value(R_ADDINTEL) + (on(player, POWERINTEL) ? 10 : 0);
-    pstats.s_intel = pstats.s_intel - (short) ring_str;
+    pstats.s_intel -= ring_str;
 
     if (pstats.s_intel < max_stats.s_intel ) 
 	pstats.s_intel = max_stats.s_intel;
 
     /* Redo the rings */
-    pstats.s_intel = pstats.s_intel + (short) ring_str;
+    pstats.s_intel += ring_str;
  }
 
 
@@ -689,7 +689,7 @@ quaff(int which, int blessed)
 
     /* Undo any ring changes */
     ring_str = ring_value(R_ADDINTEL) + (on(player, POWERINTEL) ? 10 : 0);
-    pstats.s_intel = pstats.s_intel - (short) ring_str;
+    pstats.s_intel -= ring_str;
 
     /* Now do the potion */
     if (cursed) {
@@ -706,7 +706,7 @@ quaff(int which, int blessed)
 	    max_stats.s_intel = pstats.s_intel;
 
     /* Now put back the ring changes */
-    pstats.s_intel = pstats.s_intel + (short) ring_str;
+    pstats.s_intel += ring_str;
  }
 
 
@@ -720,7 +720,7 @@ quaff(int which, int blessed)
 
     /* Undo any ring changes */
     ring_str = ring_value(R_ADDWISDOM) + (on(player, POWERWISDOM) ? 10 : 0);
-    pstats.s_wisdom = pstats.s_wisdom - (short) ring_str;
+    pstats.s_wisdom -= ring_str;
 
     /* Now do the potion */
     if (cursed) {
@@ -737,7 +737,7 @@ quaff(int which, int blessed)
 	max_stats.s_wisdom = pstats.s_wisdom;
 
     /* Now put back the ring changes */
-    pstats.s_wisdom = pstats.s_wisdom + (short) ring_str;
+    pstats.s_wisdom += ring_str;
  }
 
 

@@ -101,7 +101,7 @@ death(int monst)
 		    item = pack;
 		}
 		pstats.s_hpt = pstats.s_const;
-		pstats.s_const = (short) max(pstats.s_const - roll(2,2), 3);
+		pstats.s_const = max(pstats.s_const - roll(2,2), 3);
 	    }
 	    pstats.s_lvl = max(pstats.s_lvl, 1);
 	    no_command += 2 + rnd(4);

@@ -784,12 +784,12 @@ void
 rs_write_stats(EFILE *efp, struct stats *s)
 {
     rs_write_marker(efp, RSID_STATS);
-    rs_write_short(efp, s->s_str);
-    rs_write_short(efp, s->s_intel);
-    rs_write_short(efp, s->s_wisdom);
-    rs_write_short(efp, s->s_dext);
-    rs_write_short(efp, s->s_const);
-    rs_write_short(efp, s->s_charisma);
+    rs_write_int(efp, s->s_str);
+    rs_write_int(efp, s->s_intel);
+    rs_write_int(efp, s->s_wisdom);
+    rs_write_int(efp, s->s_dext);
+    rs_write_int(efp, s->s_const);
+    rs_write_int(efp, s->s_charisma);
     rs_write_uint(efp, s->s_exp);
     rs_write_int(efp, s->s_lvl);
     rs_write_int(efp, s->s_arm);
@@ -803,12 +803,12 @@ void
 rs_read_stats(EFILE *efp, struct stats *s)
 {
     rs_read_marker(efp, RSID_STATS);
-    rs_read_short(efp,&s->s_str);
-    rs_read_short(efp,&s->s_intel);
-    rs_read_short(efp,&s->s_wisdom);
-    rs_read_short(efp,&s->s_dext);
-    rs_read_short(efp,&s->s_const);
-    rs_read_short(efp,&s->s_charisma);
+    rs_read_int(efp,&s->s_str);
+    rs_read_int(efp,&s->s_intel);
+    rs_read_int(efp,&s->s_wisdom);
+    rs_read_int(efp,&s->s_dext);
+    rs_read_int(efp,&s->s_const);
+    rs_read_int(efp,&s->s_charisma);
     rs_read_uint(efp,&s->s_exp);
     rs_read_int(efp,&s->s_lvl);
     rs_read_int(efp,&s->s_arm);
@@ -1572,11 +1572,11 @@ rs_write_thing(EFILE *efp, struct thing *t)
     rs_write_char(efp, t->t_type);
     rs_write_char(efp, t->t_disguise);
     rs_write_char(efp, t->t_oldch);
-    rs_write_short(efp, t->t_ctype);
-    rs_write_short(efp, t->t_index);
+    rs_write_int(efp, t->t_ctype);
+    rs_write_int(efp, t->t_index);
     rs_write_short(efp, t->t_no_move);
     rs_write_short(efp, t->t_quiet);
-    rs_write_short(efp, t->t_doorgoal);
+    rs_write_int(efp, t->t_doorgoal);
     rs_write_coord(efp, t->t_pos);
     rs_write_coord(efp, t->t_oldpos);
 
@@ -1661,11 +1661,11 @@ rs_read_thing(EFILE *efp, struct thing *t)
     rs_read_char(efp, &t->t_type);
     rs_read_char(efp, &t->t_disguise);
     rs_read_char(efp, &t->t_oldch);
-    rs_read_short(efp, &t->t_ctype);
-    rs_read_short(efp, &t->t_index);
+    rs_read_int(efp, &t->t_ctype);
+    rs_read_int(efp, &t->t_index);
     rs_read_short(efp, &t->t_no_move);
     rs_read_short(efp, &t->t_quiet);
-    rs_read_short(efp, &t->t_doorgoal);
+    rs_read_int(efp, &t->t_doorgoal);
     rs_read_coord(efp, &t->t_pos);
     rs_read_coord(efp, &t->t_oldpos);
 

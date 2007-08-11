@@ -372,7 +372,7 @@ void
 makemon(void) 
 {
     register int i;
-    register short which_monst;
+    register int which_monst;
     register int num_monst = NUMMONST+1, pres_monst=1, num_lines=2*(LINES-3);
     char monst_name[40];
 
@@ -425,7 +425,7 @@ makemon(void)
 	    msg("");
 	    return;
 	}
-	which_monst = (short) atoi(monst_name);
+	which_monst = atoi(monst_name);
 	if (which_monst < 1 || which_monst > NUMMONST+1) {
 	    mvwaddstr(hw, 0, 0, "Please enter a number in the displayed range -- ");
 	    draw(hw);
@@ -455,10 +455,10 @@ teleport(void)
 	msg("Where do you wish to teleport to? (* for help)");
 	wmove(cw, hero.y, hero.x);
 	draw(cw);
-	which = (short) (readchar(cw) & 0177);
-	while (which != (short)ESCAPE 
-		&& which != (short)LINEFEED
-		&& which != (short)CARRIAGE_RETURN) {
+	which = (readchar(cw) & 0177);
+	while (which != ESCAPE 
+		&& which != LINEFEED
+		&& which != CARRIAGE_RETURN) {
 	    switch(which) {
 		when 'h': c.x--;
 		when 'j': c.y++;
@@ -473,7 +473,7 @@ teleport(void)
 	    c.x = min(c.x, COLS - 1);
 	    wmove(cw, c.y, c.x);
 	    draw(cw);
-	    which = (short) (readchar(cw) & 0177);
+	    which = (readchar(cw) & 0177);
 	} 
 	which = winat(c.y, c.x);
 	if ((which == FLOOR || which == PASSAGE || which == DOOR) &&

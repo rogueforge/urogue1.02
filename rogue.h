@@ -788,12 +788,12 @@ struct trap {
  * Structure describing a fighting being
  */
 struct stats {
-    short s_str;			/* Strength */
-    short s_intel;			/* Intelligence */
-    short s_wisdom;			/* Wisdom */
-    short s_dext;			/* Dexterity */
-    short s_const;			/* Constitution */
-    short s_charisma;			/* Charisma */
+    int s_str;			/* Strength */
+    int s_intel;			/* Intelligence */
+    int s_wisdom;			/* Wisdom */
+    int s_dext;			/* Dexterity */
+    int s_const;			/* Constitution */
+    int s_charisma;			/* Charisma */
     unsigned int s_exp;		/* Experience */
     int s_lvl;				/* Level of mastery */
     int s_arm;				/* Armor class */
@@ -824,11 +824,11 @@ struct thing {
     char t_type;			/* What it is */
     char t_disguise;			/* What mimic looks like */
     char t_oldch;			/* Character that was where it was */
-    short t_ctype;			/* Character type */
-    short t_index;			/* Index into monster table */
+    int t_ctype;			/* Character type */
+    int t_index;			/* Index into monster table */
     short t_no_move;			/* How long the thing can't move */
     short t_quiet;			/* used in healing */
-    short t_doorgoal;			/* What door are we heading to? */
+    int t_doorgoal;			/* What door are we heading to? */
     coord t_pos;			/* Position */
     coord t_oldpos;			/* Last position */
     coord *t_dest;			/* Where it is running to */

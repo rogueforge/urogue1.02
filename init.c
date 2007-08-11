@@ -111,15 +111,15 @@ init_player(void)
 	}
 	char_type-- ;
     }
-    player.t_ctype = (short) char_type ;
+    player.t_ctype = char_type ;
     player.t_quiet = 0;
     max_stats.s_hpt = pstats.s_hpt = 15 + rnd(5);
-    pstats.s_str = 8 + (short) rnd(5) ;
-    pstats.s_intel = 8 + (short) rnd(5) ;
-    pstats.s_wisdom = 8 + (short) rnd(5) ;
-    pstats.s_dext = 8 + (short) rnd(5) ;
-    pstats.s_const = 10 + (short) rnd(8) ;
-    pstats.s_charisma = 8 + (short) rnd(4) ;
+    pstats.s_str = 8 + rnd(5) ;
+    pstats.s_intel = 8 + rnd(5) ;
+    pstats.s_wisdom = 8 + rnd(5) ;
+    pstats.s_dext = 8 + rnd(5) ;
+    pstats.s_const = 10 + rnd(8) ;
+    pstats.s_charisma = 8 + rnd(4) ;
     strcpy(pstats.s_dmg,"1d4");
     pstats.s_arm = 10 ;
 
@@ -127,14 +127,14 @@ init_player(void)
     switch (char_type) {
 	when C_FIGHTER:
 	    pstats.s_str = (special == 4) ? 18 : 16 ;
-	    pstats.s_const = pstats.s_const + (short) rnd(4);
+	    pstats.s_const += rnd(4);
 	    strcpy(pstats.s_dmg,"2d4") ;
 	    pstats.s_arm = 8;
 	when C_MAGICIAN:
 	    pstats.s_intel = (special == 4) ? 18 : 16 ;
 	when C_CLERIC:
 	    pstats.s_wisdom = (special == 4) ? 18 : 16 ;
-	    pstats.s_str = pstats.s_str + (short) rnd(4);
+	    pstats.s_str += rnd(4);
 	when C_THIEF:
 	    pstats.s_dext = (special == 4) ? 18 : 16 ;
     }

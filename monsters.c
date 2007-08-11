@@ -74,13 +74,14 @@ new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
     register struct thing *tp;
     register struct monster *mp;
     register char *ip, *hitp;
-    register short i, min_intel, max_intel;
-    register short num_dice, num_sides=8, num_extra=0;
+    register int i;
+	register int min_intel, max_intel;
+    register int num_dice, num_sides=8, num_extra=0;
 
     attach(mlist, item);
     tp = THINGPTR(item);
 	tp->t_dest = NULL;
-    tp->t_index = (short) type;
+    tp->t_index = type;
     tp->t_wasshot = FALSE;
     tp->t_type = monsters[type].m_appear;
     tp->t_ctype = C_MONSTER;
@@ -94,11 +95,11 @@ new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
 
     /* Figure out monster's hit points */
     hitp = mp->m_stats.s_hpt;
-    num_dice = (short) atoi(hitp);
+    num_dice = atoi(hitp);
     if ((hitp = strchr(hitp, 'd')) != NULL) {	/* strchr was index */
-	num_sides = (short) atoi(++hitp);
+	num_sides = atoi(++hitp);
 	if ((hitp = strchr(hitp, '+')) != NULL)
-	    num_extra = (short) atoi(++hitp);
+	    num_extra = atoi(++hitp);
     }
 
     if (max_monster)
@@ -115,17 +116,17 @@ new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
 	tp->t_stats.s_hpt += roll(4,(level-60)*2);
 	tp->t_stats.s_lvl += roll(4,(level-60)/8);
 	tp->t_stats.s_arm -= roll(2,(level-60)/8);
-	tp->t_stats.s_str = tp->t_stats.s_str + (short) roll(2,(level-60)/8);
+	tp->t_stats.s_str = tp->t_stats.s_str + roll(2,(level-60)/8);
     }
 
     /*
      * just initailize others values to something reasonable for now
      * maybe someday will *really* put these in monster table
      */
-    tp->t_stats.s_wisdom = 8 + (short) rnd(4);
-    tp->t_stats.s_dext = 8 + (short) rnd(4);
-    tp->t_stats.s_const = 8 + (short) rnd(4);
-    tp->t_stats.s_charisma = 8 + (short) rnd(4);
+    tp->t_stats.s_wisdom = 8 + rnd(4);
+    tp->t_stats.s_dext = 8 + rnd(4);
+    tp->t_stats.s_const = 8 + rnd(4);
+    tp->t_stats.s_charisma = 8 + rnd(4);
 
     /* Set the initial flags */
     for (i=0; i<4; i++) tp->t_flags[i] = 0;
@@ -147,15 +148,15 @@ new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
     if (on(*tp, ISFLEE) && (rnd(4) == 0)) turn_off(*tp, ISFLEE);
 
     /* Figure intelligence */
-    min_intel = (short) atoi(mp->m_intel);
+    min_intel = atoi(mp->m_intel);
     if ((ip = (char *) strchr(mp->m_intel, '-')) == NULL)
 	tp->t_stats.s_intel = min_intel;
     else {
-	max_intel = (short) atoi(++ip);
+	max_intel = atoi(++ip);
 	if (max_monster)
 	    tp->t_stats.s_intel = max_intel;
 	else
-	    tp->t_stats.s_intel = min_intel + (short) rnd(max_intel - min_intel);
+	    tp->t_stats.s_intel = min_intel + rnd(max_intel - min_intel);
     }
     tp->maxstats = tp->t_stats;
 
@@ -191,7 +192,7 @@ new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
 	cur->o_mark[0] = cur1->o_mark[0] = '\0';
 
 	/* The monster may use a crossbow, sling, footbow, or an arrow */
-	i = (short) rnd(100);
+	i = rnd(100);
 	if (i < 9) {
 	    cur->o_which = CROSSBOW;
 	    cur1->o_which = BOLT;
@@ -278,7 +279,7 @@ wanderer(void)
 
     /* Create a new wandering monster */
     item = new_item(sizeof *tp);
-    new_monster(item, (short) randmonster(TRUE, FALSE), &cp, FALSE);
+    new_monster(item, randmonster(TRUE, FALSE), &cp, FALSE);
     tp = THINGPTR(item);
     turn_on(*tp, ISRUN);
     turn_off(*tp, ISDISGUISE);
@@ -478,7 +479,7 @@ genocide(void)
     register int i;
     register struct linked_list *nip;
     register int num_monst = NUMMONST-1, pres_monst=1, num_lines=2*(LINES-3);
-    register short which_monst;
+    register int which_monst;
     char monst_name[40];
 
     /* Print out the monsters */
@@ -525,7 +526,7 @@ genocide(void)
 
 get_monst:
     get_str(monst_name, hw);
-    which_monst = (short) atoi(monst_name);
+    which_monst = atoi(monst_name);
     if ((which_monst < 1 || which_monst > NUMMONST-1)) {
 	mvwaddstr(hw, 0, 0, "Please enter a number in the displayed range -- ");
 	draw(hw);
@@ -808,7 +809,7 @@ sell(struct thing *tp)
     touchwin(hw);
     for (i=0; i < nitems; i++) {
 	mvwaddch(hw, i+2, 0, '[');
-	waddch(hw, (char) ((short) 'a' + i));
+	waddch(hw, 'a' + i);
 	waddstr(hw, "] ");
 	switch (goods) {
 	    when ARMOR:
@@ -840,14 +841,14 @@ sell(struct thing *tp)
     /* Get rid of the monster */
     killed(item, FALSE, FALSE);
     
-    which_item = (short) ((readchar(hw) & 0177) - 'a');
+    which_item = ((readchar(hw) & 0177) - 'a');
     while (which_item < 0 || which_item >= nitems) {
-	if (which_item == (short) ESCAPE - (short) 'a') {
+	if (which_item == ESCAPE - 'a') {
 	    return;
 	}
 	mvwaddstr(hw, 0, 0, "Please enter one of the listed items. ");
 	draw(hw);
-	which_item = (short) ((readchar(hw) & 0177) - 'a');
+	which_item = ((readchar(hw) & 0177) - 'a');
     }
 
     if (selection[which_item].worth > purse) {

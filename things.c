@@ -309,9 +309,9 @@ dropcheck(struct object *op)
 	    when R_ADDHIT:
 		chg_dext(-op->o_ac, FALSE, FALSE);
 	    when R_ADDINTEL:
-		pstats.s_intel = pstats.s_intel - (short) op->o_ac;
+		pstats.s_intel -= op->o_ac;
 	    when R_ADDWISDOM:
-		pstats.s_wisdom = pstats.s_wisdom - (short) op->o_ac;
+		pstats.s_wisdom -= op->o_ac;
 	    when R_SEEINVIS:
 		if (find_slot(unsee) == NULL) {
 		    turn_off(player, CANSEE);
@@ -339,7 +339,7 @@ new_thing(void)
     register struct linked_list *item;
     register struct object *cur;
     register int j, k;
-    short blesschance, cursechance;
+    int blesschance, cursechance;
 
     item = new_item(sizeof *cur);
     cur = (struct object *) ldata(item);
@@ -356,8 +356,8 @@ new_thing(void)
      * Decide what kind of object it will be
      * If we haven't had food for a while, let it be food.
      */
-    blesschance = (short) rnd(100);
-    cursechance = (short) rnd(100);
+    blesschance = rnd(100);
+    cursechance = rnd(100);
     switch (no_food > 3 ? 2 : pick_one(things, NUMTHINGS))
     {
 	when 0:

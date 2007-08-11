@@ -467,7 +467,7 @@ rnd_room(void)
  	{
  	    rnd_pos(rp, &mp);
  	} until(mvwinch(stdscr, mp.y, mp.x) == FLOOR);
- 	new_monster(item, (short) i, &mp, FALSE);
+ 	new_monster(item, i, &mp, FALSE);
          turn_on(*tp, CANINWALL);
  	turn_on(*tp, CANSEE);
  	tp->t_stats.s_hpt *= 3;

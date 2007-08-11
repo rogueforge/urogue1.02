@@ -162,7 +162,7 @@ do_zap(int gotdir, int which, int blessed)
 		    oldch = tp->t_oldch;
 		    delta.y = y;
 		    delta.x = x;
-		    new_monster(item, (short) rnd(NUMMONST-1) + 1, &delta, FALSE);
+		    new_monster(item, rnd(NUMMONST-1) + 1, &delta, FALSE);
 		    monster = tp->t_type;
 		    if (off(*tp, ISRUN))
 			runto(&delta, &hero);

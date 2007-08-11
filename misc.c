@@ -365,8 +365,8 @@ chg_str(int amt, int both, int lost)
     ptr = &pstats;
     ring_str = ring_value(R_ADDSTR) + (on(player, POWERSTR) ? 10 : 0) +
 			(on(player, SUPERHERO) ? 10 : 0);
-    ptr->s_str = ptr->s_str - (short) ring_str;
-    ptr->s_str = ptr->s_str + (short) amt;
+    ptr->s_str -= ring_str;
+    ptr->s_str += amt;
 
     if (ptr->s_str < 3) {
 	ptr->s_str = 3;
@@ -380,7 +380,7 @@ chg_str(int amt, int both, int lost)
     if (lost)
 	lost_str -= amt;
 
-    ptr->s_str = ptr->s_str + (short) ring_str;
+    ptr->s_str += ring_str;
     if (ptr->s_str < 0)
 	ptr->s_str = 0;
 
@@ -400,8 +400,8 @@ chg_dext(int amt, int both, int lost)
     ptr = &pstats;
     ring_dext = ring_value(R_ADDHIT) + (on(player, POWERDEXT) ? 10 : 0) +
 			(on(player, SUPERHERO) ? 5 : 0);
-    ptr->s_dext = ptr->s_dext - (short) ring_dext;
-    ptr->s_dext = ptr->s_dext + (short) amt;
+    ptr->s_dext -= ring_dext;
+    ptr->s_dext += amt;
 
     if (ptr->s_dext < 3) {
 	ptr->s_dext = 3;
@@ -415,7 +415,7 @@ chg_dext(int amt, int both, int lost)
     if (lost)
 	lost_dext -= amt;
 
-    ptr->s_dext = ptr->s_dext + (short) ring_dext;
+    ptr->s_dext += ring_dext;
     if (ptr->s_dext < 0)
 	ptr->s_dext = 0;
 }
