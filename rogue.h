@@ -1404,3 +1404,6 @@ extern char pack_letters[];
 extern char *pack_index;
 extern char *pack_end;
 extern char version[];
+extern int oldcol;
+extern int oldline;
+extern char *oversion;

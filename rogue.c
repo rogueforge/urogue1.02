@@ -117,6 +117,9 @@ bool moving = FALSE;
 bool in_shell = FALSE; 
 coord delta;				/* Change indicated to get_dir() */
 LEVTYPE levtype;			/* type of level i'm on */
+char *oversion = NULL;
+int  oldline = 0;
+int  oldcol = 0;
 
 char *spacemsg =	"--Press space to continue--";
 char *morestr  =	"--More--";
