@@ -1570,7 +1570,7 @@ rs_write_thing(EFILE *efp, struct thing *t)
     rs_write_boolean(efp, t->t_turn);
     rs_write_boolean(efp, t->t_wasshot);
     rs_write_char(efp, t->t_type);
-    rs_write_char(efp, t->t_disguise);
+    rs_write_int(efp, t->t_disguise);
     rs_write_char(efp, t->t_oldch);
     rs_write_int(efp, t->t_ctype);
     rs_write_int(efp, t->t_index);
@@ -1659,7 +1659,7 @@ rs_read_thing(EFILE *efp, struct thing *t)
     rs_read_boolean(efp, &t->t_turn);
     rs_read_boolean(efp, &t->t_wasshot);
     rs_read_char(efp, &t->t_type);
-    rs_read_char(efp, &t->t_disguise);
+    rs_read_int(efp, &t->t_disguise);
     rs_read_char(efp, &t->t_oldch);
     rs_read_int(efp, &t->t_ctype);
     rs_read_int(efp, &t->t_index);
@@ -1879,7 +1879,7 @@ rs_save_file(const char *file_name)
     rs_write_int(efp, pray_time);
     rs_write_int(efp, spell_power);
     rs_write_chars(efp, curpurch, 15);
-    rs_write_char(efp, PLAYER);
+    rs_write_int(efp, PLAYER);
     rs_write_chars(efp, whoami, LINELEN);
     rs_write_chars(efp, fruit, LINELEN);
     rs_write_scrolls(efp);
@@ -1973,7 +1973,7 @@ rs_restore_file(const char *file_name)
     rs_read_int(efp, &pray_time);
     rs_read_int(efp, &spell_power);
     rs_read_chars(efp, curpurch, 15);
-    rs_read_char(efp, &PLAYER);
+    rs_read_int(efp, &PLAYER);
     rs_read_chars(efp, whoami, LINELEN);
     rs_read_chars(efp, fruit, LINELEN);
     rs_read_scrolls(efp);

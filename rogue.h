@@ -822,7 +822,7 @@ struct thing {
     bool t_turn;			/* If slowed, is it a turn to move */
     bool t_wasshot;			/* Was character shot last round? */
     char t_type;			/* What it is */
-    char t_disguise;			/* What mimic looks like */
+    int t_disguise;			/* What mimic looks like */
     char t_oldch;			/* Character that was where it was */
     int t_ctype;			/* Character type */
     int t_index;			/* Index into monster table */
@@ -1293,7 +1293,7 @@ extern struct spells cleric_spells[];	/* spells for magic users */
 extern struct real_pass rpass;		/* For protection's sake! */
 extern char *cnames[][11];		/* Character level names */
 extern char curpurch[];			/* name of item ready to buy */
-extern char PLAYER;			/* what the player looks like */
+extern int PLAYER;			/* what the player looks like */
 extern int def_array[MAXPDEF][MAXPATT];	/* Pre-def'd chars */
 extern int resurrect;			/* resurrection counter */
 extern int char_type;			/* what type of character is player */

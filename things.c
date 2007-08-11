@@ -385,7 +385,7 @@ new_thing(void)
 	when 3:
 	    cur->o_type = WEAPON;
 	    cur->o_which = rnd(MAXWEAPONS);
-	    init_weapon(cur, (char) cur->o_which);
+	    init_weapon(cur, cur->o_which);
 	    if (cursechance < 10)
 	    {
 		short bad=(rnd(10) < 1) ? 2 : 1;
@@ -497,7 +497,7 @@ spec_item(int type, int which, int hit, int damage)
     /* Handle special characteristics */
     switch (type) {
 	when WEAPON:
-	    init_weapon(obj, (char) which);
+	    init_weapon(obj, which);
 	    obj->o_hplus = hit;
 	    obj->o_dplus = damage;
 	    obj->o_ac = 10;

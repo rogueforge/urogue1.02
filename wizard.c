@@ -89,7 +89,8 @@ create_obj(int which_item, int which_type, int cursed)
     reg struct linked_list *item;
     reg struct object *obj;
     reg int wh, newitem;
-    reg char newtype = 0, *pt;
+    reg char *pt;
+	int newtype = 0;
 	int ch;
     int msz, whc;
     WINDOW *thiswin;
@@ -260,13 +261,13 @@ create_obj(int which_item, int which_type, int cursed)
 	mvwaddstr(hw,LINES - 1, 0, prbuf);
 	draw(hw);
 	do {
-	    ch = (char) get_str(numstr, hw);
+	    ch = get_str(numstr, hw);
 	    if (ch == QUIT) {
 	        restscr(cw);
 	        msg("");
 	        return;
 	    }
-	    newtype = (char) atoi(numstr) - 1;
+	    newtype = atoi(numstr) - 1;
 	    if (newtype < 0 || newtype >= tsize) {
 		mvwaddstr(hw, 0, 0, "Please enter a number in the displayed range -- ");
 		mvwaddstr(hw,LINES - 1, 0, prbuf);
@@ -277,7 +278,7 @@ create_obj(int which_item, int which_type, int cursed)
 	    restscr(cw);
     }
     else 
-	newtype = (char) which_type;
+	newtype = which_type;
     item = new_item(sizeof *obj);	/* get some memory */
     obj = OBJPTR(item);
     if (newitem == ARTIFACT) {
@@ -308,7 +309,7 @@ create_obj(int which_item, int which_type, int cursed)
 	case WEAPON:
 	case ARMOR:
 	    if (obj->o_type == WEAPON) {
-		init_weapon(obj, (char) wh);
+		init_weapon(obj, wh);
 		obj->o_hplus += whc;
 		obj->o_dplus += whc;
 	    }

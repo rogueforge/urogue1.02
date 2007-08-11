@@ -68,7 +68,7 @@ int luck = 0;
 int resurrect = 0;
 int auth_or[MAXAUTH];
 char curpurch[15];			/* name of item ready to buy */
-char PLAYER = VPLAYER;			/* what the player looks like */
+int PLAYER = VPLAYER;			/* what the player looks like */
 int take;				/* Thing the rogue is taking */
 char prbuf[2*LINELEN];			/* Buffer for sprintfs */
 char outbuf[BUFSIZ];			/* Output buffer for stdout */

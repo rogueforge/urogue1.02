@@ -177,7 +177,7 @@ quaff(int which, int blessed)
 	    if(cursed) {
 		register int num = roll(3,6);
 		register int i;
-		register char ch;
+		register int ch;
 		register struct room *rp;
 		coord pos;
 
@@ -187,9 +187,9 @@ quaff(int which, int blessed)
 		    rp = &rooms[rnd_room()];
 		    rnd_pos(rp, &pos);
 		    if (rnd(2))
-			ch = 'a' + (char) rnd(26);
+			ch = 'a' + rnd(26);
 		    else
-			ch = 'A' + (char) rnd(26);
+			ch = 'A' + rnd(26);
 		    mvwaddch(hw, pos.y, pos.x, ch);
 		}
 	    waddstr(msgw, morestr);
@@ -537,9 +537,9 @@ quaff(int which, int blessed)
 		msg("Your body shimmers a moment and then changes.");
 		fuse(undisguise, 0, blessed ? GONETIME*3 : GONETIME, AFTER);
 		if (rnd(2))
-		   PLAYER = 'a' + (char) rnd(26);
+		   PLAYER = 'a' + rnd(26);
 		else
-		   PLAYER = 'A' + (char) rnd(26);
+		   PLAYER = 'A' + rnd(26);
 		light(&hero);
 	    }
 	    else if (off(player, ISINVIS))

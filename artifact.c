@@ -1599,7 +1599,7 @@ add_bag(struct linked_list **bag)
     }
 added:
     obj = (struct object *) ldata(item);
-    msg("Added %s (%c).", inv_name(obj, !terse), (char) bag_char(obj,*bag));
+    msg("Added %s (%c).", inv_name(obj, !terse), bag_char(obj,*bag));
     return;
 }
 
@@ -1648,7 +1648,7 @@ get_bag(struct linked_list **bag)
 	    do {
 		ch = readchar(hw);
 		if (isupper(ch))
-		    ch = (char) tolower(ch);
+		    ch = tolower(ch);
 		if (isalpha(ch) || ch == ESCAPE)
 		    anr = TRUE; 
 	    } while(!anr);		/* do till we got it right */

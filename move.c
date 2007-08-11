@@ -474,7 +474,7 @@ blue_light(int blessed, int cursed)
 int
 show(int y, int x)
 {
-    register char ch = winat(y, x);
+    register int ch = winat(y, x);
     register struct linked_list *it;
     register struct thing *tp;
 

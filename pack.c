@@ -447,7 +447,7 @@
  		    msg("%s what (* for the item)?",purpose);
  		    och = readchar(msgw);
  		    if (isupper(och))
- 			och = (char) tolower(och);
+ 			och = tolower(och);
  		    if (och == '*') {
  	    		if (type == STICK && opb->o_type == WEAPON) {
  				msg("You seem to have nothing to %s.",purpose);
@@ -508,7 +508,7 @@
  		do {
  		    ch = readchar(hw);
  		    if (isupper(ch))
- 			ch = (char) tolower(ch);
+ 			ch = tolower(ch);
  		    if (isalpha(ch) || ch == ESCAPE)
  			anr = TRUE; 
  		} while(!anr);		/* do till we got it right */

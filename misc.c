@@ -149,7 +149,7 @@ look(int wakeup)
 	     * Secret doors show as walls
 	     */
 	    if ((ch = show(y, x)) == SECRETDOOR)
-		ch = (char) secretdoor(y, x);
+		ch = secretdoor(y, x);
 	    /*
 	     * Don't show room walls if he is in a passage and
 	     * check for maze turns

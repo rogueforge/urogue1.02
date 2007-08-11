@@ -154,14 +154,14 @@ command(void)
 		    break;
 		case 'H': case 'J': case 'K': case 'L':
 		case 'Y': case 'U': case 'B': case 'N':
-		    runch = (char) tolower(ch);
+		    runch = tolower(ch);
 		    break;
 		case CTRL('H'): case CTRL('J'): case CTRL('K'): case CTRL('L'):
 	        case CTRL('Y'): case CTRL('U'): case CTRL('B'): case CTRL('N'):
 #define UNCTRL(x)	((x) + 'A' - 1)
 		    ch = UNCTRL(ch);
 #undef	UNCTRL
-		    runch = (char) tolower(ch);
+		    runch = tolower(ch);
 		    if (!on(player, ISBLIND))
 		    {
 			door_stop = TRUE;

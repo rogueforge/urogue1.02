@@ -136,7 +136,7 @@
  conn(int r1, int r2)
  {
      register struct room *rpf, *rpt = NULL;
-     register char rmt;
+     register int rmt;
      register int distance = 0, turn_spot = 0, turn_distance = 0;
      register int rm;
      register char direc;
@@ -165,7 +165,7 @@
       */
      if (direc == 'd')
      {
- 	rmt = (char) rm + 3;				/* room # of dest */
+ 	rmt = rm + 3;				/* room # of dest */
  	rpt = &rooms[rmt];			/* room pointer of dest */
  	delta.x = 0;				/* direction of move */
  	delta.y = 1;
@@ -188,7 +188,7 @@
      }
      else if (direc == 'r')			/* setup for moving right */
      {
- 	rmt = (char)rm + 1;
+ 	rmt = rm + 1;
  	rpt = &rooms[rmt];
  	delta.x = 1;
  	delta.y = 0;
