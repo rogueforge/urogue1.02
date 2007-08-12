@@ -8,7 +8,7 @@ All rights reserved.
 
 ===========================================================================
 
-UltaRogue: The Ultimate Adventure in the Dungeons of Doom
+UltraRogue
 Copyright (C) 1985 Herb Chong
 All rights reserved.
 
@@ -154,8 +154,8 @@ SUCH DAMAGE.
 
 ===========================================================================
 
-Portions of this software (save/restore game state) are based on the work 
-of Nicholas J. Kisseberth. Used under license:
+Portions of this software (save/restore game state and mdport routines) are 
+based on the work of Nicholas J. Kisseberth. Used under license:
 
 Copyright (C) 2005, 2007 Nicholas J. Kisseberth
 

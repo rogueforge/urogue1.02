@@ -1,29 +1,16 @@
+(edited for obsolete content - *njk*)
+
 Congratulations!  You are now reading the installation information file
-for UltraRogue Release 1.  If this is a full source distribution, I
-would appreciate it if you dropped me a line saying who you got this
-from and what version you have (including date).  If this isn't a full
-source distribution, then I still wouldn't mind hearing from you
-anyway.  Please don't tell the players of the game where you got this
-from as I don't want to be beseiged by requests for things.  I would
-appreciate forwarding bug reports and descriptions of local
-enhancements so that I may incorporate them into the latest release.
+for UltraRogue Release 1.  I would appreciate forwarding bug reports and 
+descriptions of local enhancements so that I may incorporate them into 
+the latest release.
 
 Note carefully that Alpha versions are considered test versions with
 probably tons of bugs and incomplete implementations of things.  Beta
 versions are more reliable, but probably still contain major bugs.
 Versions without an Alpha or Beta designation are considered
 "production" and bugs reported may not be fixed until the next official
-version is announced.  if you run a ctags or a cxref, you will probably
-notice many unreferenced fields and symbolic constants.  DON'T USE THEM
-FOR ANYTHING if you wish to remain compatible with future releases of
-urogue.  Otherwise, any enhancements I make may not be compatible and
-fixing bugs will become your responsibility.
-
-You may distribute an installation source copy as you please, but a full
-source distribution should be made only swapping with something of
-comparable value and complexity.  Ask for all that you can as my AT&T
-sources tell me that Advanced Rogue 4.5 doesn't have the features that
-UltraRogue does.
+version is announced.  
 
 Modify the initialization constants in tunable.c before you run
 make.  Note that HOLIDAY is really a boolean and is currently set to
@@ -48,10 +35,7 @@ set up the list of people allowed to bypass load control and also
 allows you to specify the wizard's password.  To initialize the score
 file so that there is something in it, play a game and kill at least
 one monster before quitting.  When the scorefile is empty, urogue will
-file it.  Note: re-making urogue will also reset the score,
-password, and authorized user files each time unless you take steps to
-preserve them.  (Note: the Makefile in the sources directory doesn't
-reset these files).
+file it
 
 For testing the game, the environment variable SEED can be set to
 contain an integer seed.  This seed is used only if you start up urogue
@@ -80,19 +64,7 @@ file:		default savefile name
 score:		default scorefile name
 class:		default player class
 
-Here is my current address.  If this doesn't work, contact the person
-who gave you this version.  I want to keep in touch and watch the user
-community grow.
-
 Herb Chong, BASc
 Computer Consultant 
 
 I'm user-friendly -- I don't byte, I nybble....
-
-UUCP:  {decvax|utzoo|ihnp4|allegra|clyde}!watmath!water!watdcsu!herbie
-CSNET: herbie%watdcsu@waterloo.csnet
-ARPA:  herbie%watdcsu%waterloo.csnet@csnet-relay.arpa
-NETNORTH, BITNET, EARN: herbie@watdcs, herbie@watdcsu
-POST:  Department of Computing Services
-       University of Waterloo
-       N2L 3G1  (519)885-1211 x3524
