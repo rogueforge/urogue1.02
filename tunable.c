@@ -44,6 +44,11 @@ char	LOADAV_PROG[]	=	"";
 char	UTMP[]		=	"";
 
 /*
+ * Name of player definitions file
+ */
+char	ROGDEFS[]	=	".rogdefs";
+
+/*
  * Load control constants
  */
 int	MAXLOAD		=	50;	/* 10 * max 15 minute load average */

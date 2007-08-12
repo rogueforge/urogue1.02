@@ -35,7 +35,7 @@ geta_player(void)
 	int    cnt = 0,i = 0;
 
 	strcpy(char_file,home);
-	strcat(char_file, ".rog_defs");
+	strcat(char_file, ROGDEFS);
 
 	if ((fd = fopen(char_file, "r+")) == NULL)
 		if ((fd = fopen(char_file, "w+")) == NULL)
@@ -182,7 +182,7 @@ puta_player(int arm, int wpt, int hpadd, int dmadd)
 	int	no_write;
 
 	strcpy(char_file,home);
-	strcat(char_file,".rog_defs");
+	strcat(char_file,ROGDEFS);
 
 	no_write = FALSE;
 	wclear(hw);
