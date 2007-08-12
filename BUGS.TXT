@@ -52,9 +52,9 @@ X	1)	fixed firetraps combined with rings of levitation
 I	2)	fixed messages for major effects blasting of weapon
 X	3)	disguise can be seen through by monsters with high experience
 X		for hitting, zapping, and throwing things at the hero
-	4)	increased safe amount to enchant ring from 4 to 5
-
-	1.02 Beta May 29/85
+X	4)	increased safe amount to enchant ring from 4 to 5
+X
+X	1.02 Beta May 29/85
 	1)	documented 'f' and 'F' commands under help command
 
 	1.02 Beta June 1/85
