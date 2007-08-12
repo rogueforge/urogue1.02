@@ -72,24 +72,24 @@ void rs_read_object_list(EFILE *efp, struct linked_list **list);
 /* we keep these to get some type checking enforced */
 
 void 
-rs_write_char(EFILE *efp, signed char c)           
+rs_write_char(EFILE *efp, char c)           
 { 
 	efwriten(&c, 1, efp); 
 }
 
-void rs_read_char(EFILE *efp, signed char *c)             
+void rs_read_char(EFILE *efp, char *c)             
 { 
 	efreadn(c, 1, efp); 
 }
 
 void
-rs_write_int(EFILE *efp, signed int c)
+rs_write_int(EFILE *efp, int c)
 {
 	efwriten(&c, 4, efp);
 }
 
 void 
-rs_read_int(EFILE *efp, signed int *i)
+rs_read_int(EFILE *efp, int *i)
 { 
 	efreadn(i, 4, efp); 
 }

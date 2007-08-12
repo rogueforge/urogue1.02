@@ -473,18 +473,6 @@
 			>
 		</File>
 		<File
-			RelativePath="Makefile.install"
-			>
-		</File>
-		<File
-			RelativePath="Makefile.top"
-			>
-		</File>
-		<File
-			RelativePath="Makeile.ur"
-			>
-		</File>
-		<File
 			RelativePath="new.things"
 			>
 		</File>

@@ -1202,6 +1202,7 @@ void score(int amount, int flags, int monst);
 void showpack(char *howso);
 void total_winner(void);
 char *killname(int monst);
+int save_resurrect(int bonus);
 
 void rnd_pos(struct room *rp, coord *cp); /* rooms.c */
 void draw_room(struct room *rp);
