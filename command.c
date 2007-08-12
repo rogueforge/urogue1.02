@@ -301,6 +301,9 @@ command(void)
 			   if(canwizard) {
 				    msg("Welcome, oh mighty wizard.");
 				    wizard = waswizard = TRUE;
+#ifdef SIGQUIT
+					signal(SIGQUIT, SIG_DFL);
+#endif
 			   }
 			   else
 				msg("Try it again.");

@@ -111,10 +111,10 @@ X	5)	food detection also looks in monster's packs too
 X	6)	evil sorceresses and nymphs can curse something in your pack
 X		while they are looking through it
 O	7)	fix tty characteristics when restoring a game
-	8)	improved chances of taking it with you when you are resurrected
-	9)	corrected author and SIGQUIT handling
-
-	1.02 Beta June 10, 85
+X	8)	improved chances of taking it with you when you are resurrected
+X	9)	corrected author and SIGQUIT handling
+X
+X	1.02 Beta June 10, 85
 	1)	selling an object in a trading post marks the value in a private
 		location in case hero wants to buy it back
 	2)	reduced slightly the chance of nasty side effects when using

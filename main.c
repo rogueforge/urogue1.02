@@ -46,6 +46,9 @@ main(int argc, char *argv[], char **envp)
     md_init();
 
     areuok(PERMOK);				/***another void here ***/
+#ifdef SIGQUIT
+	signal(SIGQUIT, SIG_IGN);
+#endif
     /*
      * get home and options from environment
      */
@@ -106,13 +109,15 @@ main(int argc, char *argv[], char **envp)
     /*
      * Check to see if he is a wizard
      */
-    areuok(PERMOK);
     makesure();
     if (argc >= 2 && argv[1][0] == '\0')
 	if (strcmp(PASSWD, md_crypt(md_getpass("Wizard's password: "), PASSWDSEED)) == 0)
 	{
 		if (canwizard)
 		{
+#ifdef SIGQUIT
+			signal(SIGQUIT, SIG_DFL);
+#endif
 		    wizard = TRUE;
 		    argv++;
 		    argc--;
