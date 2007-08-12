@@ -184,8 +184,7 @@ fight(coord *mp, struct object *weap, int thrown)
 		    }
 		    else {
 			msg("Your armor shatters from the shriek.");
-			obj->o_flags &= ~ISCURSED;
-			dropcheck(obj);
+			cur_armor = NULL;
 			detach(pack, item);
 			freeletter(item);
 			discard(item);

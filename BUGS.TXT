@@ -119,7 +119,7 @@ X	1)	selling an object in a trading post marks the value in a private
 X		location in case hero wants to buy it back
 X	2)	reduced slightly the chance of nasty side effects when using
 X		artifacts
-	3)	shattering armor removal algorithm fixed
+X	3)	shattering armor removal algorithm fixed
 I	4)	lightning proof and being zapped by lightning checks for no armor
 I		and/or no wielded weapons
 O	5)	change Makefile to be more efficient when maintaining distribution
