@@ -158,7 +158,7 @@
  void  
  pray(void)
  {
-     register int i, which_prayer;
+     register int i, which_prayer, avail_points;
 	 register int num_prayers;
      register int nohw = FALSE;
  
@@ -183,9 +183,12 @@
      if (num_prayers > MAXPRAYERS) 
  	num_prayers = MAXPRAYERS;
  
+	 avail_points = pstats.s_wisdom * pstats.s_lvl;
+	 if(ISWEARING(R_WIZARD))
+		 avail_points *= 2;
      /* Prompt for prayer */
      msg("Which prayer are you offering [%d points left]? (* for list): ",
- 			pstats.s_wisdom * pstats.s_lvl - pray_time);
+ 			avail_points - spell_power);
  
      which_prayer = ((readchar(msgw) & 0177) - 'a');
      if (which_prayer == ESCAPE - 'a') {
@@ -202,7 +205,7 @@
  	    mvwaddch(cw, 0, 0, '[');
  	    waddch(cw, 'a' + i);
  	    wprintw(cw, ", %d/%d] A prayer for ", cleric_spells[i].s_cost,
- 			pstats.s_wisdom * pstats.s_lvl - pray_time);
+ 			avail_points - spell_power);
  	    if (cleric_spells[i].s_type == TYP_POTION)
  		waddstr(cw, p_magic[cleric_spells[i].s_which].mi_name);
  	    else if (cleric_spells[i].s_type == TYP_SCROLL)
@@ -243,7 +246,7 @@
  	}
  	wmove(hw, 0, 0);
  	wprintw(hw, "Which prayer are you offering (%d points left)? ",
- 				pstats.s_wisdom * pstats.s_lvl - pray_time);
+ 				avail_points - spell_power);
  	draw(hw);
      }
  
@@ -263,8 +266,8 @@
      }
  
  
-     if (cleric_spells[which_prayer].s_cost + pray_time > 
- 		 pstats.s_wisdom * pstats.s_lvl){
+     if (cleric_spells[which_prayer].s_cost + spell_power > 
+ 		 avail_points){
  	msg("Your prayer fails.");
  	return;
      }
@@ -284,7 +287,7 @@
  	read_scroll(	cleric_spells[which_prayer].s_which,
  			cleric_spells[which_prayer].s_blessed);
  
-     pray_time += cleric_spells[which_prayer].s_cost;
+     spell_power += cleric_spells[which_prayer].s_cost;
  }
  
  
@@ -372,7 +375,7 @@
  void 
  cast(void)
  {
-     register int i, which_spell;
+     register int i, which_spell, avail_points;
 	 register int num_spells;
      register int nohw = FALSE;
  
@@ -397,9 +400,13 @@
     if (num_spells > MAXSPELLS) 
 	num_spells = MAXSPELLS;
 
+	avail_points = pstats.s_intel * pstats.s_lvl;
+	if (ISWEARING(R_WIZARD))
+		avail_points *= 2;
+
     /* Prompt for spells */
     msg("Which spell are you casting [%d points left]? (* for list): ",
-			pstats.s_intel * pstats.s_lvl - spell_power);
+			avail_points - spell_power);
 
     which_spell = ((readchar(msgw) & 0177) - 'a');
     if (which_spell ==  ESCAPE - 'a') {
@@ -416,7 +423,7 @@
 	    mvwaddch(cw, 0, 0, '[');
 	    waddch(cw, ('a' + i));
 	    wprintw(cw, ", %d/%d] A spell of ", magic_spells[i].s_cost,
-			pstats.s_intel * pstats.s_lvl - spell_power);
+			avail_points - spell_power);
 	    if (magic_spells[i].s_type == TYP_POTION)
 		waddstr(cw, p_magic[magic_spells[i].s_which].mi_name);
 	    else if (magic_spells[i].s_type == TYP_SCROLL)
@@ -457,7 +464,7 @@
 	}
 	wmove(hw, 0, 0);
 	wprintw(hw, "Which spell are you casting (%d points left)? ",
-			pstats.s_intel * pstats.s_lvl - spell_power);
+			avail_points - spell_power);
 	draw(hw);
     }
 
@@ -478,7 +485,7 @@
     }
 
     if ((spell_power + magic_spells[which_spell].s_cost) > 
-	pstats.s_intel * pstats.s_lvl) {
+	avail_points) {
 	msg("Your attempt fails.");
 	return;
     }

@@ -142,9 +142,9 @@ X
 X	1.02 Gamma June 21, 85
 X	1)	fixed bug in quaffing gain ability when dexterity or strength
 X		has been lost
-	2)	wearing a ring of wizardry doubles spell points for casting and
-		praying for all player classes provided that they have enough
-		ability to cast or pray
+X	2)	wearing a ring of wizardry doubles spell points for casting and
+X		praying for all player classes provided that they have enough
+X		ability to cast or pray
 
 	1.02 Gamma June 24, 85
 	1)	gazing monsters have no effect when hero is invisible
