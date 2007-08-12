@@ -72,7 +72,7 @@ death(int monst)
 	    die = FALSE;
 	    msg("You feel sudden warmth and then nothingness.");
 	    teleport();
-	    if (ring_value(R_RESURRECT) > 0) {
+	    if (ring_value(R_RESURRECT) > 1 && rnd(10)) {
 		pstats.s_hpt = 2 * pstats.s_const;
 		pstats.s_const = max(pstats.s_const - 1, 3);
 	    }

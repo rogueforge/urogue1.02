@@ -10,9 +10,9 @@ X		before continuing with termination
 X	4)	off-by-one error in counting resurrection attempts
 X	5)	added diagonal moves to teleport control (sort of)
 I	6)	successful control of teleport modified by luck and ring values
-	7)	corrected initialization of resurrection count
-	8)	moved tripping, summoning, and other things inside the test for
-		valid commands
+X	7)	corrected initialization of resurrection count
+?	8)	moved tripping, summoning, and other things inside the test for
+?		valid commands
 	9)	changed algorithm for determining successful resurection with
 		everything
 	10)	bug in listen command changed you to a thief when using it
