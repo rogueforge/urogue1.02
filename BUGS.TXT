@@ -61,10 +61,10 @@ X	1.02 Beta June 1/85
 X	1)	increased the value of some items
 X
 X	1.02 Beta June 3/85
-	1)	made leprechauns and nymphs harder to kill and more likely
-		to stay around
-	2)	nymphs now attack whenever possible
-	3)	monsters ignore rust traps now
+X	1)	made leprechauns and nymphs harder to kill and more likely
+X		to stay around
+X	2)	nymphs now attack whenever possible
+X	3)	monsters ignore rust traps now
 	4)	changed help for 'f' and 'F' commands slightly
 
 	1.02 Beta June 3/85
