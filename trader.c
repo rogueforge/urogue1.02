@@ -16,7 +16,7 @@
 #include "rogue.h"
 #include <string.h>
 #include <ctype.h>
-
+#define o_tradevalue art_stats.ar_flags
 /*
  * do_post:
  *	Put a trading post room and stuff on the screen
@@ -204,6 +204,8 @@ sell_it(void)
 	    }
 	} until (ch == 'y');
 	mpos = 0;
+	if (obj->o_type != ARTIFACT)
+		obj->o_tradevalue = wo;
 	if (drop(item) == TRUE) {		/* drop this item */	
 	    purse += wo;			/* give him his money */
 	    ++trader;				/* another transaction */
