@@ -232,7 +232,7 @@ do_minor(struct object *tr)
 		else
 		    msg("You feel something very hot nearby.");
 		rp = roomin(&hero);
-		if (ntraps + 1 < MAXTRAPS && 
+		if (ntraps + 1 < MAXTRAPS + MAXTRAPS&& 
 				fallpos(&hero, &fpos, TRUE)) {
 			mvaddch(fpos.y, fpos.x, FIRETRAP);
 			traps[ntraps].tr_type = FIRETRAP;
@@ -688,7 +688,7 @@ do_major(void)
 		    msg("You feel a puff of hot air.");
 		    return;
 		}
-		for (; ntraps < MAXTRAPS; ntraps++) {
+		for (; ntraps < MAXTRAPS + MAXTRAPS; ntraps++) {
 		    if (!fallpos(&hero, &fires, TRUE))
 		        break;
 		    mvaddch(fires.y, fires.x, FIRETRAP);
