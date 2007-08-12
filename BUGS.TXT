@@ -106,7 +106,7 @@ X	1.02 Beta June 9, 85
 X	1)	too much movement when disguised turns it off
 X	2)	reduced gain in monster strength below level 80
 X	3)	improved resistance of crystalline armor to shattering when hit
-	4)	confused monsters can lose their confusion
+X	4)	confused monsters can lose their confusion
 	5)	food detection also looks in monster's packs too
 	6)	evil sorceresses and nymphs can curse something in your pack
 		while they are looking through it
