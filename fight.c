@@ -531,9 +531,13 @@ attack(struct thing *mp, struct object *weapon, int thrown)
 			 -5 : 0)) 
 		    && !(on(player, ISFLEE) 
 		    && (player.t_dest == &mp->t_pos))) {
-			turn_on(player, ISFLEE);
-			player.t_dest = &mp->t_pos;
-			msg("The %s's touch terrifies you.", mname);
+				if (off(player, SUPERHERO)) {
+					turn_on(player, ISFLEE);
+					player.t_dest = &mp->t_pos;
+					msg("The %s's touch terrifies you.", mname);
+				}
+				else
+					msg("The %s's touch feels cold and clammy.", mname);
 		}
 	    }
 

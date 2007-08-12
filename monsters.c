@@ -410,9 +410,13 @@ wake_monster(int y, int x)
 		    ((cur_armor != NULL && cur_armor->o_which == MITHRIL)
 				 ? -5 : 0)) &&
 	        !(on(player, ISFLEE) && (player.t_dest == &tp->t_pos))) {
-		    turn_on(player, ISFLEE);
-		    player.t_dest = &tp->t_pos;
-		    msg("The sight of the %s terrifies you.", mname);
+		    if (off(player, SUPERHERO) {
+				turn_on(player, ISFLEE);
+				player.t_dest = &tp->t_pos;
+				msg("The sight of the %s terrifies you.", mname);
+			}
+			else
+				msg("My, the %s looks ugly.", mname);
 	    }
 	}
 
