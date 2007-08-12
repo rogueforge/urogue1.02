@@ -58,7 +58,7 @@ X	1.02 Beta May 29/85
 X	1)	documented 'f' and 'F' commands under help command
 X
 X	1.02 Beta June 1/85
-	1)	increased the value of some items
+X	1)	increased the value of some items
 
 	1.02 Beta June 3/85
 	1)	made leprechauns and nymphs harder to kill and more likely
