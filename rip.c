@@ -111,6 +111,10 @@ death(int monst)
 	    light(&hero);
 	}
 	if (!die)
+		wmove(cw, (int)mpos, 0);
+		waddstr(cw, morestr);
+		wrefresh(cw);
+		wait_for(cw, ' ');
 	    return;
 	}
     time(&date);
