@@ -55,9 +55,9 @@ X		for hitting, zapping, and throwing things at the hero
 X	4)	increased safe amount to enchant ring from 4 to 5
 X
 X	1.02 Beta May 29/85
-	1)	documented 'f' and 'F' commands under help command
-
-	1.02 Beta June 1/85
+X	1)	documented 'f' and 'F' commands under help command
+X
+X	1.02 Beta June 1/85
 	1)	increased the value of some items
 
 	1.02 Beta June 3/85

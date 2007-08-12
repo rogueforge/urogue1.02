@@ -381,7 +381,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
     /* If we can breathe, we may do so */
     else if (on(*tp, CANBREATHE) && (shoot_dir) &&
 	     (rnd(100) < 67) &&
-		 (off(player, ISDISGUISED) || rnd(tp->t_stats.s_lvl) > 6)) &&
+		 (off(player, ISDISGUISE) || (rnd(tp->t_stats.s_lvl) > 6)) &&
 	     (DISTANCE(er->y, er->x, ee->y, ee->x) < BOLT_LENGTH*BOLT_LENGTH)) {
 		register int chance;
 		register char *breath;
@@ -483,7 +483,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
      * enough
      */
     else if((off(*tp, ISFLEE) || rnd(DISTANCE(er->y,er->x,ee->y,ee->x)) > 2) && 
-	     on(*tp, CANSHOOT) && (off(player, ISDISGUISED) ||
+	     on(*tp, CANSHOOT) && (off(player, ISDISGUISE) ||
 		 (rnd(tp->t_stats.s_lvl) > 6)) &&
 	    (shoot_dir) &&
 	    (weapon)) {
@@ -528,7 +528,7 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
 		/* Don't try the player if not going after the player */
 		/* or he's disguised */
 		if ( ((off(*tp, ISFLEE) && !ce(hero, *ee)) ||
-			(on(player, ISDISGUISE) && (rnd(tp->t_stats.s_lvl < 6))) &&
+			(on(player, ISDISGUISE) && (rnd(tp->t_stats.s_lvl) < 6))) &&
 			x == hero.x && y == hero.y)
 		    continue;
 
