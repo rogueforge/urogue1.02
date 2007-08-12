@@ -49,9 +49,9 @@ I	4)	levitated and phased allows upward movement through rock
 X
 X	1.02 Beta May 28/85
 X	1)	fixed firetraps combined with rings of levitation
-	2)	fixed messages for major effects blasting of weapon
-	3)	disguise can be seen through by monsters with high experience
-		for hitting, zapping, and throwing things at the hero
+I	2)	fixed messages for major effects blasting of weapon
+X	3)	disguise can be seen through by monsters with high experience
+X		for hitting, zapping, and throwing things at the hero
 	4)	increased safe amount to enchant ring from 4 to 5
 
 	1.02 Beta May 29/85
