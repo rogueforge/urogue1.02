@@ -110,7 +110,7 @@ X	4)	confused monsters can lose their confusion
 	5)	food detection also looks in monster's packs too
 	6)	evil sorceresses and nymphs can curse something in your pack
 		while they are looking through it
-	7)	fix tty characteristics when restoring a game
+O	7)	fix tty characteristics when restoring a game
 	8)	improved chances of taking it with you when you are resurrected
 	9)	corrected author and SIGQUIT handling
 
