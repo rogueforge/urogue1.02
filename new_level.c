@@ -104,7 +104,8 @@
  	turn_on(*tp, CANINWALL);
  	turn_on(*tp, CANHUH);
  	turn_on(*tp, CANSEE);
- 	turn_on(*tp, CANBLINK);
+
+	turn_on(*tp, CANBLINK);
  	turn_on(*tp, CANSNORE);
  	turn_on(*tp, CANDISEASE);
  	turn_on(*tp, NOCOLD);
