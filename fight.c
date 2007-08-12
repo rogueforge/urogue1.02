@@ -1189,7 +1189,7 @@ m_thunk(struct object *weap, char *mname)
 {
     if (fighting)
 	return;
-    if (weap->o_type == WEAPON)
+    if (weap != NULL && weap->o_type == WEAPON)
 	msg("%s's %s hits you.", prname(mname, TRUE), weaps[weap->o_which].w_name);
     else
 	msg("%s hits you.", prname(mname, TRUE));
@@ -1219,7 +1219,7 @@ m_bounce(struct object *weap, char *mname)
 {
     if (fighting)
 	return;
-    if (weap->o_type == WEAPON)
+    if (weap != NULL && weap->o_type == WEAPON)
 	msg("%s's %s misses you.", prname(mname, TRUE), weaps[weap->o_which].w_name);
     else
 	msg("%s misses you.", prname(mname, TRUE));
