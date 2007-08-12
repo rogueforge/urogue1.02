@@ -65,18 +65,18 @@ X	1)	made leprechauns and nymphs harder to kill and more likely
 X		to stay around
 X	2)	nymphs now attack whenever possible
 X	3)	monsters ignore rust traps now
-	4)	changed help for 'f' and 'F' commands slightly
-
-	1.02 Beta June 3/85
-	1)	missed change of ".rog_defs" to ROGDEFS 
-		(thanx jason%ucblilac.CC@berkeley.arpa)
-	2)	anything can be claimed now.  inventory names and worth of objects
-		changed to reflect this
-
-	1.02 Beta June 4/85
+X	4)	changed help for 'f' and 'F' commands slightly
+X
+X	1.02 Beta June 3/85
+X	1)	missed change of ".rog_defs" to ROGDEFS 
+X		(thanx jason%ucblilac.CC@berkeley.arpa)
+X	2)	anything can be claimed now.  inventory names and worth of objects
+X		changed to reflect this
+X
+X	1.02 Beta June 4/85
 	1)	check for monster wielding a weapon didn't check for null pointer
-	2)	changed #include "stdio.h" to <stdio.h> in save.c
-	3)	include mach_dep.h in io.c, save.c, and wizard.c
+X	2)	changed #include "stdio.h" to <stdio.h> in save.c
+X	3)	include mach_dep.h in io.c, save.c, and wizard.c
 
 	1.02 Beta June 6/85
 	1)	shattering of crystalline armor when hit hard is less likely
