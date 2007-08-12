@@ -92,8 +92,8 @@ X		also prevents it until super heroism wears off
 O	4)	corrected oversights in jason's code for when terminating
 O		by various legal means
 X	5)	generalized message for selling/dropping artifact in trading post
-	6)	prices of objects in trading posts are now fixed at object creation
-		time
+X	6)	prices of objects in trading posts are now fixed at object creation
+X		time
 	7)	algorithm for randomizing prices by quartermasters and in trading 
 		posts changed
 	8)	prices as determined by bad luck made worse
