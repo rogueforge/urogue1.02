@@ -700,7 +700,8 @@ attack(struct thing *mp, struct object *weapon, int thrown)
 		    }
 		}
 
-		turn_on(*mp, ISFLEE);
+		if (rnd(2))
+			turn_on(*mp, ISFLEE);
 		turn_on(*mp, ISINVIS);
 	    }
 
@@ -762,12 +763,13 @@ attack(struct thing *mp, struct object *weapon, int thrown)
 			    has_artifact &= ~(1 << obj->o_which);
 		    }
 		    if (obj->o_flags & ISOWNED) {
-			turn_off(*mp, ISFLEE);
 			turn_on(*mp, NOMOVE);
 			msg("The %s is transfixed by your ownership spell.",
 				mname);
 		    }
-                    turn_on(*mp, ISINVIS);
+			if (rnd(2))
+				turn_on(*mp, ISFLEE);
+            turn_on(*mp, ISINVIS);
 		    updpack(FALSE);
 		}
 	    }
