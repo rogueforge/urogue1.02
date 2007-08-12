@@ -53,7 +53,7 @@ apply(void)
 		}
 	    }
 	    debug("Rolled %d.", chance);
-	    if (chance < 60)
+	    if (chance < 65)
 		do_minor(obj);
 	    else if (chance < 80)
 		do_major();

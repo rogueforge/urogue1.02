@@ -115,13 +115,13 @@ X	8)	improved chances of taking it with you when you are resurrected
 X	9)	corrected author and SIGQUIT handling
 X
 X	1.02 Beta June 10, 85
-	1)	selling an object in a trading post marks the value in a private
-		location in case hero wants to buy it back
-	2)	reduced slightly the chance of nasty side effects when using
-		artifacts
+X	1)	selling an object in a trading post marks the value in a private
+X		location in case hero wants to buy it back
+X	2)	reduced slightly the chance of nasty side effects when using
+X		artifacts
 	3)	shattering armor removal algorithm fixed
-	4)	lightning proof and being zapped by lightning checks for no armor
-		and/or no wielded weapons
+I	4)	lightning proof and being zapped by lightning checks for no armor
+I		and/or no wielded weapons
 O	5)	change Makefile to be more efficient when maintaining distribution
 O		and private copies by linking only once instead of twice
 X	6)	going to a new level and not wearing any armor causes seg faults
