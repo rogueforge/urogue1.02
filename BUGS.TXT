@@ -77,11 +77,11 @@ X	1.02 Beta June 4/85
 X	1)	check for monster wielding a weapon didn't check for null pointer
 X	2)	changed #include "stdio.h" to <stdio.h> in save.c
 X	3)	include mach_dep.h in io.c, save.c, and wizard.c
-
-	1.02 Beta June 6/85
-	1)	shattering of crystalline armor when hit hard is less likely
-		when armor is well enchanted
-
+X
+X	1.02 Beta June 6/85
+X	1)	shattering of crystalline armor when hit hard is less likely
+X		when armor is well enchanted
+X
 	1.02 Beta June 7/85
 	1)	check for null pointer to damage string in determining how much
 		damage a blow or weapon striking does
@@ -105,7 +105,7 @@ X	3)	include mach_dep.h in io.c, save.c, and wizard.c
 	1.02 Beta June 9, 85
 	1)	too much movement when disguised turns it off
 X	2)	reduced gain in monster strength below level 80
-	3)	improved resistance of crystalline armor to shattering when hit
+X	3)	improved resistance of crystalline armor to shattering when hit
 	4)	confused monsters can lose their confusion
 	5)	food detection also looks in monster's packs too
 	6)	evil sorceresses and nymphs can curse something in your pack
