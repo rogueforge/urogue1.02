@@ -116,7 +116,7 @@ new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
 	tp->t_stats.s_hpt += roll(4,(level-60)*2);
 	tp->t_stats.s_lvl += roll(4,(level-60)/8);
 	tp->t_stats.s_arm -= roll(2,(level-60)/8);
-	tp->t_stats.s_str = tp->t_stats.s_str + roll(2,(level-60)/8);
+	tp->t_stats.s_str += roll(2,(level-60)/12);
     }
 
     /*

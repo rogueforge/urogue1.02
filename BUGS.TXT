@@ -36,9 +36,9 @@ I		of just quitting
 X
 X	1.02 Beta May 25/85
 I	1)	corrected code for adding userid after name in scorefile
-	2)	redisplaying of messages after being cleared by msg("") fixed
-
-	1.02 Beta May 27/85
+I	2)	redisplaying of messages after being cleared by msg("") fixed
+X
+X	1.02 Beta May 27/85
 	1)	dungeon level dependent monster ability algorithm made less
 		nasty
 	2)	throne room monster ability modification algorithm made less
@@ -104,7 +104,7 @@ I	1)	corrected code for adding userid after name in scorefile
 
 	1.02 Beta June 9, 85
 	1)	too much movement when disguised turns it off
-	2)	reduced gain in monster strength below level 80
+X	2)	reduced gain in monster strength below level 80
 	3)	improved resistance of crystalline armor to shattering when hit
 	4)	confused monsters can lose their confusion
 	5)	food detection also looks in monster's packs too
