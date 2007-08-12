@@ -465,6 +465,10 @@ teleport(void)
 		when 'j': c.y++;
 		when 'k': c.y--;
 		when 'l': c.x++;
+		when 'y': c.x--; c.y--;
+		when 'u': c.x++; c.y--;
+		when 'b': c.x--; c.y++;
+		when 'n': c.x++; c.y++;
 		when '*':
 		    msg("Use h,j,k,l to position cursor, then hit return.");
 	    }
