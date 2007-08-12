@@ -46,7 +46,7 @@ char	UTMP[]		=	"";
 /*
  * Name of player definitions file
  */
-char	ROGDEFS[]	=	".rogdefs";
+char	ROGDEFS[]	=	".rog_defs";
 
 /*
  * Load control constants

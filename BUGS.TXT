@@ -21,21 +21,21 @@ X	1.02 Beta May 21/85
 X
 I	1)	a blessed scroll acquirement allows creation of an artifact or
 I		monster even if not wizard
-	2)	infestation is not supposed to be immediately fatal
-
-	1.02 Beta May 22/85
+I	2)	infestation is not supposed to be immediately fatal
+X
+X	1.02 Beta May 22/85
 X	1)	moved new.things (this file) into directory rogue to make updates
 X		via context diffs more easy to apply
-	2)	corrected message of deactivation of artifacts
-	3)	changed definition of .rog_defs to an external variable in
-		tunable.c for customization purposes
-
-	1.02 Beta May 23/85
-	1)	termination after load average is too high does a save instead
-		of just quitting
-
-	1.02 Beta May 25/85
-	1)	corrected code for adding userid after name in scorefile
+I	2)	corrected message of deactivation of artifacts
+X	3)	changed definition of .rog_defs to an external variable in
+X		tunable.c for customization purposes
+X
+X	1.02 Beta May 23/85
+I	1)	termination after load average is too high does a save instead
+I		of just quitting
+X
+X	1.02 Beta May 25/85
+I	1)	corrected code for adding userid after name in scorefile
 	2)	redisplaying of messages after being cleared by msg("") fixed
 
 	1.02 Beta May 27/85

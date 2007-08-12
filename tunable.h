@@ -9,4 +9,4 @@ extern	int	MAXLOAD;
 extern	int	MAXUSERS;
 extern	int	HOLIDAY;
 extern	int	CHECKTIME;
-extern  char ROGUEDEFS[];
+extern  char ROGDEFS[];
