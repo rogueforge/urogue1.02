@@ -59,7 +59,7 @@ death(int monst)
     if (ISWEARING(R_RESURRECT)) {
 	int die = TRUE;
 
-	if (--resurrect == 0) 
+	if (resurrect-- == 0) 
 	    msg("You've run out of lives.");
 	else if (!save_resurrect(ring_value(R_RESURRECT)))
 	    msg("Your attempt to return from the grave fails.");
