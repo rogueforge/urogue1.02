@@ -27,6 +27,7 @@
 #define HAVE_PROCESS_H
 #define HAVE_VSNPRINTF 1
 #define HAVE_IO_H 1
+#define HAVE_TIME_H 1
 #elif defined(__CYGWIN__)
 #define HAVE_VSNPRINTF 1
 #define HAVE_SYS_TYPES_H 1
@@ -148,3 +149,22 @@ extern void md_init();
 #define popen _popen
 #define pclose _pclose
 #endif
+
+typedef struct EFILE
+{
+	FILE *fp;
+	unsigned int efp_cksum;
+	unsigned int efp_seed;
+	int efp_iomode;
+	int efp_error;
+} EFILE;
+
+void efclearerr(EFILE *efp);
+void efseterr(EFILE *efp, int err);
+int eferror(EFILE *efp);
+EFILE *efopen(const char *filename, const char *mode);
+int efclose(EFILE *efp);
+size_t efread(void *ptr, size_t size, size_t nitems, EFILE *efp);
+size_t efwrite(const void *ptr, size_t size, size_t nitems, EFILE *efp);
+size_t efwriten(const void *ptr, size_t size, EFILE *efp);
+size_t efreadn(void *ptr, size_t size, EFILE *efp);
