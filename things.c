@@ -463,6 +463,7 @@ new_thing(void)
 		case R_PROTECT:
 		case R_ADDHIT:
 		case R_ADDDAM:
+		case R_CARRYING:
 		    cur->o_ac = rnd(2) + 1;	/* From 1 to 3 */
 		    if (cur->o_flags & ISCURSED)
 			cur->o_ac = -cur->o_ac;

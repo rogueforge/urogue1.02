@@ -605,7 +605,7 @@
 #define R_VREGEN	16
 #define R_LIGHT		17
 #define R_DELUSION	18
-#define R_NEGWEIGHT	19
+#define R_CARRYING	19
 #define R_ADORNMENT	20
 #define R_LEVITATION	21
 #define R_FIRERESIST	22

@@ -88,7 +88,7 @@ ring_on(void)
 	    }
 	when R_AGGR:
 	    aggravate();
-	when R_NEGWEIGHT:
+	when R_CARRYING:
 	    updpack(FALSE);
 	when R_LEVITATION:
 	    msg("You begin to float in the air!");
@@ -200,6 +200,7 @@ ring_num(struct object *obj)
 	case R_ADDHIT:
 	case R_ADDINTEL:
 	case R_ADDWISDOM:
+	case R_CARRYING:
 	case R_VREGEN:
 	case R_RESURRECT:
 	case R_TELCONTROL:

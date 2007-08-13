@@ -225,8 +225,8 @@ X	2)	quit signals produce core files only in wizard mode
 X	3)	wearing a ring of adornment adds 4 to number of transactions
 X		allowed in trading posts
 X	4)	ring of burden deleted and replaced by ring of vampiric regeneration
-	5)	ring of carrying comes in various degrees now and cursed is like
-		the ring of burden used to be
+X	5)	ring of carrying comes in various degrees now and cursed is like
+X		the ring of burden used to be
 	6)	ring of vampiric regeneration restores amount of damage done to
 		monster to player, sort of like a vampire does
 	7)	ring of regeneration hit points now made somewhat experience
