@@ -271,7 +271,8 @@ res_strength(void)
     /* Otherwise, put player at the maximum strength */
     else {
 	pstats.s_str = max_stats.s_str + ring_value(R_ADDSTR) + 
-		(on(player, POWERSTR) ? 10 : 0);
+		(on(player, POWERSTR) ? 10 : 0) +
+		(on(player, SUPERHERO) ? 10 : 0);
     }
 
     updpack(TRUE);

@@ -540,8 +540,10 @@ do_minor(struct object *tr)
 
 		for (item = pack; item != NULL; item = next(item)) {
 		    obj = OBJPTR(item);
-		    if (obj->o_type != ARTIFACT && rnd(8) == 0)
+			if (obj->o_type != ARTIFACT && rnd(8) == 0) {
 			obj->o_flags |= ISCURSED;
+			obj->o_flags &= ~ISBLESSED;
+		    }
 		}
 		if (off(player, ISUNSMELL))
 		    msg("You smell a faint trace of burning sulfur.");
@@ -559,18 +561,22 @@ do_minor(struct object *tr)
 		player.t_dest = &fear;
 	}
 	when 89:
+		if (cur_weapon != NULL) 
 		msg("You feel your %s get very hot.", 
-			(cur_weapon) ? inv_name(cur_weapon, TRUE) : "hands");
+			inv_name(cur_weapon, TRUE));
 	when 90:
+		if (cur_weapon != NULL) 
 		msg("Your %s glows white for an instant.",
-			(cur_weapon) ? inv_name(cur_weapon, TRUE) : "hand");
+			inv_name(cur_weapon, TRUE));
 	when 91:
-		msg("Your %s gets very hot.", 
-			(cur_armor) ? inv_name(cur_armor, TRUE) : "body");
+		if (cur_armor != NULL) 
+		    msg("Your %s gets very hot.", inv_name(cur_armor, TRUE));
 	when 92:
+		if (cur_weapon != NULL) 
 		msg("Your %s suddenly feels very cold.",
-			(cur_weapon) ? inv_name(cur_weapon, TRUE) : "hand");
+			inv_name(cur_weapon, TRUE));
 	when 93:
+		if (cur_armor != NULL)
 		msg("Your armor is covered by an oily film.");
 	when 94:
 		read_scroll(S_CREATE, FALSE);
@@ -750,7 +756,7 @@ do_major(void)
 		    return;
 		}
 		msg("Your %s glows bright red for a moment.", 
-			inv_name(cur_weapon, FALSE));
+			weaps[cur_weapon->o_which].w_name);
 	        if (cur_weapon->o_hplus > 0)
 		    cur_weapon->o_hplus = -rnd(3);
 		else

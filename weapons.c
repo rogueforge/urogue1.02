@@ -96,7 +96,7 @@ missile(int ydelta, int xdelta, struct linked_list *item, struct thing *tp)
         }
 	    else if (obj->o_flags & ISLOST) {
 		if (obj->o_type == WEAPON)
-		    addmsg("The %s", weaps[obj->o_which]);
+		    addmsg("The %s", weaps[obj->o_which].w_name);
 		else
 		    addmsg(inv_name(obj, TRUE));
 		msg(" vanishes in a puff of greasy smoke.");

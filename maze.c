@@ -201,7 +201,8 @@ return (frontier + (y * cols) + x);
   
     }
   }
-  if (x < cols - 1) {				/* look right */ if (*foffset(y, x + 1)) {
+  if (x < cols - 1) {				/* look right */ 
+          if (*foffset(y, x + 1)) {
   		border_cells.conn[border_cells.num_pos].y_pos = y;
   		border_cells.conn[border_cells.num_pos].x_pos = x + 1;
   		border_cells.num_pos += 1;

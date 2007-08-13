@@ -17,6 +17,7 @@
 #include <string.h>
 #include <ctype.h>
 #define o_tradevalue art_stats.ar_flags
+
 /*
  * do_post:
  *	Put a trading post room and stuff on the screen
@@ -294,12 +295,6 @@ get_worth(struct object *obj)
 			worth *= 2;
 		    if (obj->o_flags & ISPOISON)
 			worth *= 2;
-		    if (obj->o_flags & (CANRETURN | ISOWNED))
-			worth *= 4;
-		    else if (obj->o_flags & CANRETURN)
-			worth *= 2;
-		    else if (obj->o_flags & ISLOST)
-			worth /= 3;
 		    if (obj->o_flags & ISZAPPED)
 			worth += 20 * obj->o_charges;
 		}
@@ -336,6 +331,12 @@ get_worth(struct object *obj)
 	    worth = worth * 3 / 2;
 	if (obj->o_flags & ISCURSED)	/* half for cursed */
 	    worth /= 2;
+	if (obj->o_flags & (CANRETURN | ISOWNED))
+	    worth *= 4;
+	else if (obj->o_flags & CANRETURN)
+	    worth *= 2;
+	else if (obj->o_flags & ISLOST)
+	    worth /= 3;
 	if (worth < 0)
 	    worth = 0;
 	return worth;
@@ -348,9 +349,11 @@ get_worth(struct object *obj)
 void
 trans_line(void)
 {
+	reg int adorned = ISWEARING(R_ADORNMENT);
+
 	if (!wizard)
 	    sprintf(prbuf,"You have %d transactions remaining.",
-		    MAXPURCH - trader);
+		max(0,(adorned ? MAXPURCH + 4 : MAXPURCH) - trader));
 	else
 	    sprintf(prbuf,
 		"You have infinite transactions remaining oh great wizard.");

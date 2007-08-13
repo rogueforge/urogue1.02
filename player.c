@@ -186,6 +186,7 @@
 	 avail_points = pstats.s_wisdom * pstats.s_lvl;
 	 if(ISWEARING(R_WIZARD))
 		 avail_points *= 2;
+
      /* Prompt for prayer */
      msg("Which prayer are you offering [%d points left]? (* for list): ",
  			avail_points - spell_power);
@@ -266,8 +267,7 @@
      }
  
  
-     if (cleric_spells[which_prayer].s_cost + spell_power > 
- 		 avail_points){
+    if ((cleric_spells[which_prayer].s_cost + spell_power) > avail_points) {
  	msg("Your prayer fails.");
  	return;
      }
@@ -484,8 +484,7 @@
 	}
     }
 
-    if ((spell_power + magic_spells[which_spell].s_cost) > 
-	avail_points) {
+    if ((spell_power + magic_spells[which_spell].s_cost) > avail_points) {
 	msg("Your attempt fails.");
 	return;
     }

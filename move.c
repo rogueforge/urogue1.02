@@ -944,7 +944,7 @@ dip_it(void)
 	    return;
 	}
 	if (tp->tr_flags & ISGONE) {
-	    msg("This %s appears to have used once already.",
+	    msg("This %s appears to have been used once already.",
 		(tp->tr_type == POOL ? "shimmering pool" : "poison pool"));
 	    return;
 	}

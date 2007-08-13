@@ -270,7 +270,7 @@ struct magic_item r_magic[MAXRINGS] = {
     { "vampiric regeneration", 20, 800, 25, 10 },
     { "illumination",		 20, 300, 0, 0 },
     { "delusion",		 20, 100, 75, 0 },
-    { "carrying",		 20, 200, 0, 0 },
+    { "carrying",		 20, 200, 30, 0 },
     { "adornment",		 15, 10000, 0, 0 },
     { "levitation",		 20, 450, 0, 0 },
     { "fire resistance",	 10, 250, 0, 0 },

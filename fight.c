@@ -175,7 +175,7 @@ fight(coord *mp, struct object *weap, int thrown)
 		else
 		    msg("The %s seems to be trying to make some noise.", mname);
 		aggravate();
-		if (rnd(wizard ? 3 : 50) == 0 && cur_armor != NULL 
+		if (rnd(wizard ? 3 : 39) == 0 && cur_armor != NULL 
 		    && cur_armor->o_which == CRYSTAL_ARMOR) {
 
 		    register struct linked_list *item;
@@ -374,8 +374,7 @@ attack(struct thing *mp, struct object *weapon, int thrown)
 		    }
 		    else {
 			msg("Your armor is shattered by the blow.");
-			obj->o_flags &= ~ISCURSED;
-			dropcheck(obj);
+			cur_armor = NULL;
 			detach(pack, item);
 			freeletter(item);
 			discard(item);

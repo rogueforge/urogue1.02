@@ -289,8 +289,8 @@ line_two:
 	s_hp == stat_ptr->s_hpt			&& 
 	s_exp == stat_ptr->s_exp		&& 
         s_pur == purse && 
-	s_ac == (cur_armor != NULL ? cur_armor->o_ac : stat_ptr->s_arm) -
-		ring_value(R_PROTECT) && 
+	s_ac == (cur_armor != NULL ? (cur_armor->o_ac - 10 + stat_ptr->s_arm)
+		: stat_ptr->s_arm) - ring_value(R_PROTECT) && 
 	s_lvl == level 				&& 
 	s_hungry == hungry_state		) return;
 	
@@ -315,8 +315,8 @@ line_two:
     s_pur = purse;
     s_hp = stat_ptr->s_hpt;
     s_exp = stat_ptr->s_exp; 
-    s_ac = (cur_armor != NULL ? cur_armor->o_ac : stat_ptr->s_arm) - 
-		ring_value(R_PROTECT);
+    s_ac = (cur_armor != NULL ? (cur_armor->o_ac - 10 + stat_ptr->s_arm)
+	: stat_ptr->s_arm) - ring_value(R_PROTECT);
     mvwaddstr(cw, LINES - 1, 0, buf);
     switch (hungry_state)
     {

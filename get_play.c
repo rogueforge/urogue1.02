@@ -1,7 +1,7 @@
 /*
     get_play.c  -  Procedures for saving and retrieving a characters
                    starting attributes, armour, and weapon.
-				   New addition to version 1.3 by S. A. Hester  11/8/83
+		   New addition to version 1.3 by S. A. Hester  11/8/83
 
     UltraRogue
     Copyright (C) 1985 Herb Chong

@@ -133,7 +133,7 @@ new_monster(struct linked_list *item, int type, coord *cp, int max_monster)
 
     /* Set the initial flags */
     for (i=0; i<4; i++) tp->t_flags[i] = 0;
-	turn_on(*tp, ISREADY); /* ready for action this turn! */
+    turn_on(*tp, ISREADY); /* ready for action this turn! */
     for (i=0; i<10; i++)
 	turn_on(*tp, mp->m_flags[i]);
 

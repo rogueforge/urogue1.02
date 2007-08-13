@@ -1,4 +1,12 @@
-	These have not been applied (no source) to 1.02 trunk
+	This release started with UltraRogue 1.02 Beta, from May 19 1985.
+	The following is the ChangeLog between this version and the final 
+	release of 1.02.  I have recreated the changes using the earliest
+	1.03alpha sources I have as a template and some educated guesses.
+
+X = fixed, or was already fixed as part of port/debugging
+O = obsolete, ports/conditionals that are now obsolete
+I = invalid/inconclusive, either was already fixed in my source
+    material or i can't find what it is referring to
 
 X	1.02 Beta May 20/85
 X	1)	modified saving throw for resurrection to take into account current
@@ -45,7 +53,7 @@ X	2)	throne room monster ability modification algorithm made less
 X		nasty
 I	3)	some of Lucifer's abilities made less nasty
 I	4)	levitated and phased allows upward movement through rock
-?	5)	discovered trading post stays lit when exiting room
+I	5)	discovered trading post stays lit when exiting room
 X
 X	1.02 Beta May 28/85
 X	1)	fixed firetraps combined with rings of levitation
@@ -170,8 +178,8 @@ X	1)	fixed handling of wizard spell points because of limitations in
 X		certain C compilers.  thanx to dan@ciprico
 O	2)	reset CBREAK mode in rip.c routine score() so that showpack() can 
 O		prompt and wait for a blank to continue displaying items
-?	3)	reduced slightly the probability of a monster hitting back to
-?		original values as received from edjames@ucbshadow
+I	3)	reduced slightly the probability of a monster hitting back to
+I		original values as received from edjames@ucbshadow
 X	4)	incomplete changes to handle the ring of wizardry in casting
 X		and praying
 X
