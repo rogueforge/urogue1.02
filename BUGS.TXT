@@ -158,26 +158,26 @@ X		in do_minor() in artifact.c
 X	3)	taking off armor removes stone from shoe
 X
 X	1.02 Gamma July 8, 85
-	1)	corrected flag handling for nymphs and evil sorceresses
-		cursing an object that hero is carrying
-
-	1.02 Gamma July 10, 85
-	1)	handling of ring of wizardry and spell points for clerics and
-		magicians fixed
-
-	1.02 Gamma July 12, 85
-	1)	fixed handling of wizard spell points because of limitations in
-		certain C compilers.  thanx to dan@ciprico
-	2)	reset CBREAK mode in rip.c routine score() so that showpack() can 
-		prompt and wait for a blank to continue displaying items
-	3)	reduced slightly the probability of a monster hitting back to
-		original values as received from edjames@ucbshadow
-	4)	incomplete changes to handle the ring of wizardry in casting
-		and praying
-
-	1.02 Gamma July 18, 85
-	1)	make dexterity of a monster level dependent past level 60 of
-		dungeon
+X	1)	corrected flag handling for nymphs and evil sorceresses
+X		cursing an object that hero is carrying
+X
+X	1.02 Gamma July 10, 85
+X	1)	handling of ring of wizardry and spell points for clerics and
+X		magicians fixed
+X
+X	1.02 Gamma July 12, 85
+X	1)	fixed handling of wizard spell points because of limitations in
+X		certain C compilers.  thanx to dan@ciprico
+O	2)	reset CBREAK mode in rip.c routine score() so that showpack() can 
+O		prompt and wait for a blank to continue displaying items
+?	3)	reduced slightly the probability of a monster hitting back to
+?		original values as received from edjames@ucbshadow
+X	4)	incomplete changes to handle the ring of wizardry in casting
+X		and praying
+X
+X	1.02 Gamma July 18, 85
+X	1)	make dexterity of a monster level dependent past level 60 of
+X		dungeon
 
 	1.02 Gamma July 21, 85
 	1)	silver weapons can't rust no matter what
@@ -198,8 +198,8 @@ X	1.02 Gamma July 8, 85
 	1.02 Gamma July 26, 85
 	1)	wearing a ring of adornment also causes greedy monsters to run
 		after you
-	2)	monster's level dependent attributes are dependent upon the maximum
-		level you have been
+X	2)	monster's level dependent attributes are dependent upon the maximum
+X		level you have been
 	3)	a blessed scroll of magic mapping show traps and such too
 	4)	monsters stepping into firetraps while hero isn't in room
 		also marks the room as lit
