@@ -303,8 +303,9 @@ line_two:
     }
     sprintf(buf, "Lvl:%d  Au:%d  Hp:%*d(%*d)  Ac:%d  Exp:%d/%d  %s",
 	level, purse, hpwidth, stat_ptr->s_hpt, hpwidth, max_ptr->s_hpt,
-	(cur_armor != NULL ? cur_armor->o_ac : stat_ptr->s_arm) -
-	ring_value(R_PROTECT), stat_ptr->s_lvl, stat_ptr->s_exp,
+	(cur_armor != NULL ? (cur_armor->o_ac - 10 + stat_ptr->s_arm)
+    : stat_ptr->s_arm) - ring_value(R_PROTECT),
+	stat_ptr->s_lvl, stat_ptr->s_exp,
 	cnames[player.t_ctype][min(stat_ptr->s_lvl-1, 10)]);
 
     /*
