@@ -798,6 +798,7 @@ shoot_bolt(struct thing *shooter, coord start, coord dir, int get_points, int re
 		}
 		else if (pos.y == hero.y && pos.x == hero.x) {
 at_hero: 
+			running = FALSE;
 		    if (!save(VS_MAGIC-(cur_armor != NULL && cur_armor->o_which==MITHRIL ? -5:0))) {
 			if (terse)
 			    msg("The %s hits you.", name);
