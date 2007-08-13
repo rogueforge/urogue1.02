@@ -225,12 +225,14 @@ sell_it(void)
 int
 open_market(void)
 {
-	if (trader >= MAXPURCH && !wizard) {
+	register int maxtrans;
+
+	maxtrans = ISWEARING(R_ADORNMENT) ? MAXPURCH + 4 : MAXPURCH;
+	if (wizard || trader < maxtrans)
+		return TRUE;
+	else {
 	    msg("The market is closed. The stairs are that-a-way.");
 	    return FALSE;
-	}
-	else {
-	    return TRUE;
 	}
 }
 
