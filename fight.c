@@ -129,6 +129,7 @@ fight(coord *mp, struct object *weap, int thrown)
 		if (!thrown && (weap != NULL) &&
 		    (weap->o_flags & ISMETAL) &&
 		    !(weap->o_flags & ISPROT) &&
+			!(weap->o_flags & ISSILVER) &&
 		    (weap->o_hplus < 1) && (weap->o_dplus < 1)) {
 		    if (rnd(100) < 50) weap->o_hplus--;
 		    else weap->o_dplus--;
