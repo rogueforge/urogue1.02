@@ -384,7 +384,6 @@ tstp(int sig)
 void
 setup(void)
 {
-    areuok(PERMOK);      /**void agin **/
 #ifdef SIGHUP
 	signal(SIGHUP, auto_save);
 #endif
@@ -478,6 +477,8 @@ makesure(void)
 
 	if((*(rpass.rp_pkey) != 0) && (*(rpass.rp_pass) != 0))
 	    canwizard = TRUE;
+
+	fclose(fd);
 	return(FALSE);
 }
 
@@ -490,6 +491,8 @@ areuok(char *file)
 		return ;
 
 	encread((char *)auth_or, sizeof(auth_or), fd);
+
+	fclose(fd);
 }
 
 void
