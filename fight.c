@@ -137,7 +137,7 @@ fight(coord *mp, struct object *weap, int thrown)
 			  : "Your %s appears to be weaker now!",
 		        weaps[weap->o_which].w_name);   
 		}
-		else if (!thrown && weap != NULL)
+		else if (!thrown && weap != NULL && (weap->o_flags & ISMETAL))
 		    msg(terse ? "" : "The rust vanishes from your %s!",
 			weaps[weap->o_which].w_name);   
 	    }
