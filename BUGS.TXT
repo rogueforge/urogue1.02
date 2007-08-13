@@ -206,8 +206,8 @@ X		also marks the room as lit
 X
 X	1.02 Delta July 28, 85
 O	1)	sys3 support added, courtesy dan@ciprico
-	2)	new random number routines added to the optional files
-		for people without srandom and random
+O	2)	new random number routines added to the optional files
+O		for people without srandom and random
 X
 X	1.02 Delta, July 29, 85
 	1)	teleporting turns off being held by a bear trap
