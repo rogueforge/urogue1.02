@@ -163,7 +163,7 @@ ring_eat(int hand)
     switch (cur_ring[hand]->o_which) {
 	case R_REGEN:
 	case R_VREGEN:
-	    return 2;
+	    return rnd(pstats.s_lvl > 10 ? 10 : pstats.s_lvl);
 	case R_ALERT:
 	case R_SUSABILITY:
 	    return 1;
