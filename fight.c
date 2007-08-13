@@ -998,7 +998,15 @@ roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, int hur
 		creat_mons(def_er, def_er->t_index, FALSE);
 	    }
 
-	    def->s_hpt -= max(0, damage);	/* Do the damage */
+		damage = max(0, damage);
+	    def->s_hpt -= damage;	/* Do the damage */
+		debug("Hit %s for %d (%d) ",
+            monsters[def_er->t_index].m_name, damage, def_er->t_stats.s_hpt);
+        if (att_er == &player && ISWEARING(R_VREGEN)) {
+            damage = (ring_value(R_VREGEN) * damage) / 3;
+            pstats.s_hpt = min(max_stats.s_hpt, pstats.s_hpt + damage);
+        }
+
 	    did_hit = TRUE;
 	}
 	if ((cp = strchr(cp, '/')) == NULL)	/* strchr was index */

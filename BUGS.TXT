@@ -224,7 +224,7 @@ X	1)	added support for news option in command line
 X	2)	quit signals produce core files only in wizard mode
 X	3)	wearing a ring of adornment adds 4 to number of transactions
 X		allowed in trading posts
-	4)	ring of burden deleted and replaced by ring of vampiric regeneration
+X	4)	ring of burden deleted and replaced by ring of vampiric regeneration
 	5)	ring of carrying comes in various degrees now and cursed is like
 		the ring of burden used to be
 	6)	ring of vampiric regeneration restores amount of damage done to

@@ -88,8 +88,6 @@ ring_on(void)
 	    }
 	when R_AGGR:
 	    aggravate();
-	when R_HEAVY:
-	    updpack(FALSE);
 	when R_NEGWEIGHT:
 	    updpack(FALSE);
 	when R_LEVITATION:
@@ -164,6 +162,7 @@ ring_eat(int hand)
 	return 0;
     switch (cur_ring[hand]->o_which) {
 	case R_REGEN:
+	case R_VREGEN:
 	    return 2;
 	case R_ALERT:
 	case R_SUSABILITY:
@@ -201,6 +200,7 @@ ring_num(struct object *obj)
 	case R_ADDHIT:
 	case R_ADDINTEL:
 	case R_ADDWISDOM:
+	case R_VREGEN:
 	case R_RESURRECT:
 	case R_TELCONTROL:
 	    buf[0] = ' ';
@@ -210,7 +210,6 @@ ring_num(struct object *obj)
 	    strcpy(&buf[1], num(obj->o_ac < 0 ? obj->o_ac : obj->o_ac - 1, 0));
 	when R_AGGR:
 	case R_LIGHT:
-	case R_HEAVY:
 	case R_TELEPORT:
 	    if (obj->o_flags & ISCURSED)
 		return " cursed";

@@ -59,7 +59,7 @@ packweight(void)
 	}
 	if(weight < 0)		/* in case of artifacts */
 	     weight = 0;
-	if(ISWEARING(R_HEAVY) && !ISWEARING(R_NEGWEIGHT))
+	if(!ISWEARING(R_NEGWEIGHT))
 	    weight += weight / 4;
 	else if (ISWEARING(R_NEGWEIGHT))
 	    weight -= weight / 3;

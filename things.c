@@ -469,6 +469,7 @@ new_thing(void)
 		    if (cur->o_flags & ISBLESSED) cur->o_ac++;
 		when R_RESURRECT:
 		case R_TELCONTROL:
+		case R_VREGEN:
 		    cur->o_ac = 0;
 		    if (cur->o_flags & ISCURSED)
 			cur->o_ac = -1;

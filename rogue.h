@@ -602,7 +602,7 @@
 #define	R_ADDINTEL	13
 #define	R_ADDWISDOM	14
 #define	R_HEALTH	15
-#define R_HEAVY		16
+#define R_VREGEN	16
 #define R_LIGHT		17
 #define R_DELUSION	18
 #define R_NEGWEIGHT	19
