@@ -484,8 +484,13 @@ attack(struct thing *mp, struct object *weapon, int thrown)
 		        : "Your armor appears to be weaker now. Oh my!");
 		    cur_armor->o_ac++;
 		}
-		else if (cur_armor != NULL && (cur_armor->o_flags & ISPROT))
-		    msg(terse ? "" : "The rust vanishes instantly!");
+		else if (cur_armor != NULL && (cur_armor->o_flags & ISPROT) &&
+            cur_armor->o_which != LEATHER &&
+            cur_armor->o_which != PADDED_ARMOR &&
+            cur_armor->o_which != CRYSTAL_ARMOR &&
+            cur_armor->o_which != MITHRIL)
+		    
+			msg(terse ? "" : "The rust vanishes instantly!");
 	    }
 
 	    /* If a surprising monster hit you, you can see it now */

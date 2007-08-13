@@ -183,8 +183,8 @@ X	1.02 Gamma July 21, 85
 X	1)	silver weapons can't rust no matter what
 X	2)	hitting a rusting monster with a non-metallic weapon no longer
 X		tells you the rust vanishes
-	3)	no message of rust vanishing from your armor if it is
-		inherently rustproof
+X	3)	no message of rust vanishing from your armor if it is
+X		inherently rustproof
 	4)	fixed grammar on messages about falling through various traps
 
 	1.02 Gamma July 23, 85
