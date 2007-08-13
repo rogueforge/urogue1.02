@@ -227,10 +227,10 @@ X		allowed in trading posts
 X	4)	ring of burden deleted and replaced by ring of vampiric regeneration
 X	5)	ring of carrying comes in various degrees now and cursed is like
 X		the ring of burden used to be
-	6)	ring of vampiric regeneration restores amount of damage done to
-		monster to player, sort of like a vampire does
-	7)	ring of regeneration hit points now made somewhat experience
-		level dependent
+X	6)	ring of vampiric regeneration restores amount of damage done to
+X		monster to player, sort of like a vampire does
+X	7)	ring of regeneration hit points now made somewhat experience
+X		level dependent
 	8)	food consumption of the regeneration rings make experience
 		level dependent
 	9)	wand of blasting and grenades implemented
