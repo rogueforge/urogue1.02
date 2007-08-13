@@ -250,7 +250,7 @@ X
 X	1.02	August 12, 85
 X	1)	Closes PERMOK and PASSCTL after they are no longer needed.  This is
 X		a good practice, and was part of the reason for screwing up our server.
-	2)	Quaffing a restoration after superheroism had nasty effects.
+X	2)	Quaffing a restoration after superheroism had nasty effects.
 X	3)	Screen no longer clears right after score file is displayed on death.
 X	4)	Changing your Ac from 10 would not affect status line.
 O	5)	Expression tree overflowed on trader.c using the 4.1 compiler.

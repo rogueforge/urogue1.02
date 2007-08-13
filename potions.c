@@ -620,7 +620,8 @@ quaff(int which, int blessed)
     }
     else {
 	pstats.s_dext = max_stats.s_dext + ring_value(R_ADDHIT) +
-		(on(player, POWERDEXT) ? 10 : 0);
+		(on(player, POWERDEXT) ? 10 : 0) +
+		(on(player, SUPERHERO) ? 5 : 0);
     }
 
  }
