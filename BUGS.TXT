@@ -201,8 +201,8 @@ X		after you
 X	2)	monster's level dependent attributes are dependent upon the maximum
 X		level you have been
 X	3)	a blessed scroll of magic mapping show traps and such too
-	4)	monsters stepping into firetraps while hero isn't in room
-		also marks the room as lit
+X	4)	monsters stepping into firetraps while hero isn't in room
+X		also marks the room as lit
 X
 X	1.02 Delta July 28, 85
 O	1)	sys3 support added, courtesy dan@ciprico
