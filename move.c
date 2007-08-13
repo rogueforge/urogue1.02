@@ -267,7 +267,7 @@ do_move(int dy, int dx)
 	light(&old_hero);
 	if (is_lit) rp->r_flags &= ~ISDARK; /* Restore light state */
     }
-    else if (ch == DOOR || cd == SECRETDOOR || ch == '|' || ch == '-') { /* Entering a room */
+    else if (ch == DOOR || ch == SECRETDOOR || ch == '|' || ch == '-') { /* Entering a room */
 	running = FALSE;
 	if (hch == PASSAGE || hch == WALL)
 	    light(&hero);	/* knows whether the hero can see things in */

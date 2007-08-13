@@ -21,6 +21,7 @@
 #include <string.h>
 #include <curses.h>
 #include <signal.h>
+#include <process.h>
 #include <time.h>
 #include "mach_dep.h"
 #include "rogue.h"
@@ -39,6 +40,7 @@ main(int argc, char *argv[], char **envp)
     register char *env;
     register struct linked_list *item;
     register struct object *obj;
+	char *pagerbase;
     int lowtime, wpt = 0, i, j, hpadd, dmadd;
     int alldone, predef;
     time_t now;
@@ -106,6 +108,16 @@ main(int argc, char *argv[], char **envp)
 	score(0, SCOREIT, 0);
 	exit(0);
     }
+
+    /*
+     * check for news option
+     */
+    if (argc == 2 && strcmp(argv[1], "-n") == 0) {
+        pagerbase = strrchr(PAGER, '/')+1;
+        (void) _execl(PAGER, pagerbase, NEWS, 0);
+        exit(0);
+    }
+
     /*
      * Check to see if he is a wizard
      */

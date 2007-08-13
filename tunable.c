@@ -29,6 +29,12 @@ char	PERMOK[]	=	"permok";
 char	PASSCTL[]	=	"passctl";
 
 /*
+ * File where news is kept
+ */
+
+char	NEWS[]		=	"news";
+
+/*
  * Directory where the scores are stored.
  */
 char	SCOREDIR[]	=	"urogue_roll";
@@ -47,6 +53,11 @@ char	UTMP[]		=	"";
  * Name of player definitions file
  */
 char	ROGDEFS[]	=	".rog_defs";
+
+/*
+ * Name of pager routine for news and motd
+ */
+char	PAGER[]		=	"/bin/cat";
 
 /*
  * Load control constants
