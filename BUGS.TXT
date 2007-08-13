@@ -188,10 +188,10 @@ X		inherently rustproof
 X	4)	fixed grammar on messages about falling through various traps
 X
 X	1.02 Gamma July 23, 85
-	1)	changed code to ensure quartermasters sell things at positive
-		cost only
-	2)	quaffing a blessed potion of gain ability sometimes increases
-		the player's body AC as well
+I	1)	changed code to ensure quartermasters sell things at positive
+I		cost only
+X	2)	quaffing a blessed potion of gain ability sometimes increases
+X		the player's body AC as well
 	3)	fixed initialization code for fighters to give them extra
 		body AC and also more damage from bare handed attack
 
