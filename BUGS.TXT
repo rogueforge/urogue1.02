@@ -213,10 +213,10 @@ X	1.02 Delta, July 29, 85
 X	1)	teleporting turns off being held by a bear trap
 X	2)	being hit by a breath weapon while running stops you running
 O	3)	replaced Makefile.install with one supplied by jason@ucblilac
-	4)	fighting mummies with no weapon usually causes seg faults so
-		pointer must be checked  (dan@ciprico)
-	5)	entering a room through a secret door while phased is supposed to
-		light the room (dan@ciprico)
+X	4)	fighting mummies with no weapon usually causes seg faults so
+X		pointer must be checked  (dan@ciprico)
+X	5)	entering a room through a secret door while phased is supposed to
+X		light the room (dan@ciprico)
 	6)	trying to dip where there's no pool gives wrong message
 
 	1.02 Delta, July 30, 85
