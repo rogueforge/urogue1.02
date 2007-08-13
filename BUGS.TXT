@@ -233,10 +233,10 @@ X	7)	ring of regeneration hit points now made somewhat experience
 X		level dependent
 X	8)	food consumption of the regeneration rings make experience
 X		level dependent
-	9)	wand of blasting and grenades implemented
-
-	1.02	August 9, 85
-	1)	baseline release for urogue
+X	9)	wand of blasting and grenades implemented
+X
+X	1.02	August 9, 85
+X	1)	baseline release for urogue
 	2)	friendly fiend wants a ring of adornment
 	3)	player startup body AC initialized wrong
 	4)	negative transaction count after selling ring of adornment fixed

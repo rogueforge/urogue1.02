@@ -178,6 +178,7 @@ struct init_weps weaps[MAXWEAPONS] = {
     { "pertuska",	"2d5",  "1d3", NONE,		ISMETAL, 160, 10 },
     { "sabre",		"2d6",	"1d3", NONE,		ISMETAL, 120, 20},
     { "cutlass",	"1d10", "1d2", NONE,		ISMETAL, 55, 12 },
+	{ "grenade",    "1d1", "1d2/4d8", NONE,     ISMANY, 10, 3 },
 };
 
 struct init_armor armors[MAXARMORS] = {
@@ -266,7 +267,7 @@ struct magic_item r_magic[MAXRINGS] = {
     { "add intelligence",	 60, 540, 33, 25 },
     { "increase wisdom",	 60, 220, 33, 25 },
     { "sustain health",		 60, 250, 0,  0 },
-    { "burden",			 20, 100, 100, 0 },
+    { "vampiric regeneration", 20, 800, 25, 10 },
     { "illumination",		 20, 300, 0, 0 },
     { "delusion",		 20, 100, 75, 0 },
     { "carrying",		 20, 200, 0, 0 },
@@ -302,6 +303,7 @@ struct magic_item ws_magic[MAXSTICKS] = {
     { "degenerate monster",	 30, 200, 30, 0},
     { "nothing",		 30, 100, 0, 0},
     { "invisibility",		 30, 150, 30, 5},
+	{ "blasting",            10, 220, 0, 0},
 };
 
 struct magic_item fd_data[MAXFOODS] = {

@@ -119,8 +119,14 @@ fight(coord *mp, struct object *weap, int thrown)
 	    did_hit = TRUE;
 	    tp->t_wasshot = TRUE;
 
-	    if (thrown)
-		thunk(weap, mname);
+		if (thrown) {
+			if (weap != NULL && weap->o_type == WEAPON
+					&& weap->o_which == GRENADE) {
+				msg("BOOOM!");
+				aggravate();
+			}
+			thunk(weap, mname);
+		}
 	    else
 		hit(NULL, mname);
 

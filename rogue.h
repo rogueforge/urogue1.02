@@ -563,7 +563,8 @@
 #define PERTUSKA	46		/* pertuska */
 #define SABRE		47		/* sabre */
 #define CUTLASS		48		/* cutlass sword */
-#define MAXWEAPONS	49		/* types of weapons */
+#define GRENADE     49      /* grenade */
+#define MAXWEAPONS	50		/* types of weapons */
 #define NONE		100		/* no weapon */
 
 /*
@@ -641,7 +642,8 @@
 #define WS_MDEG		16
 #define WS_NOTHING	17
 #define WS_INVIS	18
-#define	MAXSTICKS	19
+#define WS_BLAST    19
+#define	MAXSTICKS	20
 
 /*
  * Food types
