@@ -11,8 +11,8 @@ X	4)	off-by-one error in counting resurrection attempts
 X	5)	added diagonal moves to teleport control (sort of)
 I	6)	successful control of teleport modified by luck and ring values
 X	7)	corrected initialization of resurrection count
-?	8)	moved tripping, summoning, and other things inside the test for
-?		valid commands
+X	8)	moved tripping, summoning, and other things inside the test for
+X		valid commands
 X	9)	changed algorithm for determining successful resurection with
 X		everything
 X	10)	bug in listen command changed you to a thief when using it
@@ -244,8 +244,8 @@ X	5)	fixed opening of authors file
 X
 X	1.02	August 11, 85
 X	1)	inventory name of a claimed ring had blanks in wrong place
-?	2)	fixed printing of inventory and counting of things inside
-?		the Magic Purse of Yendor
+I	2)	fixed printing of inventory and counting of things inside
+I		the Magic Purse of Yendor
 X
 X	1.02	August 12, 85
 X	1)	Closes PERMOK and PASSCTL after they are no longer needed.  This is
@@ -256,8 +256,8 @@ X	4)	Changing your Ac from 10 would not affect status line.
 O	5)	Expression tree overflowed on trader.c using the 4.1 compiler.
 O		above changes by tecot@cmu-cs-k.arpa.  the system they run has
 O		a "networked" filesystem under 4.1 bsd.
-	6)	a thrown grenade hitting a monster also explodes and makes a lot
-		of noise
+X	6)	a thrown grenade hitting a monster also explodes and makes a lot
+X		of noise
 X	7)	probabilities of magic items of various kinds changed to make
 X		things harder
 X	8)	costs of things re-arranged to reflect value to player more

@@ -40,8 +40,8 @@ msg(char *fmt, ...)
      */
     if (*fmt == '\0')
     {
-	wmove(cw, 0, 0);
-	wclrtoeol(cw);
+	wmove(msgw, 0, 0);
+	wclrtoeol(msgw);
 	mpos = 0;
 	return;
     }

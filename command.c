@@ -507,7 +507,7 @@ command(void)
 	    }
 	    else msg("You feel dizzy for a moment, but it quickly passes.");
 	}
-    }
+
     if (fighting && rnd(50) == 0) {
 	msg("You become tired of this nonsense.");
 	fighting = after = FALSE;
@@ -574,6 +574,7 @@ command(void)
     if (rnd(99999) == 0) {
 	new_level(THRONE);
 	fighting = running = after = FALSE;
+    }
     }
 	free_list(monst_dead);
 }
