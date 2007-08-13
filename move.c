@@ -557,7 +557,7 @@ be_trapped(struct thing *th, coord *tc)
 		new_level(NORMLEV);
 		addmsg("You fell into a trap");
 		if (rnd(4) < 2) {
-		    addmsg(" and was damaged by the fall");
+		    addmsg(" and were damaged by the fall");
 		    if ((pstats.s_hpt -= roll(1,6)) <= 0) {
 			addmsg("!  The fall killed you.");
 			endmsg();
@@ -709,7 +709,7 @@ be_trapped(struct thing *th, coord *tc)
 		}
 		else {
 		    if (can_see)
-			msg("A small dart just hit the %s in the shoulder.",
+			msg("A small dart just hit the %s.",
 				mname);
 		    if (off(*th, ISUNDEAD) &&
 			    (th->t_stats.s_hpt -= roll(1,4)) <= 0) {
@@ -722,7 +722,7 @@ be_trapped(struct thing *th, coord *tc)
 		if (is_player)
 		    msg("A small dart whizzes by your ear and vanishes.");
 		else if (can_see)
-		    msg("A small dart whizzes by the %s's ear and vanishes.",
+		    msg("A small dart whizzes by the %s and vanishes.",
 			mname);
 	    }
         when POOL: {
@@ -795,7 +795,7 @@ be_trapped(struct thing *th, coord *tc)
 	    new_level(MAZELEV);
 	    addmsg("You are surrounded by twisty passages");
 	    if (rnd(4) < 1) {
-	        addmsg(" and was damaged by the fall");
+	        addmsg(" and were damaged by the fall");
 	        if ((pstats.s_hpt -= roll(1,6)) <= 0) {
 		    addmsg("!  The fall killed you.");
 		    endmsg();
