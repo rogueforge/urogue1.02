@@ -192,6 +192,9 @@ sell_it(void)
 	if (wo <= 0) {
 	    mpos = 0;
 	    msg("We don't buy those.");
+		if (ISWEARING(R_ADORNMENT) && rnd(7) < 3)
+			msg("How about that %s ring instead?",
+					r_stones[R_ADORNMENT]);
 	    return;
 	}
 	if (wo < 25)
@@ -204,6 +207,9 @@ sell_it(void)
 		ch = tolower(ch);
 	    if (ch == ESCAPE || ch == 'n') {
 		msg("");
+		if (ISWEARING(R_ADORNMENT) && rnd(7) < 3)
+			msg("How about that %s ring instead?",
+					r_stones[R_ADORNMENT]);
 		return;
 	    }
 	} until (ch == 'y');
