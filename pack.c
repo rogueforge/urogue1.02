@@ -103,7 +103,7 @@
  		/*
  		 * Put it in the pack and notify the user
  		 */
- 		op->o_count++;
+ 		op->o_count+=obj->o_count;
  		if (from_floor)
  		{
  		    detach(lvl_obj, item);

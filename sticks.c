@@ -116,7 +116,7 @@ do_zap(int gotdir, int which, int blessed)
 		msg("You are too weak to use it.");
 		return;
 	    }
-	    if (obj != NULL && obj->o_flags & ISCURSED)
+	    if (cursed)
 		pstats.s_hpt /= 2;
 	    else if ((rp = roomin(&hero)) == NULL)
 		drain(hero.y-1, hero.y+1, hero.x-1, hero.x+1);
@@ -149,7 +149,11 @@ do_zap(int gotdir, int which, int blessed)
 		/* Unhold player */
 		if (on(*tp, DIDHOLD)) {
 		    turn_off(*tp, DIDHOLD);
-		    if (--hold_count == 0) turn_off(player, ISHELD);
+		    if (--hold_count <= 0) 
+	 	    {
+			hold_count = 0;
+			turn_off(player, ISHELD);
+		    }
 		}
 		/* unsuffocate player */
 		if (on(*tp, DIDSUFFOCATE)) {
@@ -225,7 +229,7 @@ do_zap(int gotdir, int which, int blessed)
 	    sprintf(bolt.o_hurldmg, "%dd4", pstats.s_lvl);
 	    do_motion(&bolt, delta.y, delta.x, &player);
 	    if (!hit_monster(unc(bolt.o_pos), &bolt, &player))
-	       msg("The missle vanishes with a puff of smoke.");
+	       msg("The missile vanishes with a puff of smoke.");
 	}
 	when WS_HIT:
 	{

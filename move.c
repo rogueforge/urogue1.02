@@ -179,8 +179,11 @@ do_move(int dy, int dx)
     {
         if (rnd(pstats.s_str) > 14) {
 	    msg("You break free of the hold.");
-	    if (--hold_count == 0)
+	    if (--hold_count <= 0)
+            {
+                hold_count = 0;
 		turn_off(player, ISHELD);
+            }
 	}
 	else {
 	    msg("You are being held.");

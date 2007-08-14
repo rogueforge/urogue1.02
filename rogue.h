@@ -1303,6 +1303,7 @@ extern int char_type;			/* what type of character is player */
 extern int foodlev;			/* how fast he eats food */
 extern int see_dist;			/* how far he can see^2 */
 extern int level;			/* What level rogue is on */
+extern int monslevel;			/* What level the monsters are from */
 extern int trader;			/* number of purchases */
 extern int curprice;			/* price of an item */
 extern int purse;			/* How much gold the rogue has */

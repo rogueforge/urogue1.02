@@ -57,6 +57,7 @@
      free_list(monst_dead);
      free_list(lvl_obj);		/* Free up previous objects (if any) */
      levtype = ltype;
+     monslevel = level;			/* used by id_monst set by do_throne */
      if (ltype == THRONE) {
  	do_throne();			/* do monster throne stuff */
  	put_things(ltype);		/* Place objects (if any) */
@@ -320,6 +321,7 @@ rnd_room(void)
  	for (i=0; i<rp->r_nexits; i++) {
  	    cmov(rp->r_exit[i]);
  	    addch(SECRETDOOR);
+	}
  
  	/* Put in the monsters and treasures */
  	for (j=1; j<rp->r_max.y-1; j++)
@@ -369,7 +371,7 @@ rnd_room(void)
  		    cur->o_pos = trp;
  		}
  	    }
-          }
+		
      }
  
      /*
@@ -444,7 +446,7 @@ rnd_room(void)
  
  	save_level = level;			/* save current level */
  	level = max(2*level, level + roll(4,6));
- 
+        monslevel = level;		/* so id_monst knows what monsters */
  	for (i = roll(4,10); i >= 0; i--) {
  	    item = new_item(sizeof *tp);
  	    tp = THINGPTR(item);

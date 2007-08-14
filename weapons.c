@@ -154,6 +154,15 @@ do_motion(struct object *obj, int ydelta, int xdelta, struct thing *tp)
 			}
 			continue ;
 		}
+		/* don't want objects to end up in wall, or fall through
+		 * so back it up.
+		 */
+		if (ch == '|' || ch == '-' || ch == SECRETDOOR || ch == ' ')
+			{
+			obj->o_pos.y -= ydelta ;
+			obj->o_pos.x -= xdelta ;
+			}
+			
 		break ;
 	}
 }

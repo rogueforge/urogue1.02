@@ -571,12 +571,12 @@ id_monst(int monster)
 {
     register int result;
 
-    result = NLEVMONS*level;
+    result = NLEVMONS*monslevel;
     if (result > NUMMONST) result = NUMMONST;
 
     for(; result>0; result--)
 	if (monsters[result].m_appear == monster) return(result);
-    for (result=(NLEVMONS*level)+1; result <= NUMMONST; result++)
+    for (result=(NLEVMONS*monslevel)+1; result <= NUMMONST; result++)
 	if (monsters[result].m_appear == monster) return(result);
     return(0);
 }
@@ -591,7 +591,11 @@ check_residue(struct thing *tp)
     /*
      * Take care of special abilities
      */
-    if (on(*tp, DIDHOLD) && (--hold_count == 0)) turn_off(player, ISHELD);
+	if (on(*tp, DIDHOLD) && (--hold_count <= 0)) 
+		{
+		hold_count = 0;
+		turn_off(player, ISHELD);
+		}
 
     /* If it has lowered player, give him back a level, maybe */
     if (on(*tp, DIDDRAIN) && rnd(2) == 0) raise_level();

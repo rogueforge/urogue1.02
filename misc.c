@@ -361,24 +361,25 @@ chg_str(int amt, int both, int lost)
 {
     register int ring_str;		/* ring strengths */
     register struct stats *ptr;		/* for speed */
+	int oldstr;
 
     ptr = &pstats;
     ring_str = ring_value(R_ADDSTR) + (on(player, POWERSTR) ? 10 : 0) +
 			(on(player, SUPERHERO) ? 10 : 0);
     ptr->s_str -= ring_str;
+	oldstr = ptr->s_str;
     ptr->s_str += amt;
 
     if (ptr->s_str < 3) {
 	ptr->s_str = 3;
-        lost = FALSE;
     }
     else if (ptr->s_str > 25)
 	ptr->s_str = 25;
 
     if (both)
-	max_stats.s_str = ptr->s_str;
+	max_stats.s_str += amt;
     if (lost)
-	lost_str -= amt;
+	lost_str -= (ptr->s_str - oldstr);
 
     ptr->s_str += ring_str;
     if (ptr->s_str < 0)
@@ -396,24 +397,25 @@ chg_dext(int amt, int both, int lost)
 {
     register int ring_dext;		/* ring strengths */
     register struct stats *ptr;		/* for speed */
+	register int olddext;
 
     ptr = &pstats;
     ring_dext = ring_value(R_ADDHIT) + (on(player, POWERDEXT) ? 10 : 0) +
 			(on(player, SUPERHERO) ? 5 : 0);
     ptr->s_dext -= ring_dext;
+	olddext = ptr->s_dext;
     ptr->s_dext += amt;
 
     if (ptr->s_dext < 3) {
 	ptr->s_dext = 3;
-        lost = FALSE;
     }
     else if (ptr->s_dext > 25)
 	ptr->s_dext = 25;
 
     if (both)
-	max_stats.s_dext = ptr->s_dext;
+	max_stats.s_dext += amt;
     if (lost)
-	lost_dext -= amt;
+	lost_dext -= (ptr->s_dext - olddext);
 
     ptr->s_dext += ring_dext;
     if (ptr->s_dext < 0)

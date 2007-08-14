@@ -210,7 +210,7 @@ do_fuses(int flag)
 
 /*
  * activity:
- *	Show wizard number of demaons and memory blocks used
+ *	Show wizard number of daemons and memory blocks used
  */
 void
 activity()

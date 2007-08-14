@@ -267,8 +267,11 @@ fight(coord *mp, struct object *weap, int thrown)
 		}
 
 		/* If monster held us, stop it */
-		if (on(*tp, DIDHOLD) && (--hold_count == 0))
-			turn_off(player, ISHELD);
+		if (on(*tp, DIDHOLD) && (--hold_count <= 0))
+		{
+		    hold_count = 0;
+ 		    turn_off(player, ISHELD);
+                }
 		turn_off(*tp, DIDHOLD);
 	    }
 	}
@@ -1013,7 +1016,7 @@ roll_em(struct thing *att_er, struct thing *def_er, struct object *weap, int hur
 
 	    did_hit = TRUE;
 	}
-	if ((cp = strchr(cp, '/')) == NULL)	/* strchr was index */
+	if (cp == NULL || ((cp = strchr(cp, '/')) == NULL))
 	    break;
 	cp++;
     }
@@ -1370,8 +1373,8 @@ wield_weap(struct object *weapon, struct thing *mp)
     int look_for;
     register struct linked_list *pitem;
 
-	if (weapon == NULL)
-		return(NULL);
+    if (weapon == NULL)			/* BDG 1-3-87 */
+        return(NULL);
 
     switch (weapon->o_which) {
 	case BOLT:	/* Find the crossbow */

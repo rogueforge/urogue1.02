@@ -45,6 +45,7 @@ int lost_dext;				/* amount of lost dexterity */
 size_t mpos = 0;
 int no_command = 0;
 int level = 1;
+int monslevel;
 int purse = 0;
 int inpack = 0;
 int total = 0;
