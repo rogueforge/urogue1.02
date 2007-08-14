@@ -267,7 +267,7 @@ fight(coord *mp, struct object *weap, int thrown)
 		}
 
 		/* If monster held us, stop it */
-		if (on(*tp, DIDHOLD) && (--hold_count <= 0))
+		if (on(*tp, DIDHOLD) && (--hold_count == 0))
 			turn_off(player, ISHELD);
 		turn_off(*tp, DIDHOLD);
 	    }
@@ -875,7 +875,6 @@ check_level(void)
 	    pstats.s_hpt = max_stats.s_hpt;
 	msg("Welcome, %s, to level %d.",
 	    cnames[player.t_ctype][min(i-1, 10)], i);
-	pray_time = 0;	/* A new round of prayers */
 	spell_power = 0; /* A new round of spells */
     }
     pstats.s_lvl = i;

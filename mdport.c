@@ -1595,6 +1595,9 @@ efopen(const char *filename, const char *mode)
 
         fp = fopen(filename, "wb");
 
+		if (fp == NULL)
+			return NULL;
+
         seed = (int) (time(NULL) & 0x7fff);
 		srand(seed);
 		seed = md_htonl(seed);

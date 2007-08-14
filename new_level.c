@@ -54,7 +54,7 @@
       * Free up the monsters on the last level
       */
      free_list(mlist);
-	 free_list(monst_dead);
+     free_list(monst_dead);
      free_list(lvl_obj);		/* Free up previous objects (if any) */
      levtype = ltype;
      if (ltype == THRONE) {
@@ -104,7 +104,6 @@
  	turn_on(*tp, CANINWALL);
  	turn_on(*tp, CANHUH);
  	turn_on(*tp, CANSEE);
-
 	turn_on(*tp, CANBLINK);
  	turn_on(*tp, CANSNORE);
  	turn_on(*tp, CANDISEASE);

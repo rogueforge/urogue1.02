@@ -345,7 +345,7 @@ command(void)
 			when CTRL('G') : 
 			{
 			    int tlev;
-			    prbuf[0] = 0;
+			    prbuf[0] = '\0';
 			    msg("Which level? ");
 			    if(get_str(prbuf,msgw) == NORM) {
 				msg("");
@@ -538,6 +538,7 @@ command(void)
 		else
 		    msg("The %s is zapped by your electricity.",
 			monsters[tp->t_index].m_name);
+		tp->t_dest = &hero;
 		turn_on(*tp, ISRUN);
 		turn_off(*tp, ISDISGUISE);
 		fighting = after = running = FALSE;

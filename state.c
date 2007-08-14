@@ -1506,7 +1506,6 @@ rs_save_file(const char *file_name)
     rs_write_int(efp, lost_str);
     rs_write_int(efp, hold_count);
     rs_write_int(efp, trap_tries);
-    rs_write_int(efp, pray_time);
     rs_write_int(efp, spell_power);
     rs_write_chars(efp, curpurch, 15);
     rs_write_int(efp, PLAYER);
@@ -1600,7 +1599,6 @@ rs_restore_file(const char *file_name)
     rs_read_int(efp, &lost_str);
     rs_read_int(efp, &hold_count);
     rs_read_int(efp, &trap_tries);
-    rs_read_int(efp, &pray_time);
     rs_read_int(efp, &spell_power);
     rs_read_chars(efp, curpurch, 15);
     rs_read_int(efp, &PLAYER);

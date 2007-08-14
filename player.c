@@ -202,7 +202,6 @@
  	register int c;
  
  	for (i=0; i<num_prayers; i++) {
- 	    msg("");
  	    mvwaddch(cw, 0, 0, '[');
  	    waddch(cw, 'a' + i);
  	    wprintw(cw, ", %d/%d] A prayer for ", cleric_spells[i].s_cost,
@@ -214,6 +213,7 @@
  	    else if (cleric_spells[i].s_type == TYP_STICK)
  		waddstr(cw, ws_magic[cleric_spells[i].s_which].mi_name);
  	    waddstr(cw, morestr);
+		wclrtoeol(cw);
  	    draw(cw);
  	    do {
  		c = readchar(cw);
@@ -221,8 +221,8 @@
  	    if (c == ESCAPE)
  		break;
  	}
- 	msg("");
  	mvwaddstr(cw, 0, 0, "Which prayer are you offering? ");
+	wclrtoeol(cw);
  	draw(cw);
      }
      else {
@@ -355,7 +355,7 @@
  	}
  
  	/* If monster held us, stop it */
- 	if (on(*tp, DIDHOLD) && (--hold_count <= 0))
+ 	if (on(*tp, DIDHOLD) && (--hold_count == 0))
  		turn_off(player, ISHELD);
  	turn_off(*tp, DIDHOLD);
  	return;
@@ -419,7 +419,6 @@
 	register int c;
 
 	for (i=0; i<num_spells; i++) {
-	    msg("");
 	    mvwaddch(cw, 0, 0, '[');
 	    waddch(cw, ('a' + i));
 	    wprintw(cw, ", %d/%d] A spell of ", magic_spells[i].s_cost,
@@ -431,6 +430,7 @@
 	    else if (magic_spells[i].s_type == TYP_STICK)
 		waddstr(cw, ws_magic[magic_spells[i].s_which].mi_name);
 	    waddstr(cw, morestr);
+		wclrtoeol(cw);
 	    draw(cw);
 	    do {
 		c = readchar(cw);
@@ -438,8 +438,8 @@
 	    if (c == ESCAPE)
 		break;
 	}
-	msg("");
 	mvwaddstr(cw, 0, 0, "Which spell are you casting? ");
+	wclrtoeol(cw);
 	draw(cw);
     }
     else {

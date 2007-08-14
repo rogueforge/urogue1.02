@@ -386,7 +386,7 @@
      if (pack == NULL)
  	msg("You aren't carrying anything.");
      else if (next(pack) == NULL)
- 	msg("a) %s", inv_name((struct object *) ldata(pack), FALSE));
+ 	msg("%c) %s", pack->l_letter, inv_name((struct object *) ldata(pack), FALSE));
      else
      {
  	msg(terse ? "Item: " : "Which item do you wish to inventory: ");
@@ -402,7 +402,7 @@
   msg("%c) %s",item->l_letter,inv_name((struct object *) ldata(item), FALSE));
  		return;
  	    }
- 	msg("'%s' not in pack.", unctrl(mch));
+	msg("'%s' not in your pack.", unctrl(mch));
      }
  }
  

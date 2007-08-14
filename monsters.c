@@ -591,7 +591,7 @@ check_residue(struct thing *tp)
     /*
      * Take care of special abilities
      */
-    if (on(*tp, DIDHOLD) && (--hold_count <= 0)) turn_off(player, ISHELD);
+    if (on(*tp, DIDHOLD) && (--hold_count == 0)) turn_off(player, ISHELD);
 
     /* If it has lowered player, give him back a level, maybe */
     if (on(*tp, DIDDRAIN) && rnd(2) == 0) raise_level();

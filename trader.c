@@ -168,7 +168,7 @@ buy_it(void)
 	    ++trader;			/* another transaction */
 	    trans_line();		/* show remaining deals */
 	    curprice = -1;		/* reset stuff */
-	    curpurch[0] = 0;
+	    curpurch[0] = '\0';
 	}
 }
 

@@ -376,7 +376,7 @@ quaff(int which, int blessed)
 	when P_RESTORE: {
 	    register int i;
 
-	    msg("Hey, this tastes great.  It make you feel warm all over.");
+	    msg("Hey, this tastes great.  It makes you feel warm all over.");
 
 	    if (lost_str) {
 		for (i=0; i<lost_str; i++)
@@ -501,10 +501,10 @@ quaff(int which, int blessed)
 		}
 	    }
 	    else {
-			if (on(player, ISFLEE)) {
-				turn_off(player, ISFLEE);
-				msg("You regain your composure.");
-			}
+                if (on(player, ISFLEE)) {
+                    turn_off(player, ISFLEE);
+                    msg("You regain your composure.");
+                }
 		if (on(player, ISUNHERO)) {
 		    extinguish(shero);
 		    shero();
@@ -681,12 +681,12 @@ quaff(int which, int blessed)
     }
     else {
 	msg("You feel stronger now.  What bulging muscles!");
-		if (lost_str != 0) {
-			lost_str--;
-			chg_str(1, FALSE, FALSE);
-		}
-		else
-			chg_str(1, TRUE, FALSE);
+        if (lost_str != 0) {
+            lost_str--;
+            chg_str(1, FALSE, FALSE);
+        }
+        else
+	chg_str(1, TRUE, FALSE);
     }
  }
 
@@ -767,11 +767,11 @@ quaff(int which, int blessed)
     else {
 	msg("You feel more dextrous now.  Watch those hands!");
 	if (lost_dext != 0) {
-		lost_dext--;
-		chg_dext(1, FALSE, FALSE);
+            lost_dext--;
+            chg_dext(1, FALSE, FALSE);
 	}
 	else
-		chg_dext(1, TRUE, FALSE);
+            chg_dext(1, TRUE, FALSE);
    }
  }
 

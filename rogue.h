@@ -1326,7 +1326,6 @@ extern int lost_str;			/* Amount of strength lost */
 extern int lost_dext;			/* amount of dexterity lost */
 extern int hold_count;			/* Number of monsters holding player */
 extern int trap_tries;			/* Number of attempts to set traps */
-extern int pray_time;			/* Number of prayer points/exp level */
 extern int spell_power;			/* Spell power left at this level */
 extern int auth_or[MAXAUTH];		/* MAXAUTH priviledged players */
 extern int has_artifact;		/* set for possesion of artifacts */

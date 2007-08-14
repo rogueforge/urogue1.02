@@ -59,7 +59,6 @@ int lost_str=0;
 int lastscore = -1;
 int hold_count = 0;
 int trap_tries = 0;
-int pray_time = 0;
 int spell_power = 0;
 int has_artifact = 0;
 int picked_artifact = 0;

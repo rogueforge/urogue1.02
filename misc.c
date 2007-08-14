@@ -109,7 +109,7 @@ look(int wakeup)
     /* Are we coming out of a wall into a corridor in a maze? */
     och = show(player.t_oldpos.y, player.t_oldpos.x);
     ch = show(hero.y, hero.x);
-  if (levtype == MAZELEV && (och == '|' || och == '-' || och == SECRETDOOR) &&
+  if (levtype == MAZELEV && (rp != NULL) && (och == '|' || och == '-' || och == SECRETDOOR) &&
 	(ch != '|' && ch != '-' && ch != SECRETDOOR))
 	do_light = off(player, ISBLIND); /* Light it up if not blind */
 
@@ -161,7 +161,7 @@ look(int wakeup)
 			continue;
 
 		/* Are we at a crossroads in a maze? */
-		if (levtype == MAZELEV &&
+		if (levtype == MAZELEV &&  (rp != NULL) &&
 		    (ch != '|' && ch != '-') &&      /* Not a wall */
 		    ((vert && x != hero.x && y == hero.y) ||
 		     (horiz && y != hero.y && x == hero.x)))
@@ -231,7 +231,7 @@ look(int wakeup)
 	running = FALSE;
 
    /* Do we have to light up the area (just stepped into a new corridor)? */
-   if (do_light && wakeup && 	/* wakeup will be true on a normal move */
+   if (do_light && wakeup && (rp != NULL) && 	/* wakeup will be true on a normal move */
 	!(rp->r_flags & ISDARK) &&   /* We have some light */
 	!ce(hero, player.t_oldpos))  /* Don't do anything if we didn't move */
 	    light(&hero);
