@@ -529,7 +529,7 @@ int
 md_exec(const char *path, const char *arg0, const char *arg1)
 {
 #ifdef _WIN32
-    return _execl(path,arg0,arg1,NULL);
+    return (int) _execl(path,arg0,arg1,NULL);
 #else
     return execl(path,arg0,arg1,NULL);
 #endif
