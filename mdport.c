@@ -525,6 +525,16 @@ md_sleep(int s)
 #endif
 }
 
+int
+md_exec(const char *path, const char *arg0, const char *arg1)
+{
+#ifdef _WIN32
+    return _execl(path,arg0,arg1,NULL);
+#else
+    return execl(path,arg0,arg1,NULL);
+#endif
+}
+
 char *
 md_getshell()
 {
@@ -1574,11 +1584,11 @@ eferror(EFILE *efp)
 EFILE *
 efopen(const char *filename, const char *mode)
 {
-	EFILE *efp = NULL;
-	FILE *fp = NULL;
+    EFILE *efp = NULL;
+    FILE *fp = NULL;
     unsigned int seed = 0;
-	int iomode = 0;
-	unsigned int w[4];
+    int iomode = 0;
+    unsigned int w[4];
 
     if (mode[0] == 'r' && mode[1] == 0)
     {
@@ -1587,9 +1597,9 @@ efopen(const char *filename, const char *mode)
         fp = fopen(filename, "rb");
 
         if (fread(w, 4, 4, fp) == 4)
-			seed = w[0] ^ w[1] ^ w[2] ^ w[3];
+	    seed = w[0] ^ w[1] ^ w[2] ^ w[3];
     }
-	else if (mode[0] == 'w' && mode[1] == 0)
+    else if (mode[0] == 'w' && mode[1] == 0)
     {
         iomode = 1;
 
@@ -1598,7 +1608,7 @@ efopen(const char *filename, const char *mode)
 		if (fp == NULL)
 			return NULL;
 
-        seed = (int) (time(NULL) & 0x7fff);
+        	seed = (int) (time(NULL) & 0x7fff);
 		srand(seed);
 		seed = md_htonl(seed);
 

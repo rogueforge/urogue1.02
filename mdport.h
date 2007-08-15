@@ -50,6 +50,7 @@
 #define HAVE_SPAWNL 1
 #define HAVE__SPAWNL 1
 #else /* POSIX */
+#define HAVE_TIME_H 1
 #define HAVE_VSNPRINTF 1
 #define HAVE_SYS_TYPES_H 1
 #undef HAVE_PROCESS_H
@@ -144,7 +145,7 @@ extern char *md_getpass();
 extern char *md_crypt();
 extern char *md_getroguedir();
 extern void md_init();
-
+extern int md_exec(const char *path, const char *arg0, const char *arg1);
 #ifdef _WIN32
 #define popen _popen
 #define pclose _pclose

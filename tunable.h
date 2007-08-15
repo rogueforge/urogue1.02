@@ -12,3 +12,4 @@ extern	int	MAXUSERS;
 extern	int	HOLIDAY;
 extern	int	CHECKTIME;
 extern  char ROGDEFS[];
+

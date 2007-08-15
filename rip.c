@@ -573,3 +573,4 @@ save_resurrect(int bonus)
 		need = 90 + 2 * (adjust - 13);
 	return (roll(1, 100) < need);
 }
+

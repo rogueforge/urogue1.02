@@ -21,7 +21,6 @@
 #include <string.h>
 #include <curses.h>
 #include <signal.h>
-#include <process.h>
 #include <time.h>
 #include "mach_dep.h"
 #include "rogue.h"
@@ -114,7 +113,7 @@ main(int argc, char *argv[], char **envp)
      */
     if (argc == 2 && strcmp(argv[1], "-n") == 0) {
         pagerbase = strrchr(PAGER, '/')+1;
-        (void) _execl(PAGER, pagerbase, NEWS, 0);
+        md_exec(PAGER, pagerbase, NEWS);
         exit(0);
     }
 
