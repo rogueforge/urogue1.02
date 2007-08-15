@@ -375,14 +375,14 @@ chase(struct thing *tp, coord *ee, int flee, int *mdead)
 	 * if it does then turn off ISHELD
 	 */
 	if (dist > 1 && on(*tp, DIDHOLD)) {
-	     turn_off(*tp, DIDHOLD);
-	     turn_on(*tp, CANHOLD);
-             if (--hold_count <= 0)
-             {
-                 hold_count = 0;
-		 turn_off(player, ISHELD);
-	     }
-        }
+	    turn_off(*tp, DIDHOLD);
+	    turn_on(*tp, CANHOLD);
+	    if (--hold_count <= 0)
+	    {
+	        hold_count = 0;
+	        turn_off(player, ISHELD);
+	    }
+	}
     }
 
     /* If we can breathe, we may do so */

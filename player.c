@@ -356,7 +356,10 @@
  
  	/* If monster held us, stop it */
  	if (on(*tp, DIDHOLD) && (--hold_count <= 0))
- 		turn_off(player, ISHELD);
+	{
+	    hold_count = 0;
+ 	    turn_off(player, ISHELD);
+	}
  	turn_off(*tp, DIDHOLD);
  	return;
      }

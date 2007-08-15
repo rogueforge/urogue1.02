@@ -270,8 +270,8 @@ fight(coord *mp, struct object *weap, int thrown)
 		if (on(*tp, DIDHOLD) && (--hold_count <= 0))
 		{
 		    hold_count = 0;
- 		    turn_off(player, ISHELD);
-                }
+		    turn_off(player, ISHELD);
+		}
 		turn_off(*tp, DIDHOLD);
 	    }
 	}

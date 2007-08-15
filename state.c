@@ -1465,14 +1465,14 @@ rs_fix_thing_list(struct linked_list *list)
 int
 rs_save_file(const char *file_name)
 {
-	EFILE *efp = efopen(file_name, "w");
+    EFILE *efp = efopen(file_name, "w");
 
-	if (efp == NULL)
+    if (efp == NULL)
         return(-1);
 
-	rs_write_string(efp, version);
-	rs_write_int(efp, LINES);
-	rs_write_int(efp, COLS);
+    rs_write_string(efp, version);
+    rs_write_int(efp, LINES);
+    rs_write_int(efp, COLS);
     rs_write_object_list(efp, lvl_obj);
     rs_write_thing(efp, &player);
     rs_write_thing_list(efp, mlist);
@@ -1496,6 +1496,7 @@ rs_save_file(const char *file_name)
     rs_write_int(efp, max_level);
     rs_write_int(efp, lost_dext);
     rs_write_int(efp, level);
+    rs_write_int(efp, monslevel);
     rs_write_int(efp, purse);
     rs_write_int(efp, inpack);
     rs_write_int(efp, no_food);
@@ -1538,17 +1539,17 @@ rs_save_file(const char *file_name)
     rs_write_int(efp, demoncnt);
     rs_write_daemons(efp, d_list, MAXDAEMONS);
     rs_write_int(efp, between);
-	rs_write_int(efp, inbag);
-	rs_write_string(efp, bag_letters);
-	rs_write_string_cindex(efp, bag_letters, bag_index);
+    rs_write_int(efp, inbag);
+    rs_write_string(efp, bag_letters);
+    rs_write_string_cindex(efp, bag_letters, bag_index);
     rs_write_int(efp, has_artifact);
-	rs_write_int(efp, luck);
-	rs_write_int(efp, msg_index);
-	rs_write_chars(efp,(char *)msgbuf,10*2*BUFSIZ);
-	rs_write_string(efp, pack_letters);
-	rs_write_string_cindex(efp, pack_letters, pack_index);
-	rs_write_int(efp, picked_artifact);
-	rs_write_int(efp, resurrect);
+    rs_write_int(efp, luck);
+    rs_write_int(efp, msg_index);
+    rs_write_chars(efp,(char *)msgbuf,10*2*BUFSIZ);
+    rs_write_string(efp, pack_letters);
+    rs_write_string_cindex(efp, pack_letters, pack_index);
+    rs_write_int(efp, picked_artifact);
+    rs_write_int(efp, resurrect);
 
 	return( efclose(efp) );
 }
@@ -1556,14 +1557,14 @@ rs_save_file(const char *file_name)
 int
 rs_restore_file(const char *file_name)
 {
-	EFILE *efp = efopen(file_name, "r");
+    EFILE *efp = efopen(file_name, "r");
     
-	if (efp == NULL)
-		return -1;
+    if (efp == NULL)
+	return -1;
 
-	rs_read_new_string(efp, &oversion);
-	rs_read_int(efp, &oldline);
-	rs_read_int(efp, &oldcol);  
+    rs_read_new_string(efp, &oversion);
+    rs_read_int(efp, &oldline);
+    rs_read_int(efp, &oldcol);  
     rs_read_object_list(efp, &lvl_obj);
     rs_read_thing(efp, &player);
     rs_read_thing_list(efp, &mlist);
@@ -1589,6 +1590,7 @@ rs_restore_file(const char *file_name)
     rs_read_int(efp, &max_level);
     rs_read_int(efp, &lost_dext);
     rs_read_int(efp, &level);
+    rs_read_int(efp, &monslevel);
     rs_read_int(efp, &purse);
     rs_read_int(efp, &inpack);
     rs_read_int(efp, &no_food);
@@ -1631,17 +1633,17 @@ rs_restore_file(const char *file_name)
     rs_read_int(efp, &demoncnt);
     rs_read_daemons(efp, d_list, MAXDAEMONS);
     rs_read_int(efp, &between);
-	rs_read_int(efp, &inbag);
-	rs_read_string(efp, bag_letters, 27);
-	rs_read_string_cindex(efp, bag_letters, &bag_index);
-	rs_read_int(efp, &has_artifact);
-	rs_read_int(efp, &luck);
-	rs_read_int(efp, &msg_index);
-	rs_read_chars(efp,(char *)msgbuf,10*2*BUFSIZ);
-	rs_read_string(efp, pack_letters, 27);
-	rs_read_string_cindex(efp, pack_letters, &pack_index);
-	rs_read_int(efp, &picked_artifact);
-	rs_read_int(efp, &resurrect);
+    rs_read_int(efp, &inbag);
+    rs_read_string(efp, bag_letters, 27);
+    rs_read_string_cindex(efp, bag_letters, &bag_index);
+    rs_read_int(efp, &has_artifact);
+    rs_read_int(efp, &luck);
+    rs_read_int(efp, &msg_index);
+    rs_read_chars(efp,(char *)msgbuf,10*2*BUFSIZ);
+    rs_read_string(efp, pack_letters, 27);
+    rs_read_string_cindex(efp, pack_letters, &pack_index);
+    rs_read_int(efp, &picked_artifact);
+    rs_read_int(efp, &resurrect);
 
-	return(efclose(efp));
+    return(efclose(efp));
 }
