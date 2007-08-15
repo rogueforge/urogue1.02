@@ -16,7 +16,7 @@
 # See the file LICENSE.TXT for full copyright and licensing information.
 #
 
-DISTNAME=urogue1.02.1
+DISTNAME=urogue1.02.1b
 PROGRAM=urogue102
 
 O=o
@@ -40,7 +40,7 @@ CFILES= \
       rings.c rip.c rogue.c rooms.c save.c scrolls.c \
       state.c sticks.c things.c trader.c tunable.c \
       weapons.c wizard.c xcrypt.c
-
+OTHER=control.c new.things README BUGS.TXT lav.c lex.c namefinder.c 
 MISC=	Makefile LICENSE.TXT urogue102.sln urogue102.vcproj
 DOCS=
 
@@ -87,7 +87,7 @@ dist:
 
 dist.src:
 	$(MAKE) $(MAKEFILE) clean
-	tar cf $(DISTNAME)-src.tar $(CFILES) $(HDRS) $(MISC) $(DOCS)
+	tar cf $(DISTNAME)-src.tar $(CFILES) $(HDRS) $(MISC) $(DOCS) $(OTHER)
 	gzip -f $(DISTNAME)-src.tar
 
 dist.irix:
