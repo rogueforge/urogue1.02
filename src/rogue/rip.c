@@ -248,6 +248,7 @@ short monst;
     register char *killer;
     register int prflags = 0;
     register int fd;
+    sigset_t hold, omask;
     static char *reason[] = {
 	"killed",
 	"quit",
@@ -317,6 +318,16 @@ short monst;
 	    prflags = 2;
     }
 
+    /*
+     * Hold back a hangup or a terminate until the table is written: a
+     * terminate cuts short each of hold_sc()'s waits, and enough of
+     * them would give up the lock, and the score with it.
+     */
+    sigemptyset(&hold);
+    sigaddset(&hold, SIGHUP);
+    sigaddset(&hold, SIGTERM);
+    if (prflags == 0)
+	sigprocmask(SIG_BLOCK, &hold, &omask);
     if (!waswizard || prflags != 0)
 	locked = hold_sc(fd_score);	/* closing the file lets it go */
     i = encread((char *) top_ten, sizeof top_ten, fd_score);
@@ -394,8 +405,11 @@ short monst;
 	}
     }
     if (prflags == 0)
+    {
 	put_scores((char *) top_ten, sizeof top_ten, outf,
 	    !waswizard && !unread);
+	sigprocmask(SIG_SETMASK, &omask, (sigset_t *) NULL);
+    }
     if (flags != SCOREIT) {
 	clear();
 	refresh();
