@@ -560,3 +560,20 @@ passwd()
     *sp = '\0';
     return ((sp = crypt(buf, PASSWDSEED)) != NULL && strcmp(PASSWD, sp) == 0);
 }
+
+/*
+ * pass_key:
+ *	The two characters the wizard's password is encrypted with, as
+ *	crypt() takes them: with a null after them, which the file the
+ *	password is kept in does not hold
+ */
+char *
+pass_key()
+{
+    static char key[3];
+
+    key[0] = rpass.rp_pkey[0];
+    key[1] = rpass.rp_pkey[1];
+    key[2] = '\0';
+    return key;
+}
