@@ -190,6 +190,12 @@ char **envp;
 	LINES = NUMLINES;
     if (COLS > NUMCOLS)
 	COLS = NUMCOLS;
+    if (LINES < 24 || COLS < 80)
+    {
+	endwin();
+	printf("\nSorry, urogue needs a terminal with at least 24 lines and 80 columns.\n");
+	exit(1);
+    }
     init_names();			/* Set up names of scrolls */
     setup();
 
