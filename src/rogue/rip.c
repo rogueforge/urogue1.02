@@ -165,7 +165,8 @@ short monst;
     } top_ten[10];
     register struct sc_ent *scp;
     register int i;
-    bool unread;
+    bool unread, locked = TRUE;
+    char *why = "could not be read";
     register struct sc_ent *sc2;
     register FILE *outf;
     register char *killer;
@@ -242,9 +243,14 @@ short monst;
     }
 
     if (!waswizard || prflags != 0)
-	hold_sc(fd_score);
+	locked = hold_sc(fd_score);	/* closing the file lets it go */
     i = encread((char *) top_ten, sizeof top_ten, fd_score);
     unread = i < 0;			/* a table not read is not written */
+    if (!locked && !unread)		/* nor is one another game holds */
+    {
+	unread = TRUE;
+	why = "was kept locked";
+    }
     for (scp = sc2 = top_ten; scp < &top_ten[10]; scp++)
 	if ((char *) (scp + 1) - (char *) top_ten <= i && scp->sc_score != 0
 	    && scp->sc_flags >= 0 && scp->sc_flags <= 3
@@ -324,7 +330,7 @@ short monst;
      * Print the list
      */
     if (unread)
-	printf("\nThe score file could not be read, and %s.\n",
+	printf("\nThe score file %s, and %s.\n", why,
 	    waswizard ? "is left as it is" : "this score is not in it");
     printf("\nTop Ten Adventurers:\nRank\tScore\tGold\t\tName\n");
     for (scp = top_ten; scp < &top_ten[10]; scp++) {
@@ -446,7 +452,7 @@ int fd;
     fl.l_type = F_WRLCK;
     for (cnt = 0; fcntl(fd, F_SETLK, &fl) < 0; cnt++)
     {
-	if (cnt == 5)
+	if (cnt == 10)
 	    return FALSE;
 	sleep(1);
     }
