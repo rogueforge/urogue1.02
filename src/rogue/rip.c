@@ -175,6 +175,7 @@ short monst;
     if (!rg_result(amount, flags, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
     signal(SIGINT, byebye);
+    signal(SIGHUP, SIG_IGN);
 #if defined(BSD4)
     (void) TtySetOriginalChars();
 #endif
