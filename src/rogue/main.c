@@ -388,6 +388,9 @@ setup()
 
     signal(SIGHUP, auto_save);
     signal(SIGINT, quit);
+#ifdef SIGXFSZ
+    signal(SIGXFSZ, SIG_IGN);
+#endif
 #if defined(BSD4) && !defined(NCURSES_VERSION)
     signal(SIGTSTP, tstop);
 #endif
