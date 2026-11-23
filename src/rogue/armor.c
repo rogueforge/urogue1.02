@@ -36,6 +36,10 @@ wear()
 	 return;
     }
     waste_time();
+    for (item = pack; item != NULL && OBJPTR(item) != obj; item = next(item))
+	continue;
+    if (item == NULL)
+	return;
     addmsg(terse ? "W" : "You are now w");
     msg("earing %s.", armors[obj->o_which].a_name);
     cur_armor = obj;
