@@ -145,6 +145,7 @@ bool blessed;
 
 		if (which == WS_POLYMORPH) {
 		    detach(mlist, item);
+		    free_list(tp->t_pack);	/* new_monster() starts a new one */
 		    oldch = tp->t_oldch;
 		    delta.y = y;
 		    delta.x = x;
@@ -331,6 +332,7 @@ bool blessed;
 			    if (off(*lt, CANINWALL)) {
 				check_residue(lt);
 				detach(mlist,ll);
+				free_list(lt->t_pack);
 				discard(ll);
 				mvwaddch(mw,m2,m1,' ');
 			    }
