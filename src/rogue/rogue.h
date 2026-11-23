@@ -1025,6 +1025,7 @@ extern int hungry_state;		/* How hungry is he */
 extern int infest_dam;			/* Damage from parasites */
 extern int lost_str;			/* Amount of strength lost */
 extern int lost_dext;			/* amount of dexterity lost */
+extern int term_seen;			/* SIGTERM came as the game ended */
 extern int hold_count;			/* Number of monsters holding player */
 extern int trap_tries;			/* Number of attempts to set traps */
 extern int pray_time;			/* Number of prayer points/exp level */

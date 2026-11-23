@@ -78,6 +78,7 @@ extern int fd_score;
 #define GAMOUNT		long		/* what score() is given */
 #define GFAULT(m)	FALSE		/* no ending is a fault in the game */
 #define GDEAD		FALSE		/* not to be given back */
+#define GSPACEDONE	term_seen	/* a SIGTERM ends the waits at the end */
 
 /*
  * What is put back after keys that are not kept: where the random
