@@ -33,6 +33,8 @@
 #define	NLEVMONS	2	/* Number of new monsters per level */
 #define MAXPURCH	8	/* max purchases per trading post visit */
 #define LINELEN		80	/* characters in a buffer */
+#define NUMLINES	25	/* the most of a screen the game */
+#define NUMCOLS		80	/* plays on */
 
 /* These defines are used by get_play.c */
 #define	I_STR		0

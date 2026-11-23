@@ -186,6 +186,10 @@ char **envp;
     (void) TtyInit();			/* Set up for the tty magic */
 #endif
     initscr();				/* Start up cursor package */
+    if (LINES > NUMLINES)		/* the top left of a bigger screen */
+	LINES = NUMLINES;
+    if (COLS > NUMCOLS)
+	COLS = NUMCOLS;
     init_names();			/* Set up names of scrolls */
     setup();
 
