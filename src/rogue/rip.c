@@ -66,8 +66,9 @@ int sig;
 /*
  * end_on_term:
  *	From here on, let a SIGTERM end the game's waits instead of the
- *	game, and ignore a hangup, as score() does.  It is called by
- *	everything that ends a game, before the first wait for the player.
+ *	game, and ignore a hangup, an interrupt and a quit, any of which
+ *	would end it unscored.  It is called by everything that ends a
+ *	game, before the first wait for the player.
  */
 end_on_term()
 {
@@ -83,6 +84,8 @@ end_on_term()
     sigemptyset(&sa.sa_mask);
     sigaction(SIGTERM, &sa, (struct sigaction *) NULL);
     signal(SIGHUP, SIG_IGN);		/* not auto_save(): the game is over */
+    signal(SIGINT, SIG_IGN);		/* nor quit(), nor an end unscored */
+    signal(SIGQUIT, SIG_IGN);
 }
 
 /*
@@ -259,7 +262,6 @@ short monst;
     end_on_term();
     if (!rg_result(amount, flags, monst))
 	mvaddstr(LINES - 2, 0, "Sorry, no record of this game could be written.");
-    signal(SIGINT, byebye);
     signal(SIGHUP, SIG_IGN);
 #if defined(BSD4)
     (void) TtySetOriginalChars();
@@ -301,7 +303,6 @@ short monst;
 	scp->sc_uid = RN;
     }
 
-    signal(SIGINT, SIG_DFL);
     if (flags != SCOREIT)
     {
 	mvaddstr(LINES - 1, 0, retstr);
