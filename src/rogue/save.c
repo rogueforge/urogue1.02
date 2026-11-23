@@ -22,6 +22,7 @@ extern char version[], *strerror();
 STAT sbuf;
 
 struct wb { int w1, w2, w3, w4; };	/* a word, as putword() writes it */
+static int wordfail;			/* getword() could not read one */
 
 int sigdie = -1;
 
@@ -357,8 +358,11 @@ int infd;
 { register int cksum = INITCK, seed, length, cnt, ch;
   int stored, getword();
 
+  wordfail = 0;
   seed = getword (infd); 
   stored = getword (infd);  
+  if (wordfail)					/* The file cannot be read */
+    return (-1);
 
 # ifdef DEBUG
   fprintf (stderr, "Encread: size %ld, seed %ld, stored %ld.\n", 
@@ -410,8 +414,11 @@ getword (fd)
 int fd;
 { struct wb w;
   
-  if (read (fd, (char *) &w, sizeof (struct wb)) == sizeof (struct wb))
+  register int n;
+
+  if ((n = read (fd, (char *) &w, sizeof (struct wb))) == sizeof (struct wb))
     return (w.w1 ^ w.w2 ^ w.w3 ^ w.w4);
-  else
-    return (0);
+  if (n < 0)
+    wordfail = 1;
+  return (0);
 }
