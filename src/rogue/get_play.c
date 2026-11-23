@@ -11,6 +11,60 @@
 #include <ctype.h>
 #include "rogue.h"
 
+/*
+ * def_put:
+ *	Put the pre-rolled characters in def_text[] as text, two hex
+ *	digits to a number, which is how a saved game holds them: it is
+ *	played back with the characters there were when it started, and
+ *	not with those that are in the file by then.  Return FALSE if
+ *	there is a number that does not fit.
+ */
+static
+def_put()
+{
+	register int i, j;
+
+	for (i = 0; i < MAXPDEF; i++)
+	    for (j = 0; j < MAXPATT; j++) {
+		if (def_array[i][j] < 0 || def_array[i][j] > 255)
+		    return(FALSE);
+		sprintf(&def_text[i][2 * j], "%02x", def_array[i][j]);
+	    }
+	return(TRUE);
+}
+
+/*
+ * def_get:
+ *	Take the pre-rolled characters back from def_text[].  Return
+ *	FALSE if what is there is not what def_put() writes, or names
+ *	armor, a weapon or a class that the game does not have.
+ */
+static
+def_get()
+{
+	register int i, j, k, n;
+	register char *sp;
+
+	for (i = 0; i < MAXPDEF; i++) {
+	    if (strlen(def_text[i]) != 2 * MAXPATT)
+		return(FALSE);
+	    for (j = 0, sp = def_text[i]; j < MAXPATT; j++) {
+		for (k = n = 0; k < 2; k++, sp++)
+		    if (*sp >= '0' && *sp <= '9')
+			n = n * 16 + *sp - '0';
+		    else if (*sp >= 'a' && *sp <= 'f')
+			n = n * 16 + *sp - 'a' + 10;
+		    else
+			return(FALSE);
+		def_array[i][j] = n;
+	    }
+	    if (def_array[i][I_ARM] >= MAXARMORS
+		|| def_array[i][I_WEAP] >= MAXWEAPONS
+		|| def_array[i][I_CHAR] > C_THIEF)
+		    return(FALSE);
+	}
+	return(TRUE);
+}
 
 geta_player()
 {
@@ -26,6 +80,17 @@ geta_player()
 
 	strcpy(char_file,home);
 	strcat(char_file, ROGDEFS);
+
+	/*
+	 * A saved game being played back has the characters with it
+	 */
+	if (rg_playing()) {
+	    if (def_text[0][0] == '\0')
+		return(FALSE);
+	    if (!def_get())
+		rg_refuse("Sorry, saved game is damaged.");
+	    goto gotdefs;
+	}
 
 	if ((fd = open(char_file, 0)) < 0)
 	{
@@ -51,7 +116,13 @@ geta_player()
 	 */
 	encread((char *)def_array, sizeof(def_array), fd);
 	close(fd);
+	if (!def_put() || !def_get()) {	/* not one the game wrote */
+	    memset((char *)def_array, 0, sizeof(def_array));
+	    memset((char *)def_text, 0, sizeof(def_text));
+	    return(FALSE);
+	}
  
+gotdefs:
 	wclear(hw);
 	touchwin(hw);
 
@@ -105,20 +176,20 @@ geta_player()
 	    }
 	mvwaddstr(hw,0,0,"Do you wish to select a character? ");
 	draw(hw);
-	if ((getchar() & 0177) != 'y')	return(FALSE);
+	if (readchar() != 'y')	return(FALSE);
 again:
 	wmove(hw, LINES - 1, 0);
 	wclrtoeol(hw);
 	mvwaddstr(hw,0,0,"Enter the number of a pre-defined character:");
 	wclrtoeol(hw);
 	draw(hw);
-	i = ((getchar() & 0177) - '0') - 1;
+	i = (readchar() - '0') - 1;
 	while(i < 0 || i > MAXPDEF-1) {
 	    mvwaddstr(hw,0,0,"Use the range 1 to");
 	    wprintw(hw," %d!",MAXPDEF);
 	    wclrtoeol(hw);
 	    draw(hw);
-	    i = ((getchar() & 0177) - '0') - 1;
+	    i = (readchar() - '0') - 1;
 	}
 	if(def_array[i][I_STR] == 0) {
 	    mvwaddstr(hw,0,0,"Please enter the number of a known character:");
@@ -234,14 +305,14 @@ int	arm, wpt, hpadd, dmadd;
 	mvwaddstr(hw,5,5,pbuf);
 	mvwaddstr(hw,0,0,"Would you like to re-roll the character?");
 	draw(hw);
-	if((getchar() & 0177) == 'y')
+	if(readchar() == 'y')
 	    return(FALSE);
 	if(no_write)
 	    return(TRUE);
 	mvwaddstr(hw,0,0,"Would you like to save this character?");
 	wclrtoeol(hw);
 	draw(hw);
-	if((getchar() & 0177) != 'y')
+	if(readchar() != 'y')
 	    return(TRUE);
 
 	wstandout(hw);
@@ -287,13 +358,13 @@ int	arm, wpt, hpadd, dmadd;
 	}
 	mvwaddstr(hw,0,0,"Enter a number which this character is to be saved as:");
 	draw(hw);
-	i = ((getchar() & 0177) - '0') - 1;
+	i = (readchar() - '0') - 1;
 	while(i < 0 || i > MAXPDEF-1) {
 	    mvwaddstr(hw,0,0,"Use the range 1 to");
 	    wprintw(hw," %d!",MAXPDEF);
 	    wclrtoeol(hw);
 	    draw(hw);
-	    i = ((getchar() & 0177) - '0') - 1;
+	    i = (readchar() - '0') - 1;
 	}
 	/* Preserve some local variables */
 	def_array[i][I_WEAPENCH] = (hpadd *10) + dmadd;
@@ -310,7 +381,16 @@ int	arm, wpt, hpadd, dmadd;
 	def_array[i][I_HITS] = pstats.s_hpt;
 	def_array[i][I_CHAR] = player.t_ctype;
 
-	/* OK. Now let's write this stuff out! */
+	/*
+	 * OK. Now let's write this stuff out!  A saved game being played
+	 * back wrote it when it was first played.  The key that is waited
+	 * for when the file cannot be written is not one of the game's,
+	 * and the random numbers, which encwrite() starts again, are put
+	 * back where they were.
+	 */
+	if (rg_playing())
+	    return(TRUE);
+	rg_pause();
 	if ((fp = fopen(char_file, "w+")) == NULL)
 	{
 	    no_write = TRUE;
@@ -320,6 +400,7 @@ int	arm, wpt, hpadd, dmadd;
 	    mvwaddstr(hw, LINES - 1, 0, spacemsg);
 	    draw(hw);
 	    wait_for(' ');
+	    rg_unpause("");
 	    return(TRUE);
 	}
 	fd = fileno(fp);
@@ -330,5 +411,6 @@ int	arm, wpt, hpadd, dmadd;
 	write(fd, (char *)&(stbuf.st_dev), sizeof(stbuf.st_dev));
 	encwrite((char *)def_array, sizeof(def_array), fp);
 	fclose(fp);
+	rg_unpause("");
 	return(TRUE);
 }

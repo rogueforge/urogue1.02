@@ -5,6 +5,8 @@
 #include "curses.h"
 #include "mach_dep.h"
 #include <ctype.h>
+#include <errno.h>
+#include <fcntl.h>
 #include "rogue.h"
 
 static char mbuf[2*BUFSIZ];
@@ -154,11 +156,20 @@ shoot_ok(ch)
 
 readchar()
 {
+    register int cnt = 0;
     char c;
 
+    if (rg_replay(&c))
+	return (c & 0177);
     fflush(stdout);
-    while (read(0, &c, 1) < 0)
-	continue;
+    for (errno = 0; read(0, &c, 1) <= 0; errno = 0)
+	if (errno == EINTR)
+	    continue;
+	else if (cnt++ > 100)	/* if we are getting infinite EOFs */
+	    auto_save(0);	/* end the game */
+	else if (errno == EAGAIN)
+	    fcntl(0, F_SETFL, fcntl(0, F_GETFL, 0) & ~O_NONBLOCK);
+    rg_key(c & 0177);
     return (c & 0177);
 }
 

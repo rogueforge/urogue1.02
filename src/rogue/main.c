@@ -86,9 +86,6 @@ char **envp;
 	strcpy(fruit, funfruit[rnd(sizeof(funfruit)/sizeof(funfruit[0]))]);
      }
 
-     /* put a copy of fruit in the right place */
-     strcpy(fd_data[1].mi_name, fruit);
-
     /*
      * check for print-score option
      */
@@ -162,11 +159,16 @@ char **envp;
     }
 
     if (argc == 2 && argv[1][0] != '\0') {
-	if (!restore(argv[1], envp))/* Note: restore returns on error only */
+	if (!restore(argv[1], envp))	/* Note: restore will now return */
 	    exit(1);
     }
+
+    /* put a copy of fruit in the right place */
+    strcpy(fd_data[1].mi_name, fruit);
+
     lowtime = (int) time(&now);
-    dnum = (wizard && getenv("SEED") != NULL ?
+    if (!rg_playing())
+	dnum = (wizard && getenv("SEED") != NULL ?
 	atoi(getenv("SEED")) :
 	lowtime + getpid());
     if (wizard)
@@ -324,6 +326,8 @@ endit()
 fatal(s)
 char *s;
 {
+    if (rg_playing())		/* a file being played back is cut short */
+	rg_refuse("Sorry, saved game was not played back.");
     clear();
     move(LINES-2, 0);
     printw("%s", s);
@@ -404,7 +408,7 @@ playit()
      * set up defaults for slow terminals
      */
 
-	if (baudrate() < 1200)
+	if (!rg_playing() && baudrate() < 1200)
     {
 	terse = TRUE;
 	jump = TRUE;
@@ -507,9 +511,11 @@ checkout()
 		draw(stdscr);
 		endwin();
 		printf("\n");	/* now do a save if possible */
+#ifdef notdef			/* the game was saved here */
 		if (file_name[0] != '\0' 
 			&& (savef = fopen(file_name, "w")) != NULL)
 		    save_file(savef);
+#endif
 #if defined(BSD4)
 		(void) TtySetOriginalChars();
 #endif

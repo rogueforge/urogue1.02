@@ -108,6 +108,7 @@ int size;
 		(long) sbrk(0), size);
 	fatal(errbuf);
     }
+    memset(space, 0, size);	/* the same in a game played back */
     total++;
     return space;
 }

@@ -15,6 +15,7 @@ struct linked_list *mlist = NULL;
 struct object *cur_weapon = NULL;
 struct real_pass rpass;			/* For protection's sake! */
 int def_array[MAXPDEF][MAXPATT];	/* Pre-def'd chars */
+char def_text[MAXPDEF][LINELEN];	/* and as a saved game holds them */
 int char_type = -1;			/* what type of character is player */
 int foodlev = 1;			/* how fast he eats food */
 int ntraps;				/* Number of traps on this level */

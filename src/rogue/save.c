@@ -10,6 +10,7 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/file.h>
+#include <fcntl.h>
 #include <signal.h>
 #include "rogue.h"
 
@@ -20,9 +21,16 @@ extern char version[], *strerror();
 
 STAT sbuf;
 
+struct wb { int w1, w2, w3, w4; };	/* a word, as putword() writes it */
+
 int sigdie = -1;
 
-save_game()
+/*
+ * save_it:
+ *	Ask where to save the game, and write it there.  save_game() in
+ *	rg.c is the save command, and calls this.
+ */
+save_it()
 {
     register FILE *savef;
     register int c;
@@ -37,8 +45,12 @@ save_game()
 	msg("Save file (%s)? ", file_name);
 	do
 	{
-	    c = getchar() & 0177;
-	    if (c == ESCAPE) return(0);
+	    c = readchar();
+	    if (c == ESCAPE)
+	    {
+		msg("");
+		return(0);
+	    }
 	} while (c != 'n' && c != 'N' && c != 'y' && c != 'Y');
 	mpos = 0;
 	if (c == 'y' || c == 'Y')
@@ -58,6 +70,12 @@ save_game()
 	    msg("");
 	    return FALSE;
 	}
+	if (buf[0] == '~' && strlen(home) + strlen(buf) < LINELEN)
+	{
+	    strcpy(prbuf, buf[1] == '/' ? buf + 2 : buf + 1);
+	    strcpy(buf, home);		/* a file in the home directory */
+	    strcat(buf, prbuf);
+	}
 	strcpy(file_name, buf);
 gotfile:
 	if ((savef = fopen(file_name, "w")) == NULL)
@@ -66,10 +84,13 @@ gotfile:
 
     /*
      * write out encrpyted file (after a stat)
-     * The fwrite is to force allocation of the buffer before the write
      */
-    save_file(savef);
-    return TRUE;
+    if (save_file(savef) == FALSE) {
+	msg("Cannot create save file.");
+	unlink(file_name);
+	return(FALSE);
+    }
+    else return(TRUE);
 }
 
 /*
@@ -101,8 +122,13 @@ int sig;
     }
 
 got1sig:
+    if (rg_playing())		/* a file being played back is cut short */
+	rg_refuse("Sorry, saved game was not played back.");
+#ifdef notdef			/* a hangup saved the game */
     if (file_name[0] != '\0' && (savef = fopen(file_name, "w")) != NULL)
 	save_file(savef);
+#endif
+    endwin();
 #if defined(BSD4)
     (void) TtySetOriginalChars();
 #endif
@@ -115,13 +141,20 @@ got1sig:
 save_file(savef)
 register FILE *savef;
 {
+    register bool ok;
+
     wmove(cw, LINES-1, 0);
     draw(cw);
+#ifdef notdef
     fstat(fileno(savef), &sbuf);
     fwrite("junk", 1, 5, savef);
     fseek(savef, 0L, 0);
     encwrite(version, sbrk(0) - version, savef);
     fclose(savef);
+#else
+    ok = rg_save(savef);
+    return (fclose(savef) == 0 && ok);
+#endif
 }
 
 /*This is only until all have used this rogue version 1.2 */
@@ -133,6 +166,7 @@ char **envp;
     extern char **environ;
     char buf[LINELEN];
     STAT sbuf2;
+    int getword();
 
     makesure();
 
@@ -144,31 +178,47 @@ char **envp;
 
     if (strcmp(file, "-r") == 0)
 	file = file_name;
-    if ((inf = open(file, 0)) < 0)
+    if ((inf = open(file, O_RDONLY|O_NONBLOCK)) < 0 || fstat(inf, &sbuf2) < 0)
     {
 	perror(file);
 	return FALSE;
     }
 
     fflush(stdout);
-    encread(buf, strlen(version) + 1, inf);
-    if (strcmp(buf, version) != 0)
+    if (encread(buf, strlen(version) + 1, inf) != strlen(version) + 1
+	|| strcmp(buf, version) != 0)
     {
-	printf("Save Game Version: %s\nReal Game Version: %s\n", buf, version);
 	printf("Sorry, saved game is out of date.\n");
 	return FALSE;
     }
 
-    fstat(inf, &sbuf2);
     fflush(stdout);
-    brk(version + sbuf2.st_size);
+    /*
+     * encwrite() puts two words before what it is given, the second
+     * of them its length, and one after.  encread() goes by the
+     * checksum only when the length is what it read, so a file whose
+     * length is not what it holds is refused here.
+     */
     lseek(inf, 0L, 0);
+    (void) getword(inf);
+    if (getword(inf) != sbuf2.st_size - 3 * (long) sizeof (struct wb))
+    {
+	printf("Sorry, saved game is damaged.\n");
+	return FALSE;
+    }
+    lseek(inf, 0L, 0);
+    if (!rg_load(inf, (long) sbuf2.st_size - 3 * (long) sizeof (struct wb)))
+	return FALSE;
+#ifdef notdef
+    brk(version + sbuf2.st_size);
     encread(version, (unsigned int) sbuf2.st_size, inf);
+#endif
     /*
      * we do not close the file so that we will have a hold of the
      * inode for as long as possible
      */
 
+#ifdef notdef
     if (!wizard) {
 	if (sbuf2.st_ino != sbuf.st_ino) {
 	    printf("Sorry, saved game is not in the same file.\n");
@@ -182,36 +232,41 @@ char **envp;
     }
     mpos = 0;
     mvwprintw(cw, 0, 0, "%s: %s", file, ctime(&sbuf2.st_mtime));
+#endif
 
     /*
      * defeat multiple restarting from the same place
      */
-    if (!wizard) {
-	if (sbuf2.st_nlink != 1) {
+    if (!wizard && !rg_checking()) {
+	if (sbuf2.st_nlink != 1 || (lstat(file, &sbuf) >= 0 &&
+	    (sbuf.st_mode & S_IFMT) == S_IFLNK)) {
 	    printf("Cannot restore from a linked file\n");
-	    return FALSE;
-	}
-	else if (unlink(file) < 0) {
-	    printf("Cannot unlink file\n");
 	    return FALSE;
 	}
     }
 
+#ifdef notdef
 #if defined(BSD4)
     (void) TtyInit();
     (void) TtyGetGameChars();
     (void) TtyMapGameChars();
 #endif
+#endif
 
     environ = envp;
+    if (file != file_name && strlen(file) < LINELEN)
+	strcpy(file_name, file);
+#ifdef notdef
     setterm(getenv("TERM"));
-    strcpy(file_name, file);
     setup();
     clearok(curscr, TRUE);
     touchwin(cw);
     srand(getpid());
     playit();
     /*NOTREACHED*/
+#else
+    return rg_play(file, inf, sbuf2.st_mtime);
+#endif
 }
 
 /*****************************************************************
@@ -252,8 +307,6 @@ char **envp;
 /* Constants for checksumming */
 # define INITCK		1232531
 # define CKMOD		6506347
-
-struct wb { int w1, w2, w3, w4; };
 
 /*****************************************************************
  * Encwrite: write a buffer to a file using data encryption

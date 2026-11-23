@@ -248,19 +248,20 @@
  	else if (sp == buf)
  	    if (c == '-' && win == hw)	/* To move back a line in hw */
  		break;
- 	    else if (c == '~')
- 	    {
- 		strcpy(buf, home);
- 		waddstr(win, home);
- 		sp += strlen(home);
- 		continue;
- 	    }
  	*sp++ = c;
  	waddstr(win, unctrl(c));
      }
      *sp = '\0';
      if (sp > buf)	/* only change option if something has been typed */
- 	strucpy(opt, buf, strlen(buf));
+ 	if ((opt == file_name || opt == score_file) && buf[0] == '~'
+ 	    && strlen(home) + strlen(buf) < LINELEN)
+ 	{
+ 	    strcpy(prbuf, buf[1] == '/' ? buf + 2 : buf + 1);
+ 	    strcpy(opt, home);		/* a file in the home directory */
+ 	    strcat(opt, prbuf);
+ 	}
+ 	else
+ 	    strucpy(opt, buf, strlen(buf));
      wmove(win, oy, ox);
      waddstr(win, opt);
      waddch(win, '\n');
