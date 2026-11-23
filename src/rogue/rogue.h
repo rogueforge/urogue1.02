@@ -979,6 +979,7 @@ extern struct thing player;		/* The rogue */
 extern struct thing *beast;		/* The last monster attacking */
 extern struct monster monsters[];	/* The initial monster states */
 extern struct linked_list *lvl_obj;	/* List of objects on this level */
+extern struct linked_list *in_flight;	/* A missile on its way, if any */
 extern struct object *cur_weapon;	/* Which weapon he is weilding */
 extern struct object *cur_armor;	/* What a well dresssed rogue wears */
 extern struct object *cur_ring[];	/* Which rings are being worn */

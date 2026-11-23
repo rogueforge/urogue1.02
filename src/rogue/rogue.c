@@ -11,6 +11,7 @@ struct thing *beast;			/* The last beast that attacked us */
 struct object *cur_armor;		/* What a well dresssed rogue wears */
 struct object *cur_ring[8];		/* Which rings are being worn */
 struct linked_list *lvl_obj = NULL; 
+struct linked_list *in_flight = NULL;	/* A missile on its way, if any */
 struct linked_list *mlist = NULL;
 struct object *cur_weapon = NULL;
 struct real_pass rpass;			/* For protection's sake! */
